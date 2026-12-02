@@ -3,7 +3,7 @@ const fs = require('fs');
 
 // icons instead of emojis
 try {
-  require('./iconemoji').patch();
+  require('./src/utils/icon-emoji').patch();
 } catch (e) {
   console.warn('[icons] disabled:', e.message);
 }
@@ -18,28 +18,29 @@ const {
   Routes,
   PermissionFlagsBits,
 } = require('discord.js');
-const store = require('./db');
+const store = require('./src/core/database');
 const commands = [
-  ...require('./commands'),
-  ...require('./commands2'),
-  ...require('./commands3'),
-  ...require('./commands4'),
-  require('./music').command,
-  require('./tempvc').command,
-  ...require('./welcome').commands,
-  ...require('./games').commands,
-  ...require('./upgrades').commands,
-  ...require('./logs').commands,
-  ...require('./honeypot').commands,
-  ...require('./verify').commands,
-  ...require('./confession').commands,
+  ...require('./src/commands/slash/core'),
+  ...require('./src/commands/slash/general'),
+  ...require('./src/commands/slash/community'),
+  ...require('./src/commands/slash/admin'),
+  require('./src/features/music/music').command,
+  require('./src/features/community/temporary-voice').command,
+  ...require('./src/features/community/welcome').commands,
+  ...require('./src/features/economy/games').commands,
+  ...require('./src/core/upgrades').commands,
+  ...require('./src/features/moderation/logging').commands,
+  ...require('./src/features/moderation/honeypot').commands,
+  ...require('./src/features/moderation/verification').commands,
+  ...require('./src/features/community/confession').commands,
+  require('./src/features/moderation/nsfw').command,
 ].slice(0, 100);
-const { tick, handleButton } = require('./commands3');
-const { helpEmbed } = require('./commands2');
-const { usageEmbed } = require('./helpinfo');
-const pr = require('./prefixrun');
-const usage = require('./usage');
-const monitor = require('./monitor');
+const { tick, handleButton } = require('./src/commands/slash/community');
+const { helpEmbed } = require('./src/commands/slash/general');
+const { usageEmbed } = require('./src/utils/help-info');
+const pr = require('./src/utils/prefix-runner');
+const usage = require('./src/core/usage');
+const monitor = require('./src/core/monitor');
 const map = new Map(commands.map(c => [c.data.name, c]));
 const PREFIX = process.env.PREFIX || 'm!';
 
@@ -107,24 +108,24 @@ client.once('ready', async () => {
   tick();
   setInterval(tick, 15000);
   setInterval(
-    () => require('./upgrades').tick(client).catch(e => console.error('[tick]', e.message)),
+    () => require('./src/core/upgrades').tick(client).catch(e => console.error('[tick]', e.message)),
     30000,
   );
   setInterval(
-    () => require('./games').tick(client).catch(e => console.error('[lottery]', e.message)),
+    () => require('./src/features/economy/games').tick(client).catch(e => console.error('[lottery]', e.message)),
     30000,
   );
   setInterval(
-    () => require('./commands3').tick(client).catch(e => console.error('[tick]', e.message)),
+    () => require('./src/commands/slash/community').tick(client).catch(e => console.error('[tick]', e.message)),
     15000,
   );
-  require('./tempvc').cleanup(client);
+  require('./src/features/community/temporary-voice').cleanup(client);
   monitor.start(client);
-  require('./iconemoji').setup(client).catch(e =>
+  require('./src/utils/icon-emoji').setup(client).catch(e =>
     console.warn('[icons] using normal emojis:', e.message));
 
   // db backup for hosts with a temporary disk
-  const bk = require('./backup');
+  const bk = require('./src/core/backup');
 
   bk.announce();
   setTimeout(
@@ -159,13 +160,13 @@ const release = uid => busy.delete(uid);
 
 client.on('interactionCreate', async (i) => {
   if (i.guildId && i.customId?.startsWith('ver:'))
-    return require('./verify').handleComponent(i).catch(console.error);
+    return require('./src/features/moderation/verification').handleComponent(i).catch(console.error);
   if (i.guildId && i.customId?.startsWith('conf:'))
-    return require('./confession').handleComponent(i).catch(console.error);
+    return require('./src/features/community/confession').handleComponent(i).catch(console.error);
   if (i.guildId && i.customId?.startsWith('mu:'))
-    return require('./music').handleButton(i).catch(console.error);
+    return require('./src/features/music/music').handleButton(i).catch(console.error);
   if (i.isStringSelectMenu?.() && i.customId === 'help:menu')
-    return require('./upgrades').helpMenu(i).catch(console.error);
+    return require('./src/core/upgrades').helpMenu(i).catch(console.error);
 
   if (i.isAutocomplete()) {
     const q = i.options.getFocused().toLowerCase();
@@ -179,7 +180,7 @@ client.on('interactionCreate', async (i) => {
   }
 
   if (i.guildId && i.customId?.startsWith('vc:'))
-    return require('./tempvc').handleComponent(i).catch(console.error);
+    return require('./src/features/community/temporary-voice').handleComponent(i).catch(console.error);
   if (i.isButton() && i.guildId) return handleButton(i).catch(console.error);
   if (!i.isChatInputCommand() || !i.guildId) return;
   const off = (store.settings(i.guildId).disabled_cmds || '').split(',');
@@ -234,7 +235,7 @@ function automod(m, s) {
 
 async function sendLevelUp(m, level) {
   try {
-    const buf = await require('./card').renderLevelUp({
+    const buf = await require('./src/utils/cards').renderLevelUp({
       name: m.member?.displayName || m.author.username,
       avatarUrl: m.author.displayAvatarURL({ extension: 'png', size: 256 }),
       level,
@@ -257,7 +258,7 @@ function prefixCmd(m, pfx) {
     m.reply(
       args[0]
         ? { embeds: [usageEmbed(client, args[0], pfx)] }
-        : require('./upgrades').helpPayload(client, null, pfx),
+        : require('./src/core/upgrades').helpPayload(client, null, pfx),
     ).catch(() => {});
     return true;
   }
@@ -268,7 +269,7 @@ function prefixCmd(m, pfx) {
   }
 
   if (pr.handle(m, name, args, pfx, { gate, release })) return true;
-  const p = require('./fun').prefixReply(name, args, m);
+  const p = require('./src/features/fun/fun').prefixReply(name, args, m);
 
   if (p) {
     m.reply(p).catch(() => {});
@@ -281,7 +282,7 @@ function prefixCmd(m, pfx) {
 client.on('messageCreate', m => {
   if (m.author.bot || !m.guild) return;
   const S = store.settings(m.guild.id);
-  if (require('./honeypot').check(m, S)) return;
+  if (require('./src/features/moderation/honeypot').check(m, S)) return;
   const why = automod(m, S);
 
   if (why) {
@@ -319,7 +320,7 @@ const fmt = (t, m) =>
     .replaceAll('{server}', m.guild.name)
     .replaceAll('{count}', m.guild.memberCount);
 const send = (m, kind) =>
-  require('./welcome').sendGreeting(m, kind).catch(e => console.error('[greet]', e.message));
+  require('./src/features/community/welcome').sendGreeting(m, kind).catch(e => console.error('[greet]', e.message));
 
 client.on('guildMemberAdd', m => {
   send(m, 'welcome');
@@ -329,15 +330,15 @@ client.on('guildMemberAdd', m => {
 
 client.on('guildMemberRemove', m => send(m, 'goodbye'));
 
-client.on('channelDelete', ch => require('./tempvc').onChannelDelete(ch));
+client.on('channelDelete', ch => require('./src/features/community/temporary-voice').onChannelDelete(ch));
 
 client.on('voiceStateUpdate', (o, n) => {
-  require('./tempvc').onVoiceState(o, n).catch(console.error);
-  require('./music').checkEmpty(o);
+  require('./src/features/community/temporary-voice').onVoiceState(o, n).catch(console.error);
+  require('./src/features/music/music').checkEmpty(o);
 });
 
-require('./music').init(client);
-require('./logs').listen(client);
+require('./src/features/music/music').init(client);
+require('./src/features/moderation/logging').listen(client);
 process.on('unhandledRejection', e => console.error('[unhandledRejection]', e));
 process.on('uncaughtException', e => console.error('[uncaughtException]', e));
 client.on('error', e => console.error('[client]', e)).on(
@@ -351,7 +352,7 @@ for (const sig of ['SIGINT', 'SIGTERM'])
 
     try {
       await Promise.race(
-        [require('./backup').backup(store.db, true), new Promise(r => setTimeout(r, 20000))],
+        [require('./src/core/backup').backup(store.db, true), new Promise(r => setTimeout(r, 20000))],
       );
     } catch (e) {
       console.error('[backup]', e.message);
@@ -367,4 +368,4 @@ for (const sig of ['SIGINT', 'SIGTERM'])
   });
 
 client.login(process.env.BOT_TOKEN);
-require('./dashboard')(client);
+require('./src/dashboard/dashboard')(client);

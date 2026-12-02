@@ -1,4 +1,19 @@
+# Secrets and local environment
 .env
-bot.db
-bot.db-*
+.env.*
+!.env.example
+
+# Dependencies and generated runtime files
 node_modules/
+*.log
+.cmdhash
+
+# SQLite database files (keep data/changelog.json tracked)
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+
+# Downloaded music binaries / runtime cache
+bin/
+.cache/

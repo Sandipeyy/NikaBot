@@ -11,7 +11,7 @@ Made by Sandip Gurung.
 - **Economy and games:** daily rewards, work, shop, slots, blackjack, crash, coinflip, an animal zoo and a lottery (virtual coins only).
 - **Leveling:** XP for chatting, rank cards, level-up banners and leaderboards.
 - **Moderation:** warn, timeout, kick, ban, purge, lock, slowmode, cases with a mod-log and auto-moderation for invites, links and words.
-- **Music:** SoundCloud, Audius, Internet Archive, Jamendo, direct links and Spotify track links, with a queue and Now Playing buttons.
+- **Music (ALPHA):** SoundCloud, Audius, Internet Archive, Jamendo, direct links and Spotify track links, with a queue and Now Playing buttons. Use `/music status` to see its development stage.
 - **Safety tools:** a honeypot trap channel, a verification button or question, server logs, a mod-log and anonymous confessions with optional review.
 - **Server tools:** welcome/goodbye image cards, autorole, tickets, polls, giveaways and temporary voice channels.
 - **Extras:** weather, dictionary, wiki, translate, GitHub lookups, anime GIF reactions and an optional AI chat.
@@ -70,7 +70,7 @@ You need Node.js 22. Everything is stored in a local SQLite file (`bot.db`).
 
 1. Create an application at https://discord.com/developers/applications, add a bot, and turn on the Server Members and Message Content intents.
 2. Add `BASE_URL/callback` as an OAuth2 redirect.
-3. Copy `.env.example` to `.env` and fill it in.
+3. Copy `.env.example` to `.env` and fill it in. Keep `SESSION_SECRET` stable between deployments; it is also used to encrypt database backups.
 4. Install and start:
 
 ```bash
@@ -97,37 +97,43 @@ npm start
 | `AI_API_URL`, `AI_MODEL` | no | Any OpenAI-style chat endpoint. Defaults to Mistral (`https://api.mistral.ai/v1/chat/completions`, `mistral-small-latest`) |
 | `MUSIC_SOURCE` | no | `soundcloud` (default), `audius`, `archive`, `jamendo` or `youtube` |
 | `JAMENDO_CLIENT_ID` | no | Enables the Jamendo source |
-| `BACKUP_CHANNEL_ID` | no | Private channel for encrypted database backups (useful on hosts that wipe the disk) |
+| `DATABASE_PATH` | no | SQLite file path. Use an absolute path on a persistent disk, such as `/var/data/bot.db` |
+| `BACKUP_CHANNEL_ID` | no | Private Discord channel for encrypted database backups |
+| `BACKUP_RESTORE_REQUIRED` | no | Set `true` on a recovery host to stop startup rather than silently starting with an empty database if restore fails |
 | `STREAM_URL` | no | Twitch or YouTube link for the streaming status |
 | `GITHUB_TOKEN` | no | Raises the GitHub API limit for `/github` |
 
 Never commit `.env`. It is listed in `.gitignore`.
 
-## Files
 
-```
-index.js          starts the client, loads commands, handles interactions
-boot.js           restores the database from backup, then starts the bot
-db.js             SQLite setup and helpers
-commands*.js      slash commands (economy, fun, utility, moderation)
-games.js          animals, gambling and lottery
-music.js          music player
-tempvc.js         temporary voice channels
-upgrades.js       help menu, info embeds, moderation cases, polls, giveaways
-welcome.js        welcome and goodbye messages
-logs.js           /modlog and /logs, event listeners
-honeypot.js       trap channel
-verify.js         verification button and question
-confession.js     anonymous confessions
-adminlog.js       dashboard activity log
-adminpages.js     overview, cases, activity and confession pages
-prefixrun.js      text-command versions of every slash command
-monitor.js        health checks, uptime, incidents, maintenance
-usage.js          daily command counts for analytics
-changelog.js      changelog entries (changelog.json plus the admin page)
-dashboard.js      website routes and the per-server dashboard
-pages.js          page bodies    layout.js  page shell    styles.js  stylesheet
-site.js           SEO tags, legal pages and docs text
+### Render deployment and emergency recovery
+
+- The `npm start` script runs `boot.js`, which attempts to restore a missing database before `index.js` opens SQLite.
+- For a Render persistent disk, mount it at `/var/data` and set `DATABASE_PATH=/var/data/bot.db`. A persistent disk is preferable to relying only on remote backups.
+- Configure `BACKUP_CHANNEL_ID` with a private Discord channel where only the bot and trusted administrators have access. Backups are encrypted before upload.
+- Keep the same `SESSION_SECRET` on every host. Changing it makes older encrypted backups unreadable. If `SESSION_SECRET` is not set, the bot falls back to `BOT_TOKEN`, so rotating the bot token can also prevent old backups from decrypting.
+- On a standby host, set the same `BOT_TOKEN`, `CLIENT_ID`, `SESSION_SECRET` and `BACKUP_CHANNEL_ID`; set `BACKUP_RESTORE_REQUIRED=true` so it will not silently start with a blank database when recovery was expected.
+- Before starting the standby bot, stop the Render instance. Never run two instances with the same bot token at the same time.
+- This is a manual recovery process, not automatic failover. Test restoration on a separate copy before relying on it for an incident.
+
+## Project structure
+
+```text
+NikaBot/
+├── index.js                  # Discord client entry point
+├── boot.js                   # Preflight and backup recovery
+├── package.json
+├── .env.example               # Environment template (no secrets)
+├── assets/fonts/              # Bundled card-rendering fonts
+├── data/changelog.json        # Tracked changelog seed data
+└── src/
+    ├── commands/slash/        # Slash-command definitions
+    ├── core/                  # Database, backup, security, jobs, monitoring
+    ├── dashboard/             # Dashboard routes, pages, layout and styles
+    ├── features/              # Music, community, moderation, economy and fun
+    └── utils/                 # Shared helpers, embeds and card rendering
 ```
 
-To add a changelog entry, edit `changelog.json` or use `/admin`.
+All application modules live under `src/`. Only `index.js` and `boot.js` remain as root-level JavaScript entry points.
+
+To add a changelog entry, edit `data/changelog.json` or use `/admin`.
