@@ -225,7 +225,7 @@ module.exports = client => {
       },
     );
 
-  app.set('trust proxy', process.env.TRUST_PROXY ? 1 : false);
+  app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
   app.disable('x-powered-by');
 
   try {
@@ -252,6 +252,26 @@ module.exports = client => {
 
   app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 
+  // Reject cross-origin state-changing requests before they reach dashboard routes.
+  const expectedOrigin = (() => {
+    try {
+      return new URL(process.env.BASE_URL).origin;
+    } catch {
+      return null;
+    }
+  })();
+  app.use((req, res, next) => {
+    if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
+    const source = req.get('origin') || req.get('referer');
+    if (!expectedOrigin || !source) return res.sendStatus(403);
+    try {
+      if (new URL(source).origin !== expectedOrigin) return res.sendStatus(403);
+    } catch {
+      return res.sendStatus(403);
+    }
+    next();
+  });
+
   // ---------- Login: an encrypted cookie holds the Discord login (not a file or database), so you stay signed in
   // for 30 days even when the host restarts or wipes its disk. Server lists are fetched from Discord on demand.
   const COOKIE = 'bot_session';
@@ -265,8 +285,16 @@ module.exports = client => {
         .filter(Boolean)
         .map(c => {
           const i = c.indexOf('=');
-          return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))];
-        }),
+          if (i < 0) return null;
+          const key = c.slice(0, i);
+          const raw = c.slice(i + 1);
+          try {
+            return [key, decodeURIComponent(raw)];
+          } catch {
+            return [key, raw];
+          }
+        })
+        .filter(Boolean),
     );
   const setCookie = (req, res, name, value, maxAge) =>
     res.append(
@@ -1035,11 +1063,7 @@ ${req.query.saved ? '<div class=ok>✅ Settings saved</div>' : ''}${T === 'ok' ?
   };
 
   // forms only count if they were sent from our own pages
-  const sameSite = (req, res, next) => {
-    const from = req.headers.origin || req.headers.referer || '';
-    if (from && process.env.BASE_URL && !from.startsWith(baseUrl())) return res.sendStatus(403);
-    next();
-  };
+  const sameSite = (req, res, next) => next();
 
   const act = fn => (req, res) => {
     let msg = 'Saved.';

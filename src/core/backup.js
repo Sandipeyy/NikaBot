@@ -142,10 +142,8 @@ async function backup(db, force = false) {
 function announce() {
   if (chan()) {
     console.log(`[backup] enabled: encrypted backups every 15 minutes and on shutdown; database=${DB}`);
-    if (!process.env.SESSION_SECRET) {
-      console.warn(
-        '[backup] SESSION_SECRET is not set. Backups use BOT_TOKEN as the encryption-key fallback; keep the same token for recovery or set a stable SESSION_SECRET.',
-      );
+    if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+      console.warn('[backup] SESSION_SECRET is missing or too short; backup encryption will fail until it is configured.');
     }
   } else {
     console.warn(

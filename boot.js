@@ -9,6 +9,26 @@ const restoreRequired = process.env.BACKUP_RESTORE_REQUIRED === 'true';
   if (!process.env.BOT_TOKEN) {
     throw new Error('BOT_TOKEN is required. Add it to the host environment variables.');
   }
+  if (!process.env.CLIENT_ID) {
+    throw new Error('CLIENT_ID is required. Add your Discord application ID to the host environment variables.');
+  }
+  if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+    throw new Error('SESSION_SECRET is required and must contain at least 32 characters. Generate one with: node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'hex\'))"');
+  }
+  if (process.env.NODE_ENV === 'production') {
+    if (!process.env.CLIENT_SECRET) {
+      throw new Error('CLIENT_SECRET is required in production for Discord dashboard login.');
+    }
+    let baseUrl;
+    try {
+      baseUrl = new URL(process.env.BASE_URL);
+    } catch {
+      throw new Error('BASE_URL must be a valid HTTPS URL in production.');
+    }
+    if (baseUrl.protocol !== 'https:') {
+      throw new Error('BASE_URL must use HTTPS in production.');
+    }
+  }
 
   const databaseExists = fs.existsSync(dbPath);
 
