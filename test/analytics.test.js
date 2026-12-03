@@ -45,4 +45,4 @@ test('dashboard token comparison checks equal length and content safely', () => 
   assert.equal(safeEqual('private-token-123', 'private-token-123'), true);
   assert.equal(safeEqual('private-token-123', 'private-token-124'), false);
   assert.equal(safeEqual('short', 'longer'), false);
-}));
+});
