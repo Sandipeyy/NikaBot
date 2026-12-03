@@ -25,7 +25,7 @@ test('migrations are repeatable and guild settings remain isolated across reopen
     const reopened = openDatabase(file);
     assert.equal(reopened.prepare('SELECT prefix FROM guild_settings WHERE guild_id = ?').get('guild-1').prefix, 'nika');
     assert.equal(reopened.prepare('SELECT prefix FROM guild_settings WHERE guild_id = ?').get('guild-2').prefix, 'NIKA');
-    assert.equal(reopened.prepare('SELECT COUNT(*) AS count FROM schema_migrations').get().count, 4);
+    assert.equal(reopened.prepare('SELECT COUNT(*) AS count FROM schema_migrations').get().count, 5);
     reopened.close();
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });

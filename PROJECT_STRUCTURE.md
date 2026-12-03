@@ -5,9 +5,9 @@ NikaBot/
     index.js
     core/             Configuration, client, startup and shutdown
     handlers/         Command, event, interaction and message routing
-    commands/         One file per command, grouped by category
+    commands/         General, moderation, community and economy commands
     events/           Discord event modules
-    services/         Reusable feature logic, including NikaStats and welcome messages
+    services/         Reusable feature logic, including stats, welcome, AutoMod and progression
     database/
       migrations/     Versioned SQLite schema migrations
       repositories/   Centralized database access

@@ -15,6 +15,9 @@ NikaBot V2 is a fresh, modular rebuild of NikaBot. It keeps the NikaBot identity
 - Welcome placeholders for user mention, username, server name and member count
 - Configurable AutoMod for invite links, ordinary links, mention spam and repeated messages
 - Honeypot channel with persistent catch totals and recent catch history
+- Community progression with message XP, levels, rank cards in text form and server leaderboards
+- Reputation points with one-use-per-member limits to prevent farming
+- Daily virtual coin rewards, streaks and balance checks
 - Shared moderation checks for member hierarchy and bot permissions
 - Moderation actions, warnings and honeypot catches stored in SQLite
 - Automatic command and event loading
@@ -79,6 +82,14 @@ AutoMod removes matching messages only; it does not automatically ban, kick or t
 Create a private text channel that regular members should not post in, then run `/honeypot set-channel #channel`. Messages from non-moderators in that channel are deleted and recorded. Use `/honeypot status` to see the channel and **total caught**, `/honeypot recent` to view the latest catches, and `/honeypot disable` to stop monitoring without deleting history.
 
 Honeypot catches are stored separately for each server. A catch is logged for moderators to review; triggering it does not automatically punish the member. The bot needs View Channel and Manage Messages in the honeypot channel.
+
+## Community progression
+
+XP and levels are enabled by default. Members earn 15–25 XP from normal server messages, with a per-member cooldown. Bot messages and NikaBot prefix commands do not earn XP. Use `/rank`, `/profile` and `/leaderboard` to view progress. Use `/rep @member` to give one reputation point per giver in each server; self-reputation and repeat farming are blocked.
+
+`/daily` grants the server’s configured virtual coin reward once every 24 hours. `/balance` checks a wallet, and `/profile` includes the daily streak. These coins are only progression points; there are no betting or gambling commands. Server managers can use `/progression enable`, `/progression disable`, `/progression cooldown seconds:<15–3600>` and `/progression daily-reward amount:<1–100000>`.
+
+Prefix examples: `nika rank`, `nika leaderboard`, `nika profile`, `nika rep @member`, `nika daily`, `nika balance` and `nika progression status`.
 
 ## Render persistence
 
