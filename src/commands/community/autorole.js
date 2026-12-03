@@ -28,6 +28,9 @@ module.exports = {
     if (!actor.permissions.has(PermissionFlagsBits.ManageGuild)) {
       return reply({ content: 'You need Manage Server permission to change autorole settings.' });
     }
+    if (sub === 'set' && !actor.permissions.has(PermissionFlagsBits.ManageRoles)) {
+      return reply({ content: 'You also need Manage Roles permission to assign a role to new members.' });
+    }
     createGuildRepository(db).ensure(guild.id);
     if (sub === 'disable') {
       repo.clear(guild.id);
@@ -36,8 +39,9 @@ module.exports = {
 
     const role = interaction.options.getRole('role');
     const bot = guild.members.me || await guild.members.fetch(client.user.id);
-    if (!role || role.id === guild.id || role.managed || role.comparePositionTo(bot.roles.highest) >= 0) {
-      return reply({ content: 'Choose a normal role below my highest role.' });
+    if (!role || role.id === guild.id || role.managed || role.comparePositionTo(bot.roles.highest) >= 0 ||
+        (actor.id !== guild.ownerId && role.comparePositionTo(actor.roles.highest) >= 0)) {
+      return reply({ content: 'Choose a normal role below both your highest role and my highest role.' });
     }
     repo.set(guild.id, role.id);
     return reply({ content: 'New members will receive ' + role.toString() + '.' });

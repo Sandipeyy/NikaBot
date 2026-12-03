@@ -10,7 +10,7 @@ NikaBot/
     services/         Reusable feature logic, including stats, welcome, AutoMod and progression
     database/
       migrations/     Versioned SQLite schema migrations
-      repositories/   Centralized database access
+      repositories/   Centralized database access, roles and verification
   scripts/            Repository checks and maintenance scripts
   test/               Automated tests
   data/               Runtime database; never committed

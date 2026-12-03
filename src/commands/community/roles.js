@@ -30,10 +30,13 @@ module.exports = {
         return reply({ content: 'You need Manage Roles permission to configure the self-role menu.' });
       }
       const role = interaction.options.getRole('role');
-      if (!role || role.id === guild.id || role.managed) return reply({ content: 'Choose a normal server role, not @everyone or an integration role.' });
-      if (role.comparePositionTo(bot.roles.highest) >= 0) return reply({ content: 'That role must be below my highest role.' });
-      if (actor.id !== guild.ownerId && role.comparePositionTo(actor.roles.highest) >= 0) {
-        return reply({ content: 'You cannot configure a role equal to or higher than your highest role.' });
+      if (!role) return reply({ content: 'Choose a valid server role.' });
+      if (sub === 'add') {
+        if (role.id === guild.id || role.managed) return reply({ content: 'Choose a normal server role, not @everyone or an integration role.' });
+        if (role.comparePositionTo(bot.roles.highest) >= 0) return reply({ content: 'That role must be below my highest role.' });
+        if (actor.id !== guild.ownerId && role.comparePositionTo(actor.roles.highest) >= 0) {
+          return reply({ content: 'You cannot configure a role equal to or higher than your highest role.' });
+        }
       }
       createGuildRepository(db).ensure(guild.id);
       if (sub === 'add') {
@@ -51,7 +54,7 @@ module.exports = {
     const roles = repo.list(guild.id);
     if (sub === 'list') {
       return reply({ content: roles.length
-        ? '**Self-assignable roles**\n' + roles.map(item => '• ' + item.label).join('\n')
+        ? ('**Self-assignable roles**\n' + roles.map(item => '• ' + item.label).join('\n')).slice(0, 1900)
         : 'No self-assignable roles have been configured yet.' });
     }
 

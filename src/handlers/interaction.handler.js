@@ -14,6 +14,9 @@ async function handleVerificationButton(client, interaction) {
   }
   const settings = createVerificationRepository(client.db).get(guildId);
   if (!settings) return interaction.reply({ content: 'Verification is not currently configured.', ephemeral: true });
+  if (interaction.message.id !== settings.message_id || interaction.channelId !== settings.channel_id) {
+    return interaction.reply({ content: 'This verification panel is no longer active.', ephemeral: true });
+  }
 
   const role = interaction.guild.roles.cache.get(settings.role_id);
   const member = await interaction.guild.members.fetch(interaction.user.id);

@@ -31,6 +31,9 @@ module.exports = {
     }
     const repo = createVerificationRepository(db);
     const sub = interaction.options.getSubcommand();
+    if (sub === 'setup' && !actor.permissions.has(PermissionFlagsBits.ManageRoles)) {
+      return reply({ content: 'You also need Manage Roles permission to configure the verification role.' });
+    }
     if (sub === 'disable') {
       repo.remove(guild.id);
       return reply({ content: 'Verification has been disabled.' });
@@ -42,8 +45,9 @@ module.exports = {
     if (!channel || ![ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(channel.type)) {
       return reply({ content: 'Choose a text or announcement channel.' });
     }
-    if (!role || role.id === guild.id || role.managed || role.comparePositionTo(bot.roles.highest) >= 0) {
-      return reply({ content: 'Choose a normal member role below my highest role.' });
+    if (!role || role.id === guild.id || role.managed || role.comparePositionTo(bot.roles.highest) >= 0 ||
+        (actor.id !== guild.ownerId && role.comparePositionTo(actor.roles.highest) >= 0)) {
+      return reply({ content: 'Choose a normal member role below both your highest role and my highest role.' });
     }
     if (!channel.permissionsFor(bot)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) {
       return reply({ content: 'I need View Channel, Send Messages and Embed Links in that channel.' });

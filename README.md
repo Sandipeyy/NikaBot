@@ -9,7 +9,7 @@ A modular Discord community bot built with **Node.js 22**, **discord.js v14** an
 | Area | What's included |
 | --- | --- |
 | Core | Slash commands, case-insensitive `nika` prefix, command and event loaders |
-| Community | Welcome and goodbye messages, tickets, suggestions and reminders |
+| Community | Welcome and goodbye messages, tickets, suggestions, reminders, self-roles and verification |
 | Moderation | Ban, kick, timeout, warnings, purge, channel lock, AutoMod and honeypot |
 | Server stats | Voice-channel counters for members, presence states, bots and boosts |
 | Progression | Message XP, levels, rank, leaderboard, reputation and daily rewards |
@@ -83,6 +83,8 @@ Moderation includes ban, kick, timeout, warnings, purge, lock and unlock. AutoMo
 
 Commands have per-user, per-server cooldowns to reduce accidental repeats and spam. Moderation commands use a longer default cooldown.
 
+Use /roles add to allow a role, /roles panel to post the selection menu, /autorole set to configure join roles, and /verify setup to publish the verification button. Role assignment always checks the bot's role hierarchy and required permissions.
+
 ### Server stats
 
 Use `/stats setup` to create voice-channel counters. Configuration commands let server managers add, remove, refresh and disable counters. Presence counters require the optional Presence Intent setting.
@@ -103,6 +105,9 @@ Use the preview and configuration commands before enabling the messages.
 - **Tickets:** configure a category and optional support role, then let members open private support channels.
 - **Suggestions:** publish suggestions with voting reactions and let authorized staff update their review status.
 - **Reminders:** create, list and cancel reminders. They are stored in SQLite and delivered to the channel where they were created.
+- **Self-roles:** moderators can allow up to 25 roles and post a persistent selection menu with /roles panel.
+- **Autorole:** assign a configured role to members when they join.
+- **Verification:** post a persistent verification button that grants the configured member role.
 
 ### Progression and virtual economy
 
