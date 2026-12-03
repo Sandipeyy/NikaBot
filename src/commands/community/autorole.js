@@ -15,10 +15,10 @@ module.exports = {
   guildOnly: true,
 
   async execute(ctx) {
-    const { guild, client, db, interaction, user } = ctx;
-    const reply = payload => ctx.reply({ ...payload, ephemeral: true });
-    const sub = interaction.options.getSubcommand();
-    const actor = await guild.members.fetch(user.id);
+    const { guild, client, db, interaction, user, args = [] } = ctx;
+    const reply = payload => ctx.reply(interaction ? { ...payload, ephemeral: true } : payload);
+    const sub = interaction ? interaction.options.getSubcommand() : String(args[0] || 'config').toLowerCase();
+    const actor = ctx.message ? ctx.member : await guild.members.fetch(user.id);
     const repo = createAutoroleRepository(db);
 
     if (sub === 'config') {
@@ -37,7 +37,8 @@ module.exports = {
       return reply({ content: 'Autorole has been disabled.' });
     }
 
-    const role = interaction.options.getRole('role');
+    const roleId = interaction ? interaction.options.getRole('role')?.id : String(args[1] || '').replace(/[<@&>]/gu, '');
+    const role = roleId ? guild.roles.cache.get(roleId) : null;
     const bot = guild.members.me || await guild.members.fetch(client.user.id);
     if (!role || role.id === guild.id || role.managed || role.comparePositionTo(bot.roles.highest) >= 0 ||
         (actor.id !== guild.ownerId && role.comparePositionTo(actor.roles.highest) >= 0)) {

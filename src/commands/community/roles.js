@@ -18,18 +18,19 @@ module.exports = {
   guildOnly: true,
 
   async execute(ctx) {
-    const { guild, client, db, interaction, user } = ctx;
+    const { guild, client, db, interaction, user, args = [] } = ctx;
     const repo = createSelfRoleRepository(db);
-    const sub = interaction.options.getSubcommand();
-    const reply = payload => ctx.reply({ ...payload, ephemeral: true });
-    const actor = await guild.members.fetch(user.id);
+    const sub = interaction ? interaction.options.getSubcommand() : String(args[0] || 'list').toLowerCase();
+    const reply = payload => ctx.reply(interaction ? { ...payload, ephemeral: true } : payload);
+    const actor = ctx.message ? ctx.member : await guild.members.fetch(user.id);
     const bot = guild.members.me || await guild.members.fetch(client.user.id);
 
     if (sub === 'add' || sub === 'remove') {
       if (!actor.permissions.has(PermissionFlagsBits.ManageRoles)) {
         return reply({ content: 'You need Manage Roles permission to configure the self-role menu.' });
       }
-      const role = interaction.options.getRole('role');
+      const roleId = interaction ? interaction.options.getRole('role')?.id : String(args[1] || '').replace(/[<@&>]/gu, '');
+      const role = roleId ? guild.roles.cache.get(roleId) : null;
       if (!role) return reply({ content: 'Choose a valid server role.' });
       if (sub === 'add') {
         if (role.id === guild.id || role.managed) return reply({ content: 'Choose a normal server role, not @everyone or an integration role.' });
@@ -43,9 +44,9 @@ module.exports = {
         if (repo.list(guild.id).length >= 25 && !repo.get(guild.id, role.id)) {
           return reply({ content: 'The self-role menu supports up to 25 roles.' });
         }
-        const label = interaction.options.getString('label') || role.name;
-        const added = repo.add(guild.id, role.id, label, user.id);
-        return reply({ content: added ? 'Added **' + label + '** to the self-role menu.' : 'That role is already available.' });
+        const label = (interaction ? interaction.options.getString('label') : args.slice(2).join(' ')) || role.name;
+        const added = repo.add(guild.id, role.id, label.slice(0, 80), user.id);
+        return reply({ content: added ? 'Added **' + label.slice(0, 80) + '** to the self-role menu.' : 'That role is already available.' });
       }
       const removed = repo.remove(guild.id, role.id);
       return reply({ content: removed ? 'Removed **' + role.name + '** from the self-role menu.' : 'That role was not in the self-role menu.' });
@@ -59,7 +60,7 @@ module.exports = {
     }
 
     if (sub === 'panel') {
-      if (!roles.length) return reply({ content: 'Add roles using the /roles add command before posting a panel.' });
+      if (!roles.length) return reply({ content: 'Add roles using the roles add command before posting a panel.' });
       const available = roles.filter(item => {
         const role = guild.roles.cache.get(item.role_id);
         return role && !role.managed && role.comparePositionTo(bot.roles.highest) < 0;
@@ -81,5 +82,6 @@ module.exports = {
       });
       return reply({ content: 'Self-role panel posted.' });
     }
+    return reply({ content: 'Use roles add, roles remove, roles list or roles panel.' });
   },
 };

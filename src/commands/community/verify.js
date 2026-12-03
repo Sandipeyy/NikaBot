@@ -23,14 +23,14 @@ module.exports = {
   guildOnly: true,
 
   async execute(ctx) {
-    const { guild, client, db, interaction, user } = ctx;
-    const reply = payload => ctx.reply({ ...payload, ephemeral: true });
-    const actor = await guild.members.fetch(user.id);
+    const { guild, client, db, interaction, user, args = [] } = ctx;
+    const reply = payload => ctx.reply(interaction ? { ...payload, ephemeral: true } : payload);
+    const actor = ctx.message ? ctx.member : await guild.members.fetch(user.id);
     if (!actor.permissions.has(PermissionFlagsBits.ManageGuild)) {
       return reply({ content: 'You need Manage Server permission to configure verification.' });
     }
     const repo = createVerificationRepository(db);
-    const sub = interaction.options.getSubcommand();
+    const sub = interaction ? interaction.options.getSubcommand() : String(args[0] || '').toLowerCase();
     if (sub === 'setup' && !actor.permissions.has(PermissionFlagsBits.ManageRoles)) {
       return reply({ content: 'You also need Manage Roles permission to configure the verification role.' });
     }
@@ -39,8 +39,10 @@ module.exports = {
       return reply({ content: 'Verification has been disabled.' });
     }
 
-    const channel = interaction.options.getChannel('channel');
-    const role = interaction.options.getRole('role');
+    const channelId = interaction ? interaction.options.getChannel('channel')?.id : String(args[1] || '').replace(/[<#>]/gu, '');
+    const roleId = interaction ? interaction.options.getRole('role')?.id : String(args[2] || '').replace(/[<@&>]/gu, '');
+    const channel = channelId ? guild.channels.cache.get(channelId) : null;
+    const role = roleId ? guild.roles.cache.get(roleId) : null;
     const bot = guild.members.me || await guild.members.fetch(client.user.id);
     if (!channel || ![ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(channel.type)) {
       return reply({ content: 'Choose a text or announcement channel.' });
