@@ -7,11 +7,11 @@ function createLoggingRepository(db) {
     ON CONFLICT(guild_id) DO UPDATE SET channel_id = excluded.channel_id,
       enabled = 1, updated_at = CURRENT_TIMESTAMP`);
   const disable = db.prepare('UPDATE guild_logging_settings SET enabled = 0, updated_at = CURRENT_TIMESTAMP WHERE guild_id = ?');
+  function getSettings(guildId) { return get.get(String(guildId)) || null; }
   function set(guildId, channelId) {
     upsert.run(String(guildId), String(channelId));
-    return get(guildId);
+    return getSettings(guildId);
   }
-  function getSettings(guildId) { return get.get(String(guildId)) || null; }
   function clear(guildId) { return disable.run(String(guildId)).changes > 0; }
   return { set, get: getSettings, disable: clear };
 }
