@@ -18,7 +18,7 @@ module.exports = {
     const repo = createTicketRepository(db);
     const sub = interaction ? interaction.options.getSubcommand() : String(args[0] || 'open').toLowerCase();
     const reply = payload => ctx.reply(interaction ? { ...payload, ephemeral: true } : payload);
-    const actor = member || await guild.members.fetch(user.id);
+    const actor = await guild.members.fetch(user.id);
 
     if (sub === 'setup') {
       if (!actor.permissions.has(PermissionFlagsBits.ManageGuild)) return reply({ content: 'You need Manage Server permission to configure tickets.' });
