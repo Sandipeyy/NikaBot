@@ -1,0 +1,45 @@
+'use strict';
+
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { createGuildRepository } = require('../../database/repositories/guild.repository');
+const { createAutoroleRepository } = require('../../database/repositories/autorole.repository');
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName('autorole')
+    .setDescription('Configure the role given to new members.')
+    .addSubcommand(sub => sub.setName('set').setDescription('Choose the role for new members.')
+      .addRoleOption(option => option.setName('role').setDescription('Role to assign on join').setRequired(true)))
+    .addSubcommand(sub => sub.setName('disable').setDescription('Disable automatic role assignment.'))
+    .addSubcommand(sub => sub.setName('config').setDescription('Show the current autorole setting.')),
+  guildOnly: true,
+
+  async execute(ctx) {
+    const { guild, client, db, interaction, user } = ctx;
+    const reply = payload => ctx.reply({ ...payload, ephemeral: true });
+    const sub = interaction.options.getSubcommand();
+    const actor = await guild.members.fetch(user.id);
+    const repo = createAutoroleRepository(db);
+
+    if (sub === 'config') {
+      const roleId = repo.get(guild.id);
+      return reply({ content: roleId ? 'New members receive <@&' + roleId + '>.' : 'Autorole is currently disabled.' });
+    }
+    if (!actor.permissions.has(PermissionFlagsBits.ManageGuild)) {
+      return reply({ content: 'You need Manage Server permission to change autorole settings.' });
+    }
+    createGuildRepository(db).ensure(guild.id);
+    if (sub === 'disable') {
+      repo.clear(guild.id);
+      return reply({ content: 'Autorole has been disabled.' });
+    }
+
+    const role = interaction.options.getRole('role');
+    const bot = guild.members.me || await guild.members.fetch(client.user.id);
+    if (!role || role.id === guild.id || role.managed || role.comparePositionTo(bot.roles.highest) >= 0) {
+      return reply({ content: 'Choose a normal role below my highest role.' });
+    }
+    repo.set(guild.id, role.id);
+    return reply({ content: 'New members will receive ' + role.toString() + '.' });
+  },
+};
