@@ -61,7 +61,7 @@ async function sendMemberMessage(client, member, kind) {
       }
     : { content };
 
-  await channel.send(payload);
+  await channel.send({ ...payload, allowedMentions: { parse: [], users: kind === 'welcome' ? [member.id] : [] } });
   return true;
 }
 

@@ -10,14 +10,12 @@ async function deliverDueReminders(client) {
   for (const reminder of due) {
     try {
       const channel = await client.channels.fetch(reminder.channel_id);
-      if (channel && channel.isTextBased()) {
-        await channel.send({
-          content: '<@' + reminder.user_id + '> reminder: ' + reminder.message,
-          allowedMentions: { users: [reminder.user_id] },
-        });
+      if (!channel || !channel.isTextBased() || typeof channel.send !== 'function') {
+        logger.warn('Reminder ' + reminder.reminder_id + ' is waiting because its channel is unavailable.');
+        continue;
       }
-      repository.markDelivered(reminder.reminder_id);
-      delivered += 1;
+      await channel.send({ content: '<@' + reminder.user_id + '> reminder: ' + reminder.message, allowedMentions: { users: [reminder.user_id] } });
+      if (repository.markDelivered(reminder.reminder_id)) delivered += 1;
     } catch (error) {
       logger.warn('Could not deliver reminder ' + reminder.reminder_id + ': ' + error.message);
     }

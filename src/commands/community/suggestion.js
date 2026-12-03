@@ -47,8 +47,10 @@ module.exports = {
         embeds: [{ color: 0x5865f2, title: 'Suggestion', description: idea.trim(), footer: { text: 'Pending review' }, author: { name: user.tag } }],
         allowedMentions: { parse: [] },
       });
-      const id = repo.create(guild.id, user.id, idea.trim(), channel.id, sent.id);
-      await sent.edit({ embeds: [{ color: 0x5865f2, title: 'Suggestion #' + id, description: idea.trim(), footer: { text: 'Pending review' }, author: { name: user.tag } }] });
+      let id;
+      try { id = repo.create(guild.id, user.id, idea.trim(), channel.id, sent.id); }
+      catch (error) { await sent.delete().catch(() => {}); throw error; }
+      await sent.edit({ embeds: [{ color: 0x5865f2, title: 'Suggestion #' + id, description: idea.trim(), footer: { text: 'Pending review' }, author: { name: user.tag } }] }).catch(() => {});
       await sent.react('👍').catch(() => {});
       await sent.react('👎').catch(() => {});
       return reply({ content: 'Your suggestion has been submitted: ' + sent.url });
@@ -67,11 +69,12 @@ module.exports = {
       if (!repo.review(guild.id, id, status)) return reply({ content: 'This suggestion has already been reviewed.' });
       const channel = await guild.channels.fetch(suggestion.channel_id).catch(() => null);
       const message = channel && await channel.messages.fetch(suggestion.message_id).catch(() => null);
+      let synced = false;
       if (message) {
         const colors = { considering: 0xfee75c, accepted: 0x57f287, rejected: 0xed4245 };
-        await message.edit({ embeds: [{ color: colors[status], title: 'Suggestion #' + id, description: suggestion.content, footer: { text: 'Status: ' + status } }] }).catch(() => {});
+        try { await message.edit({ embeds: [{ color: colors[status], title: 'Suggestion #' + id, description: suggestion.content, footer: { text: 'Status: ' + status } }] }); synced = true; } catch {}
       }
-      return reply({ content: 'Suggestion #' + id + ' marked ' + status + '.' });
+      return reply({ content: synced ? 'Suggestion #' + id + ' marked ' + status + '.' : 'Suggestion #' + id + ' was updated in the database, but its Discord message could not be updated.' });
     }
     return reply({ content: 'Use /suggestion setup, /suggestion submit or /suggestion review.' });
   },
