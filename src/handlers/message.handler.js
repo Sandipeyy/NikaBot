@@ -13,13 +13,13 @@ function parsePrefixMessage(content, prefix, botId) {
   else {
     const normalizedPrefix = String(prefix || 'nika');
     if (text.slice(0, normalizedPrefix.length).toLowerCase() !== normalizedPrefix.toLowerCase()) return null;
-    if (text.length > normalizedPrefix.length && !/\\s/u.test(text[normalizedPrefix.length])) return null;
+    if (text.length > normalizedPrefix.length && !/\s/u.test(text[normalizedPrefix.length])) return null;
     body = text.slice(normalizedPrefix.length).trim();
   }
   if (!body) return { name: 'help', args: [] };
-  const parts = body.match(/"[^"]*"|'[^']*'|\\S+/gu) || [];
+  const parts = body.match(/"[^"]*"|'[^']*'|\S+/gu) || [];
   const name = parts.shift();
-  const args = parts.map(value => value.replace(/^(?:"([\\s\\S]*)"|'([\\s\\S]*)')$/u, '$1$2'));
+  const args = parts.map(value => value.replace(/^(?:"([\s\S]*)"|'([\s\S]*)')$/u, '$1$2'));
   return { name: name.toLowerCase(), args };
 }
 async function handleMessage(client, message) {

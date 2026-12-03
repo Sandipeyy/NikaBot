@@ -17,7 +17,7 @@ function checkCommandCooldown({ guildId, userId, commandName, now = Date.now(), 
       : DEFAULT_COOLDOWN);
   const previous = attempts.get(key);
 
-  if (previous && now - previous < duration) {
+  if (previous !== undefined && now - previous < duration) {
     return { allowed: false, retryAfter: Math.max(1, Math.ceil((duration - (now - previous)) / 1000)) };
   }
 
@@ -25,7 +25,11 @@ function checkCommandCooldown({ guildId, userId, commandName, now = Date.now(), 
   if (attempts.size > MAX_ENTRIES) {
     for (const [entry, timestamp] of attempts) {
       if (now - timestamp > MODERATION_COOLDOWN * 4) attempts.delete(entry);
-      if (attempts.size <= MAX_ENTRIES * 0.75) break;
+    }
+    while (attempts.size > MAX_ENTRIES * 0.75) {
+      const oldest = attempts.keys().next().value;
+      if (oldest === undefined) break;
+      attempts.delete(oldest);
     }
   }
   return { allowed: true, retryAfter: 0 };

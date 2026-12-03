@@ -11,6 +11,35 @@ function safeEqual(left, right) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+function createRateLimiter({ limit, windowMs, maxKeys = 5000 }) {
+  const buckets = new Map();
+  return function check(key, now = Date.now()) {
+    const current = buckets.get(key);
+    if (!current || now - current.startedAt >= windowMs) {
+      buckets.set(key, { startedAt: now, count: 1 });
+      if (buckets.size > maxKeys) {
+        for (const [entry, bucket] of buckets) {
+          if (now - bucket.startedAt >= windowMs) buckets.delete(entry);
+        }
+        while (buckets.size > maxKeys * 0.75) {
+          const oldest = buckets.keys().next().value;
+          if (oldest === undefined) break;
+          buckets.delete(oldest);
+        }
+      }
+      return { allowed: true, retryAfter: 0 };
+    }
+    if (current.count >= limit) {
+      return {
+        allowed: false,
+        retryAfter: Math.max(1, Math.ceil((windowMs - (now - current.startedAt)) / 1000)),
+      };
+    }
+    current.count += 1;
+    return { allowed: true, retryAfter: 0 };
+  };
+}
+
 function securityHeaders(extra = {}) {
   return {
     'Cache-Control': 'no-store',
@@ -24,8 +53,11 @@ function securityHeaders(extra = {}) {
   };
 }
 
-function send(res, status, body) {
-  res.writeHead(status, securityHeaders({ 'Content-Type': 'application/json; charset=utf-8' }));
+function send(res, status, body, extraHeaders = {}) {
+  res.writeHead(status, securityHeaders({
+    'Content-Type': 'application/json; charset=utf-8',
+    ...extraHeaders,
+  }));
   res.end(JSON.stringify(body));
 }
 
@@ -35,6 +67,8 @@ function createDashboardServer(client, config) {
   const htmlPath = path.join(__dirname, '..', '..', 'dashboard', 'index.html');
   const html = fs.readFileSync(htmlPath, 'utf8');
   const repository = createAnalyticsRepository(client.db);
+  const apiLimiter = createRateLimiter({ limit: 90, windowMs: 60_000 });
+  const authLimiter = createRateLimiter({ limit: 8, windowMs: 60_000 });
 
   const server = http.createServer((req, res) => {
     let url;
@@ -73,8 +107,18 @@ function createDashboardServer(client, config) {
 
     if (!url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Not found.' });
 
+    const address = req.socket.remoteAddress || 'unknown';
+    const apiGate = apiLimiter(address);
+    if (!apiGate.allowed) {
+      return send(res, 429, { error: 'Too many requests. Try again shortly.' }, { 'Retry-After': String(apiGate.retryAfter) });
+    }
+
     const authorization = req.headers.authorization || '';
     if (!authorization.startsWith('Bearer ') || !safeEqual(authorization.slice(7), config.dashboardToken)) {
+      const authGate = authLimiter(address);
+      if (!authGate.allowed) {
+        return send(res, 429, { error: 'Too many authentication attempts.' }, { 'Retry-After': String(authGate.retryAfter) });
+      }
       return send(res, 401, { error: 'Invalid dashboard token.' });
     }
 
@@ -145,4 +189,4 @@ function startDashboard(client) {
   return server;
 }
 
-module.exports = { createDashboardServer, startDashboard, safeEqual, securityHeaders };
+module.exports = { createDashboardServer, startDashboard, safeEqual, securityHeaders, createRateLimiter };
