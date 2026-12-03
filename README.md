@@ -30,10 +30,12 @@ NikaBot V2 is a fresh, modular rebuild of NikaBot. It keeps the NikaBot identity
 - Shared moderation checks for member hierarchy and bot permissions
 - Moderation actions, warnings and honeypot catches stored in SQLite
 - Automatic command and event loading
+- Protected web dashboard with server analytics, command usage and activity trends
+- Daily aggregate analytics stored without message content or member-level tracking
 - Versioned SQLite migrations, centralized logging and graceful shutdown
 - Automated tests and architecture checks
 
-The dashboard is intentionally deferred until the bot core is stable. Music and AI chat features are not part of V2.
+Music and AI chat features are not part of V2.
 
 ## Requirements
 
@@ -52,6 +54,7 @@ The dashboard is intentionally deferred until the bot core is stable. Music and 
 3. Enable Server Members Intent, Message Content Intent and Presence Intent in the Discord Developer Portal.
 4. Start the bot with `npm start`.
 5. Run checks with `npm run check`.
+6. To enable the dashboard, set a random `DASHBOARD_TOKEN` (at least 32 characters) and expose `DASHBOARD_PORT` or Render's `PORT`.
 
 Never commit `.env`, bot tokens, or database files.
 
@@ -119,6 +122,14 @@ A server manager sets the destination with `/suggestion setup channel:<channel>`
 ## Reminders
 
 Use `/remind create in:<20m|3h|1d> message:<text>` to schedule a reminder in the current channel. Times from 1 minute to 30 days are supported. Use `/remind list` to see your pending reminders and `/remind cancel id:<id>` to cancel one. Prefix examples: `nika remind create 20m Check the project`, `nika remind list` and `nika remind cancel 3`. Reminders are stored in SQLite and checked every 15 seconds; the bot needs permission to view and send messages in the selected channel.
+
+## Dashboard and analytics
+
+Set `DASHBOARD_TOKEN` to a private random secret of at least 32 characters and set `DASHBOARD_PORT` to the port exposed by your host. On a Render Web Service, Render provides `PORT` automatically; the bot listens on that port when the dashboard token is configured. Open the service URL and enter the token in the dashboard login screen. Keep the token private and never commit it.
+
+The dashboard includes all-server and per-server views, message and command totals, member joins, moderation command counts, daily activity charts and most-used commands for 7, 30 or 90 days. Analytics store aggregate daily counts only; message content and individual member activity are not stored. Data is retained for up to 90 days. The `/health` endpoint is available for host health checks; dashboard API routes require the bearer token.
+
+The dashboard is read-only. Server selection uses the bot's currently connected servers. Existing bot commands continue to work when the dashboard is disabled by leaving the dashboard port unset.
 
 ## Render persistence
 

@@ -1,5 +1,7 @@
 'use strict';
 const logger = require('../core/logger');
+const { recordAnalytics } = require('../services/analytics.service');
+const MODERATION_COMMANDS = new Set(['ban', 'kick', 'timeout', 'warn', 'purge', 'lock', 'unlock']);
 
 function parsePrefixMessage(content, prefix, botId) {
   const text = String(content || '').trim();
@@ -19,13 +21,14 @@ function parsePrefixMessage(content, prefix, botId) {
   const args = parts.map(value => value.replace(/^(?:"([\s\S]*)"|'([\s\S]*)')$/u, '$1$2'));
   return { name: name.toLowerCase(), args };
 }
-
 async function handleMessage(client, message) {
   if (!client.config.prefixEnabled || message.author.bot || !message.guild) return;
   const parsed = parsePrefixMessage(message.content, client.config.prefix, client.user && client.user.id);
   if (!parsed) return;
   const command = client.commands.get(parsed.name);
   if (!command) return;
+  recordAnalytics(client, message.guild.id, 'command', parsed.name);
+  if (MODERATION_COMMANDS.has(parsed.name)) recordAnalytics(client, message.guild.id, 'moderation', parsed.name);
   try {
     await command.execute({
       client, db: client.db, config: client.config, message,

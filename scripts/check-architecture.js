@@ -10,6 +10,7 @@ const required = [
   'src/core/client.js',
   'src/core/startup.js',
   'src/core/shutdown.js',
+  'src/core/dashboard.js',
   'src/handlers/command.handler.js',
   'src/handlers/event.handler.js',
   'src/database/connection.js',
@@ -20,6 +21,7 @@ const required = [
   'src/database/migrations/005_progression.sql',
   'src/database/migrations/006_community_tools.sql',
   'src/database/migrations/007_economy_expansion.sql',
+  'src/database/migrations/008_analytics.sql',
   'src/database/repositories/stats.repository.js',
   'src/database/repositories/welcome.repository.js',
   'src/database/repositories/automod.repository.js',
@@ -28,12 +30,14 @@ const required = [
   'src/database/repositories/suggestion.repository.js',
   'src/database/repositories/reminder.repository.js',
   'src/database/repositories/economy.repository.js',
+  'src/database/repositories/analytics.repository.js',
   'src/services/stats.service.js',
   'src/services/welcome.service.js',
   'src/services/automod.service.js',
   'src/services/progression.service.js',
   'src/services/reminder.service.js',
   'src/services/economy.service.js',
+  'src/services/analytics.service.js',
   'src/commands/community/stats.js',
   'src/commands/community/welcome.js',
   'src/commands/community/rank.js',
@@ -61,6 +65,7 @@ const required = [
   'src/commands/economy/word-answer.js',
   'src/commands/moderation/automod.js',
   'src/commands/moderation/honeypot.js',
+  'dashboard/index.html',
 ];
 
 for (const file of required) {

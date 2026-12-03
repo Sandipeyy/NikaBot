@@ -21,3 +21,15 @@ test('parses owner IDs and disables prefix commands explicitly', () => {
   assert.deepEqual(config.ownerIds, ['123456789012345678', '234567890123456789']);
   assert.equal(config.prefixEnabled, false);
 });
+
+test('loads a protected dashboard listener', () => {
+  const config = loadConfig({ ...validEnv, DASHBOARD_TOKEN: 'x'.repeat(40), DASHBOARD_PORT: '10000' });
+  assert.equal(config.dashboardPort, 10000);
+  assert.equal(config.dashboardToken, 'x'.repeat(40));
+});
+
+test('requires a long dashboard token and a valid port', () => {
+  assert.throws(() => loadConfig({ ...validEnv, DASHBOARD_PORT: '10000' }), /DASHBOARD_TOKEN is required/);
+  assert.throws(() => loadConfig({ ...validEnv, DASHBOARD_TOKEN: 'short', DASHBOARD_PORT: '10000' }), /at least 32 characters/);
+  assert.throws(() => loadConfig({ ...validEnv, DASHBOARD_TOKEN: 'x'.repeat(40), DASHBOARD_PORT: '70000' }), /valid TCP port/);
+});
