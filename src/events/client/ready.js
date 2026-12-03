@@ -1,0 +1,23 @@
+'use strict';
+
+const { REST, Routes, ActivityType } = require('discord.js');
+const { createGuildRepository } = require('../../database/repositories/guild.repository');
+const logger = require('../../core/logger');
+
+module.exports = {
+  name: 'ready',
+  once: true,
+  async execute(client) {
+    const guilds = createGuildRepository(client.db);
+    for (const guild of client.guilds.cache.values()) guilds.ensure(guild.id);
+
+    const rest = new REST({ version: '10' }).setToken(client.config.token);
+    const body = [...client.commands.values()].map(command => command.data.toJSON());
+    await rest.put(Routes.applicationCommands(client.config.clientId), { body });
+    client.user.setPresence({
+      activities: [{ name: client.config.prefix + ' help', type: ActivityType.Listening }],
+      status: 'online',
+    });
+    logger.info('Logged in as ' + client.user.tag + '; registered ' + body.length + ' slash commands across ' + client.guilds.cache.size + ' servers.');
+  },
+};

@@ -1,19 +1,11 @@
-# Secrets and local environment
+node_modules/
 .env
 .env.*
 !.env.example
-
-# Dependencies and generated runtime files
-node_modules/
+data/*.sqlite
+data/*.sqlite-*
+data/*.db
+data/*.db-*
 *.log
-.cmdhash
-
-# SQLite database files (keep data/changelog.json tracked)
-*.db
-*.db-*
-*.sqlite
-*.sqlite-*
-
-# Downloaded music binaries / runtime cache
-bin/
-.cache/
+.DS_Store
+coverage/

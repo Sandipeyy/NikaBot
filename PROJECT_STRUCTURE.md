@@ -1,42 +1,29 @@
-# NikaBot project structure
+# NikaBot V3 project structure
 
-```text
 NikaBot/
-├── index.js                    # Discord client entry point
-├── boot.js                     # Preflight and backup recovery bootstrap
-├── package.json
-├── .env.example                # Safe environment-variable template
-├── .gitignore
-├── README.md
-├── PROJECT_STRUCTURE.md
-├── assets/
-│   └── fonts/                  # Bundled card-rendering fonts
-├── data/                       # Tracked/static data
-├── scripts/
-│   └── check-architecture.js   # Root layout and local-import validation
-├── test/
-│   └── security.test.js        # Security and backup compatibility tests
-└── src/
-    ├── commands/slash/          # Slash-command definitions
-    ├── core/                   # Database, backup, security, jobs and runtime
-    ├── dashboard/              # Dashboard routes, pages and presentation
-    ├── features/               # Bot feature modules
-    │   ├── community/
-    │   ├── economy/
-    │   ├── fun/
-    │   ├── moderation/
-    │   └── music/
-    └── utils/                  # Shared helpers and renderers
-```
+  src/
+    index.js
+    core/             Configuration, client, startup and shutdown
+    handlers/         Command, event, interaction and message routing
+    commands/         One file per command, grouped by category
+    events/           Discord event modules
+    database/
+      migrations/     Versioned SQLite schema migrations
+      repositories/   Centralized database access
+  scripts/            Repository checks and maintenance scripts
+  test/               Automated tests
+  data/               Runtime database; never committed
+  .github/workflows/  Continuous integration
+  .env.example
+  package.json
+  README.md
 
-## Development
+## Architecture rules
 
-- Install dependencies with `npm install`.
-- Start locally with `npm start` (runs `boot.js`, then `index.js`).
-- Copy `.env.example` to `.env` locally and fill in your own values.
-- On Render, set the same variables in the service Environment settings; do not commit `.env`.
-- Persistent SQLite storage should point `DATABASE_PATH` to a mounted Render disk.
-- Run `npm test` for automated tests.
-- Run `npm run check:architecture` to verify the source layout and local imports.
-
-All application modules live under `src/`. Only `index.js` and `boot.js` remain as root-level JavaScript entry points. New features should be added under the matching `src/features/` category, with shared infrastructure under `src/core/` or `src/utils/`.
+1. Commands contain Discord-facing behavior; reusable business logic belongs in services as features are added.
+2. Database access is centralized in repositories. Feature modules must not open their own SQLite connections.
+3. Database schema changes are versioned migrations and must never silently reset existing data.
+4. Every command is an independent module and is loaded automatically.
+5. Event modules are independent and are registered by the event loader.
+6. Slash and prefix invocations call the same command implementation.
+7. Dashboard work begins only after the bot core is stable.

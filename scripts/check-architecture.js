@@ -1,59 +1,36 @@
-// Guard the V2 layout and verify every static relative CommonJS import resolves.
+'use strict';
+
 const fs = require('node:fs');
 const path = require('node:path');
-const { createRequire } = require('node:module');
-
 const root = path.resolve(__dirname, '..');
-const ignored = new Set(['.git', 'node_modules']);
-const allowedRootJavaScript = new Set(['index.js', 'boot.js']);
-const files = [];
+const src = path.join(root, 'src');
+const required = [
+  'src/index.js',
+  'src/core/config.js',
+  'src/core/client.js',
+  'src/core/startup.js',
+  'src/core/shutdown.js',
+  'src/handlers/command.handler.js',
+  'src/handlers/event.handler.js',
+  'src/database/connection.js',
+  'src/database/migrations/001_initial.sql',
+];
+
+for (const file of required) {
+  if (!fs.existsSync(path.join(root, file))) throw new Error('Missing required architecture file: ' + file);
+}
+
+const rootJavaScript = fs.readdirSync(root).filter(file => file.endsWith('.js'));
+if (rootJavaScript.length) throw new Error('Unexpected root JavaScript files: ' + rootJavaScript.join(', '));
 
 function walk(directory) {
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.isDirectory() && ignored.has(entry.name)) continue;
-    const fullPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) walk(fullPath);
-    else if (entry.isFile() && entry.name.endsWith('.js')) files.push(fullPath);
-  }
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const full = path.join(directory, entry.name);
+    return entry.isDirectory() ? walk(full) : [full];
+  });
 }
-
-walk(root);
-
-const unexpectedRootFiles = fs.readdirSync(root, { withFileTypes: true })
-  .filter(entry => entry.isFile() && entry.name.endsWith('.js'))
-  .map(entry => entry.name)
-  .filter(name => !allowedRootJavaScript.has(name));
-
-const missingImports = [];
-const requirePattern = /\brequire\s*\(\s*(['"])(\.[^'"]+)\1\s*\)/g;
-
-for (const file of files) {
-  const source = fs.readFileSync(file, 'utf8');
-  const localRequire = createRequire(file);
-  let match;
-
-  while ((match = requirePattern.exec(source))) {
-    const request = match[2];
-    try {
-      localRequire.resolve(request);
-    } catch {
-      missingImports.push({ file:path.relative(root,file), request });
-    }
-  }
+const sourceFiles = walk(src).map(file => path.relative(src, file).toLowerCase());
+for (const term of ['music', 'ai-chat', 'chat-ai']) {
+  if (sourceFiles.some(file => file.includes(term))) throw new Error('Legacy feature remains in source: ' + term);
 }
-
-if (unexpectedRootFiles.length || missingImports.length) {
-  if (unexpectedRootFiles.length) {
-    console.error('Unexpected root-level JavaScript files:');
-    for (const file of unexpectedRootFiles) console.error('  - ' + file);
-  }
-  if (missingImports.length) {
-    console.error('Unresolved local imports:');
-    for (const item of missingImports) console.error('  - ' + item.file + ' -> ' + item.request);
-  }
-  process.exitCode = 1;
-} else {
-  console.log('Architecture check passed.');
-  console.log('Root JavaScript entry points: index.js, boot.js');
-  console.log('Checked ' + files.length + ' JavaScript files for unresolved local imports.');
-}
+console.log('Architecture check passed.');

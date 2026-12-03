@@ -1,139 +1,43 @@
-# NikaBot
+# NikaBot V3
 
-A Discord bot with leveling, moderation, music, economy, games, tickets, giveaways and welcome cards, plus a website with a dashboard, a public status page, command analytics and a changelog.
+NikaBot V3 is a fresh, modular rebuild of NikaBot. It keeps the existing NikaBot identity while replacing the previous implementation with a clean foundation.
 
-Website: https://nika.is-a.bot
+## Current foundation
 
-Made by Sandip Gurung.
+- discord.js v14 and JavaScript on Node.js 22
+- Slash commands and case-insensitive nika prefix commands (nika, Nika, NIKA)
+- Automatic command and event loading
+- SQLite with versioned migrations
+- Centralized logging and graceful shutdown
+- Automated tests and architecture checks
 
-## What it does
+The dashboard is intentionally deferred until the bot core is stable. Music and AI chat features are not part of V3.
 
-- **Economy and games:** daily rewards, work, shop, slots, blackjack, crash, coinflip, an animal zoo and a lottery (virtual coins only).
-- **Leveling:** XP for chatting, rank cards, level-up banners and leaderboards.
-- **Moderation:** warn, timeout, kick, ban, purge, lock, slowmode, cases with a mod-log and auto-moderation for invites, links and words.
-- **Music (ALPHA):** SoundCloud, Audius, Internet Archive, Jamendo, direct links and Spotify track links, with a queue and Now Playing buttons. Use `/music status` to see its development stage.
-- **Safety tools:** a honeypot trap channel, a verification button or question, server logs, a mod-log and anonymous confessions with optional review.
-- **Server tools:** welcome/goodbye image cards, autorole, tickets, polls, giveaways and temporary voice channels.
-- **Extras:** weather, dictionary, wiki, translate, GitHub lookups, anime GIF reactions and an optional AI chat.
+## Requirements
 
-Every slash command except `/confess` and `/confession` also works as a text command with the prefix (`m!` by default).
-
-## Website
-
-| Page | What it is |
-| --- | --- |
-| `/` | Overview with a live 30-day uptime strip |
-| `/status` | Live health of the Discord connection, Discord API, database, website and music player, plus shard list, latency, 30-day uptime bars, incident history and planned maintenance |
-| `/analytics` | Most-used commands, daily trend, rising and falling commands, usage by category (7, 30 or 90 days) |
-| `/changelog` | Bot and website updates |
-| `/commands`, `/features`, `/docs`, `/premium` | Information pages |
-| `/privacy`, `/terms` | Legal pages |
-| `/servers`, `/guild/:id` | Dashboard after logging in with Discord: overview with setup checklist and permission check, settings for every module, moderation case browser (filters and CSV export), dashboard activity log and confession moderation |
-| `/leaderboard/:id` | Public server leaderboard |
-| `/admin` | Owner only: schedule maintenance, post incidents, add changelog entries |
-
-The site has a light and a dark theme, works on phones, tablets and desktops, and has custom 404 and 500 pages, per-page titles, Open Graph tags, a sitemap and a web manifest.
-
-### How status tracking works
-
-- Every minute the bot checks the Discord gateway, the Discord API and the database, and adds the result to the current day.
-- If something is wrong for two checks in a row, an incident opens by itself and closes when things recover.
-- On startup the bot compares the time with its last heartbeat. A gap longer than 2.5 minutes is recorded as downtime with an incident.
-- Time inside a maintenance window is shown as maintenance and does not count against uptime.
-- Command usage is counted per day, so analytics history starts the day you deploy.
-
-### JSON endpoints
-
-```
-GET /api/status      live snapshot, uptime, incidents, maintenance
-GET /api/analytics   ?days=30
-GET /api/changelog
-GET /api/stats       servers, users, commands
-```
-
-## Safety tools
-
-| Command | What it does |
-| --- | --- |
-| `/modlog set #channel` | Sends bans, kicks, warns, timeouts, removed messages and honeypot catches to a channel |
-| `/logs setup #channel` | Logs message edits and deletes, joins and leaves, nickname and role changes, role and channel changes, voice activity and bans. Choose what with `/logs toggle` |
-| `/honeypot setup` | Makes a trap channel. Anyone without moderator permissions who posts there is banned, softbanned, kicked or timed out |
-| `/verify setup role:@Member` | Posts a Verify button. Mode `question` asks a small maths question first |
-| `/confess` | Anonymous confession. Moderators set it up with `/confession setup` and can add a review channel |
-| `/confession reveal` | Shows the sender of a confession. Every reveal is written to the mod-log and the dashboard activity log |
-
-Notes: logging deleted and edited messages needs the bot to keep a few recent messages in memory (50 per channel for 30 minutes). The bot needs the Ban Members, Kick Members, Moderate Members, Manage Roles and Manage Channels permissions for these features, and its role must sit above the verified role.
+- Node.js 22
+- A Discord application and bot token
+- The Message Content Intent enabled in the Discord Developer Portal if prefix commands are enabled
 
 ## Setup
 
-You need Node.js 22. Everything is stored in a local SQLite file (`bot.db`).
+1. Install dependencies with npm install.
+2. Copy .env.example to .env and fill in BOT_TOKEN and CLIENT_ID.
+3. Enable Server Members Intent and Message Content Intent in the Discord Developer Portal. Message Content is required for prefix commands.
+4. Start the bot with npm start.
+5. Run checks with npm run check.
 
-1. Create an application at https://discord.com/developers/applications, add a bot, and turn on the Server Members and Message Content intents.
-2. Add `BASE_URL/callback` as an OAuth2 redirect.
-3. Copy `.env.example` to `.env` and fill it in. Keep `SESSION_SECRET` stable between deployments; it is also used to encrypt database backups.
-4. Install and start:
+Never commit .env, bot tokens, or database files.
 
-```bash
-npm install
-npm start
-```
+## Render persistence
 
-### Environment variables
+For persistent SQLite data on Render, attach a persistent disk mounted at /var/data and set DATABASE_PATH to /var/data/nikabot.sqlite. A path in the ordinary service filesystem is not a substitute for a persistent disk. Keep backups as a separate disaster-recovery layer; the disk is the primary database location.
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `BOT_TOKEN` | yes | Bot token |
-| `CLIENT_ID` | yes | Application ID |
-| `CLIENT_SECRET` | yes | OAuth2 secret for dashboard login |
-| `BASE_URL` | yes | Public website address, e.g. `https://nika.is-a.bot` |
-| `SESSION_SECRET` | yes | Long random string for login cookies |
-| `PORT` | no | Website port, default 3000 |
-| `PREFIX` | no | Text command prefix, default `m!` |
-| `BOT_NAME` | no | Fallback name on the website, default NikaBot |
-| `OWNER_IDS` | no | Comma-separated Discord user IDs allowed to open `/admin` |
-| `SUPPORT_URL` | no | Support server link |
-| `CONTACT_EMAIL`, `OPERATOR_NAME`, `LEGAL_JURISDICTION` | no | Shown on the privacy policy and terms |
-| `AI_API_KEY` | no | Turns on `/chat` |
-| `AI_API_URL`, `AI_MODEL` | no | Any OpenAI-style chat endpoint. Defaults to Mistral (`https://api.mistral.ai/v1/chat/completions`, `mistral-small-latest`) |
-| `MUSIC_SOURCE` | no | `soundcloud` (default), `audius`, `archive`, `jamendo` or `youtube` |
-| `JAMENDO_CLIENT_ID` | no | Enables the Jamendo source |
-| `DATABASE_PATH` | no | SQLite file path. Use an absolute path on a persistent disk, such as `/var/data/bot.db` |
-| `BACKUP_CHANNEL_ID` | no | Private Discord channel for encrypted database backups |
-| `BACKUP_RESTORE_REQUIRED` | no | Set `true` on a recovery host to stop startup rather than silently starting with an empty database if restore fails |
-| `STREAM_URL` | no | Twitch or YouTube link for the streaming status |
-| `GITHUB_TOKEN` | no | Raises the GitHub API limit for `/github` |
+## Initial commands
 
-Never commit `.env`. It is listed in `.gitignore`.
+- /help and nika help
+- /ping and nika ping
+- /about and nika about
+- /serverinfo and nika serverinfo
 
-
-### Render deployment and emergency recovery
-
-- The `npm start` script runs `boot.js`, which attempts to restore a missing database before `index.js` opens SQLite.
-- For a Render persistent disk, mount it at `/var/data` and set `DATABASE_PATH=/var/data/bot.db`. A persistent disk is preferable to relying only on remote backups.
-- Configure `BACKUP_CHANNEL_ID` with a private Discord channel where only the bot and trusted administrators have access. Backups are encrypted before upload.
-- Set a random `SESSION_SECRET` of at least 32 characters and keep it identical across every host. New dashboard sessions and backups are encrypted with this secret. Backups created by older versions can still be restored using the original `BOT_TOKEN` as a temporary legacy fallback; after a successful restore, create a fresh backup using `SESSION_SECRET`. Changing `SESSION_SECRET` later means backups encrypted with the previous secret will need that previous secret to restore.
-- On a standby host, set the same `BOT_TOKEN`, `CLIENT_ID`, `SESSION_SECRET` and `BACKUP_CHANNEL_ID`; set `BACKUP_RESTORE_REQUIRED=true` so it will not silently start with a blank database when recovery was expected.
-- Before starting the standby bot, stop the Render instance. Never run two instances with the same bot token at the same time.
-- This is a manual recovery process, not automatic failover. Test restoration on a separate copy before relying on it for an incident.
-
-## Project structure
-
-```text
-NikaBot/
-├── index.js                  # Discord client entry point
-├── boot.js                   # Preflight and backup recovery
-├── package.json
-├── .env.example               # Environment template (no secrets)
-├── assets/fonts/              # Bundled card-rendering fonts
-├── data/changelog.json        # Tracked changelog seed data
-└── src/
-    ├── commands/slash/        # Slash-command definitions
-    ├── core/                  # Database, backup, security, jobs, monitoring
-    ├── dashboard/             # Dashboard routes, pages, layout and styles
-    ├── features/              # Music, community, moderation, economy and fun
-    └── utils/                 # Shared helpers, embeds and card rendering
-```
-
-All application modules live under `src/`. Only `index.js` and `boot.js` remain as root-level JavaScript entry points.
-
-To add a changelog entry, edit `data/changelog.json` or use `/admin`.
+New commands should be added as individual modules under src/commands/<category>/. Each command exports a slash-command definition and a shared execute function so slash and prefix invocations use the same business logic.
