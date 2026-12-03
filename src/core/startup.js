@@ -11,7 +11,7 @@ const logger = require('./logger');
 
 async function start() {
   const config = loadConfig();
-  const client = createClient();
+  const client = createClient(config);
   client.config = config;
   try {
     client.db = openDatabase(config.databasePath);

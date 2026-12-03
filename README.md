@@ -36,7 +36,7 @@ A modular Discord community bot built with **Node.js 22**, **discord.js v14** an
 
 3. Copy `.env.example` to `.env`.
 4. Set `BOT_TOKEN` and `CLIENT_ID`.
-5. Enable the required privileged intents in the Discord Developer Portal.
+5. Enable only the privileged intents required by your enabled features in the Discord Developer Portal.
 6. Invite the bot with the permissions your enabled features need.
 7. Start NikaBot:
 
@@ -54,6 +54,7 @@ The database is created automatically and pending SQL migrations are applied on 
 | `CLIENT_ID` | Yes | Discord application ID |
 | `PREFIX` | No | Prefix command trigger; defaults to `nika` |
 | `ENABLE_PREFIX_COMMANDS` | No | Set to `false` to disable prefix commands |
+| `ENABLE_PRESENCE_STATS` | No | Set to `true` only when online/idle/DND counters are needed |
 | `OWNER_IDS` | No | Comma-separated Discord user IDs for owner-only features |
 | `DATABASE_PATH` | No | SQLite file path; defaults to `./data/nikabot.sqlite` |
 | `NODE_ENV` | No | Runtime environment |
@@ -66,11 +67,9 @@ Generate a strong dashboard token with a password manager or a cryptographically
 
 ## Discord intents and permissions
 
-Enable these privileged intents in the Discord Developer Portal when using the related features:
-
 - **Message Content Intent** — required for prefix commands, AutoMod and message-based progression.
 - **Server Members Intent** — required for member join/leave events, welcome messages and member counters.
-- **Presence Intent** — required for online, idle and DND counters.
+- **Presence Intent** — optional; set `ENABLE_PRESENCE_STATS=true` only if you use presence counters.
 
 Grant only the permissions needed by the features enabled in your servers. Depending on configuration, NikaBot may need View Channels, Send Messages, Embed Links, Read Message History, Manage Messages, Manage Channels, Manage Roles, Moderate Members, Kick Members, Ban Members and Add Reactions. Discord role hierarchy still applies to moderation actions.
 
@@ -82,9 +81,11 @@ NikaBot supports slash commands and case-insensitive prefix commands such as `ni
 
 Moderation includes ban, kick, timeout, warnings, purge, lock and unlock. AutoMod can remove configured invite links, links, mention spam and repeated messages. Honeypot channels record and remove posts from non-moderators; a honeypot trigger does not automatically punish a member.
 
+Commands have per-user, per-server cooldowns to reduce accidental repeats and spam. Moderation commands use a longer default cooldown.
+
 ### Server stats
 
-Use `/stats setup` to create voice-channel counters. Configuration commands let server managers add, remove, refresh and disable counters. Presence counters require the Presence Intent.
+Use `/stats setup` to create voice-channel counters. Configuration commands let server managers add, remove, refresh and disable counters. Presence counters require the optional Presence Intent setting.
 
 ### Welcome and goodbye
 
@@ -113,7 +114,7 @@ Coins are virtual progression points only. There are no betting, wagering, casin
 
 The dashboard is a lightweight **HTML, CSS and JavaScript** page served by the bot. It includes all-server and per-server views, activity charts, message and command totals, joins, moderation command counts and top commands for 7, 30 or 90 days.
 
-Set `DASHBOARD_TOKEN` to a private secret of at least 32 characters and expose `DASHBOARD_PORT` (or use the host-provided `PORT`). Open the service URL and enter the token. API requests require bearer-token authentication. The dashboard is read-only.
+Set `DASHBOARD_TOKEN` to a private secret of at least 32 characters and expose `DASHBOARD_PORT` (or use the host-provided `PORT`). Open the service URL and enter the token. API requests require bearer-token authentication and are rate-limited per client IP. The dashboard is read-only.
 
 Analytics are stored as daily aggregate counts. Message content and individual member activity are not stored, and analytics rows are pruned after 90 days. The `/health` endpoint is available for platform health checks.
 
@@ -137,20 +138,17 @@ Render supplies `PORT` to a Web Service. Keep the dashboard token private. Persi
 Run the full local check suite before opening a change:
 
 ```bash
-npm test
-npm run check:architecture
-npm run check:syntax
+npm install
 npm run check
+npm audit --omit=dev
 ```
-
-The GitHub Actions workflow runs the combined checks on pushes to `nikabot-v2`.
 
 ## Project structure
 
 ```text
 src/
   commands/       Discord command modules by feature
-  core/           Configuration, client, startup, shutdown and dashboard
+  core/           Configuration, client, startup, shutdown, dashboard and command guard
   database/       SQLite connection, migrations and repositories
   events/         Discord event modules
   handlers/       Command, event, message and interaction routing
@@ -158,7 +156,7 @@ src/
 dashboard/        Responsive HTML dashboard
 scripts/          Architecture checks and database backup
 test/             Automated tests
-.github/          CI workflow
+.github/          Continuous integration
 ```
 
 See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the architecture rules.
@@ -168,6 +166,8 @@ See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the architecture rules.
 - Never commit `.env`, Discord tokens, dashboard secrets, SQLite files or backups.
 - Use a unique dashboard token with at least 32 characters and rotate it if exposed.
 - Keep the dashboard behind HTTPS and restrict who can access its URL and token.
+- Dashboard API requests are rate-limited; the current token is still a shared dashboard credential, not per-user Discord OAuth authorization.
+- SQLite database and backup files are restricted to the owning account on POSIX hosts where file permissions are supported.
 - Use a persistent disk for production SQLite data; ephemeral filesystems can lose data on redeploy.
 - Back up the database regularly and keep backup copies outside the running service.
 - Review Discord permissions and role hierarchy before enabling moderation features.
