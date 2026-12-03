@@ -4,6 +4,7 @@ const { scheduleGuildRefresh } = require('../../services/stats.service');
 const { sendWelcome } = require('../../services/welcome.service');
 const { recordAnalytics } = require('../../services/analytics.service');
 const { createAutoroleRepository } = require('../../database/repositories/autorole.repository');
+const { sendGuildLog } = require('../../services/logging.service');
 const logger = require('../../core/logger');
 
 module.exports = {
@@ -11,7 +12,11 @@ module.exports = {
   async execute(client, member) {
     scheduleGuildRefresh(client, member.guild.id);
     recordAnalytics(client, member.guild.id, 'member_join');
-
+    await sendGuildLog(client, member.guild.id, {
+      title: 'Member joined',
+      description: member.user.tag + ' (' + member.id + ') joined the server.',
+      color: 0x57f287,
+    });
     try {
       const roleId = createAutoroleRepository(client.db).get(member.guild.id);
       if (roleId) {
@@ -27,7 +32,6 @@ module.exports = {
     } catch (error) {
       logger.error('Could not assign autorole in guild ' + member.guild.id, error);
     }
-
     await sendWelcome(client, member);
   },
 };

@@ -11,15 +11,13 @@ test('all command modules load with valid unique slash definitions', () => {
     assert.equal(name, command.data.name);
     assert.equal(typeof command.execute, 'function');
     const json = command.data.toJSON();
-    assert.equal(json.name, name);
-    assert.ok(json.description);
+    assert.equal(json.name, name); assert.ok(json.description);
   }
 });
-
 test('V2 core command lineup is present', () => {
   const client = {};
   const commands = loadCommands(client);
-  for (const name of ['help', 'ping', 'about', 'botinfo', 'serverinfo', 'userinfo', 'avatar', 'invite', 'ban', 'kick', 'timeout', 'warn', 'warnings', 'purge', 'lock', 'unlock', 'stats', 'welcome', 'roles', 'autorole', 'verify']) {
+  for (const name of ['help', 'ping', 'about', 'botinfo', 'serverinfo', 'userinfo', 'avatar', 'invite', 'ban', 'kick', 'timeout', 'warn', 'warnings', 'purge', 'lock', 'unlock', 'stats', 'welcome', 'roles', 'autorole', 'verify', 'logging']) {
     assert.ok(commands.has(name), 'missing command: ' + name);
   }
 });

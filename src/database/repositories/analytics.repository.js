@@ -18,7 +18,7 @@ function createAnalyticsRepository(db) {
   }
   function totals(guildId, days) {
     const start = rangeDays(days);
-    const row = db.prepare(`SELECT
+    return db.prepare(`SELECT
       COALESCE(SUM(CASE WHEN metric = 'message' THEN total ELSE 0 END), 0) AS messages,
       COALESCE(SUM(CASE WHEN metric = 'command' THEN total ELSE 0 END), 0) AS commands,
       COALESCE(SUM(CASE WHEN metric = 'member_join' THEN total ELSE 0 END), 0) AS joins,
@@ -26,7 +26,6 @@ function createAnalyticsRepository(db) {
       COALESCE(SUM(CASE WHEN metric = 'moderation' THEN total ELSE 0 END), 0) AS moderation
       FROM analytics_daily WHERE day >= ? ${guildId ? 'AND guild_id = ?' : ''}`)
       .get(...(guildId ? [start, String(guildId)] : [start]));
-    return row;
   }
   function series(guildId, days) {
     const start = rangeDays(days);
@@ -55,6 +54,12 @@ function createAnalyticsRepository(db) {
       GROUP BY metric_key ORDER BY uses DESC, metric_key ASC LIMIT ?`)
       .all(...(guildId ? [rangeDays(days), String(guildId), limit] : [rangeDays(days), limit]));
   }
+  function moderationBreakdown(guildId, days) {
+    return db.prepare(`SELECT metric_key AS action, SUM(total) AS uses FROM analytics_daily
+      WHERE metric = 'moderation' AND day >= ? ${guildId ? 'AND guild_id = ?' : ''}
+      GROUP BY metric_key ORDER BY uses DESC, metric_key ASC LIMIT 10`)
+      .all(...(guildId ? [rangeDays(days), String(guildId)] : [rangeDays(days)]));
+  }
   function guilds() {
     return db.prepare(`SELECT g.guild_id,
       COALESCE((SELECT SUM(total) FROM analytics_daily a WHERE a.guild_id = g.guild_id AND a.metric = 'message' AND a.day >= ?), 0) AS messages_7d,
@@ -65,6 +70,6 @@ function createAnalyticsRepository(db) {
   function prune(retentionDays = 90) {
     return db.prepare('DELETE FROM analytics_daily WHERE day < ?').run(rangeDays(retentionDays)).changes;
   }
-  return { record, totals, series, topCommands, guilds, prune };
+  return { record, totals, series, topCommands, moderationBreakdown, guilds, prune };
 }
 module.exports = { createAnalyticsRepository };
