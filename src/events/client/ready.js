@@ -3,6 +3,7 @@
 const { REST, Routes, ActivityType } = require('discord.js');
 const { createGuildRepository } = require('../../database/repositories/guild.repository');
 const { startStatsUpdater } = require('../../services/stats.service');
+const { startReminderScheduler, deliverDueReminders } = require('../../services/reminder.service');
 const logger = require('../../core/logger');
 
 module.exports = {
@@ -16,6 +17,8 @@ module.exports = {
     const body = [...client.commands.values()].map(command => command.data.toJSON());
     await rest.put(Routes.applicationCommands(client.config.clientId), { body });
     await startStatsUpdater(client);
+    startReminderScheduler(client);
+    await deliverDueReminders(client);
 
     client.user.setPresence({
       activities: [{ name: client.config.prefix + ' help', type: ActivityType.Listening }],

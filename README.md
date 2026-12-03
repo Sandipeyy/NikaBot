@@ -18,6 +18,9 @@ NikaBot V2 is a fresh, modular rebuild of NikaBot. It keeps the NikaBot identity
 - Community progression with message XP, levels, rank cards in text form and server leaderboards
 - Reputation points with one-use-per-member limits to prevent farming
 - Daily virtual coin rewards, streaks and balance checks
+- Private support tickets with staff access controls
+- Community suggestions with voting reactions and staff review statuses
+- Persistent reminders with create, list and cancel commands
 - Shared moderation checks for member hierarchy and bot permissions
 - Moderation actions, warnings and honeypot catches stored in SQLite
 - Automatic command and event loading
@@ -90,6 +93,18 @@ XP and levels are enabled by default. Members earn 15–25 XP from normal server
 `/daily` grants the server’s configured virtual coin reward once every 24 hours. `/balance` checks a wallet, and `/profile` includes the daily streak. These coins are only progression points; there are no betting or gambling commands. Server managers can use `/progression enable`, `/progression disable`, `/progression cooldown seconds:<15–3600>` and `/progression daily-reward amount:<1–100000>`.
 
 Prefix examples: `nika rank`, `nika leaderboard`, `nika profile`, `nika rep @member`, `nika daily`, `nika balance` and `nika progression status`.
+
+## Tickets
+
+A server manager configures the ticket category with `/ticket setup category:<category>` and can optionally assign a support role. Members use `/ticket open` to create a private channel and `/ticket close` to close it. A member can have one open ticket at a time; the ticket owner or support staff can close it. The bot needs Manage Channels and permission to view the configured category. Prefix examples: `nika ticket setup #support-category @Support` and `nika ticket open I need help`.
+
+## Suggestions
+
+A server manager sets the destination with `/suggestion setup channel:<channel>` and can optionally choose a review role. Members submit ideas with `/suggestion submit idea:<text>`. Suggestions are posted with 👍 and 👎 reactions and receive an ID. Staff can use `/suggestion review id:<id> status:<considering|accepted|rejected>` to update the public status. Prefix examples: `nika suggestion setup #suggestions @Reviewers`, `nika suggestion submit Add more events`, and `nika suggestion review 12 accepted`.
+
+## Reminders
+
+Use `/remind create in:<20m|3h|1d> message:<text>` to schedule a reminder in the current channel. Times from 1 minute to 30 days are supported. Use `/remind list` to see your pending reminders and `/remind cancel id:<id>` to cancel one. Prefix examples: `nika remind create 20m Check the project`, `nika remind list` and `nika remind cancel 3`. Reminders are stored in SQLite and checked every 15 seconds; the bot needs permission to view and send messages in the selected channel.
 
 ## Render persistence
 

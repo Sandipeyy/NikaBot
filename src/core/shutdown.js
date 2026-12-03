@@ -11,6 +11,7 @@ function registerShutdown(client) {
     shuttingDown = true;
     logger.info('Shutting down (' + reason + ').');
     stopStatsUpdater(client);
+    if (client.reminderTimer) clearInterval(client.reminderTimer);
 
     try {
       client.destroy();
