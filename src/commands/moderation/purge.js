@@ -1,5 +1,6 @@
 'use strict';
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { logModerationAction } = require('./shared.cjs');
 module.exports = {
   data: new SlashCommandBuilder().setName('purge').setDescription('Delete recent messages in this channel.')
     .addIntegerOption(option => option.setName('amount').setDescription('Number of messages (1–100)').setMinValue(1).setMaxValue(100).setRequired(true)),
@@ -13,6 +14,7 @@ module.exports = {
     if (!Number.isInteger(amount) || amount < 1 || amount > 100) return ctx.reply({ content: 'Choose an amount from 1 to 100.', ephemeral: true });
     const channel = ctx.channel;
     const deleted = await channel.bulkDelete(amount, true);
+    await logModerationAction(ctx, { action: 'purge', details: deleted.size + ' messages deleted in channel ' + channel.id });
     await ctx.reply({ content: 'Deleted ' + deleted.size + ' recent messages. Messages older than 14 days are skipped.', ephemeral: Boolean(ctx.interaction) });
   },
 };

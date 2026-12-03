@@ -5,8 +5,6 @@ const { checkCommandCooldown } = require('../core/command-guard');
 const { PermissionFlagsBits } = require('discord.js');
 const { createSelfRoleRepository } = require('../database/repositories/self-role.repository');
 const { createVerificationRepository } = require('../database/repositories/verification.repository');
-const { sendGuildLog } = require('../services/logging.service');
-const MODERATION_COMMANDS = new Set(['ban', 'kick', 'timeout', 'warn', 'purge', 'lock', 'unlock']);
 
 async function handleVerificationButton(client, interaction) {
   const guildId = interaction.customId.split(':')[2];
@@ -124,14 +122,6 @@ async function handleInteraction(client, interaction) {
       guild: interaction.guild, channel: interaction.channel,
       member: interaction.member, user: interaction.user, args: [], reply,
     });
-    if (MODERATION_COMMANDS.has(interaction.commandName)) {
-      recordAnalytics(client, interaction.guildId, 'moderation', interaction.commandName);
-      await sendGuildLog(client, interaction.guildId, {
-        title: 'Moderation command completed',
-        description: '`/' + interaction.commandName + '` completed successfully. Moderator: ' + interaction.user.tag + ' (' + interaction.user.id + ').',
-        color: 0xedaa45,
-      });
-    }
   } catch (error) {
     logger.error('Command /' + interaction.commandName + ' failed', error);
     await reply({ content: 'Something went wrong while running that command.', ephemeral: true }).catch(() => {});

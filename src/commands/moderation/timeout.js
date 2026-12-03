@@ -1,6 +1,6 @@
 'use strict';
 const { SlashCommandBuilder } = require('discord.js');
-const { PermissionFlagsBits, runModeration, recordCase, targetOption, reasonOption } = require('./shared.cjs');
+const { PermissionFlagsBits, runModeration, recordCase, logModerationAction, targetOption, reasonOption } = require('./shared.cjs');
 module.exports = {
   data: new SlashCommandBuilder().setName('timeout').setDescription('Temporarily timeout a member.')
     .addUserOption(targetOption)
@@ -16,6 +16,7 @@ module.exports = {
       await runModeration(ctx, PermissionFlagsBits.ModerateMembers, PermissionFlagsBits.ModerateMembers, async ({ target, reason, actor }) => {
         await target.timeout(minutes * 60 * 1000, reason.slice(0, 500));
         recordCase(ctx.db, ctx.guild.id, target.id, actor.id, 'timeout', reason + ' (' + minutes + ' minutes)');
+        await logModerationAction(ctx, { action: 'timeout', targetId: target.id, details: reason + ' (' + minutes + ' minutes)' });
         await ctx.reply({ content: 'Timed out **' + target.user.tag + '** for ' + minutes + ' minutes.' });
       });
     } finally {

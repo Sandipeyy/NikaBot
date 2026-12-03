@@ -1,6 +1,6 @@
 'use strict';
 const { SlashCommandBuilder } = require('discord.js');
-const { PermissionFlagsBits, runModeration, recordCase, targetOption, reasonOption } = require('./shared.cjs');
+const { PermissionFlagsBits, runModeration, recordCase, logModerationAction, targetOption, reasonOption } = require('./shared.cjs');
 module.exports = {
   data: new SlashCommandBuilder().setName('warn').setDescription('Issue a warning to a member.')
     .addUserOption(targetOption).addStringOption(option => reasonOption(option).setRequired(true)),
@@ -12,6 +12,7 @@ module.exports = {
       ctx.db.prepare('INSERT INTO warnings (guild_id, user_id, moderator_id, reason) VALUES (?, ?, ?, ?)')
         .run(ctx.guild.id, target.id, actor.id, reason);
       recordCase(ctx.db, ctx.guild.id, target.id, actor.id, 'warn', reason);
+      await logModerationAction(ctx, { action: 'warn', targetId: target.id, details: reason });
       await ctx.reply({ content: 'Warned **' + target.user.tag + '**. Reason: ' + reason });
     });
   },

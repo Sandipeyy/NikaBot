@@ -44,6 +44,18 @@ function recordCase(db, guildId, userId, moderatorId, action, reason) {
   db.prepare('INSERT INTO moderation_cases (guild_id, user_id, moderator_id, action, reason) VALUES (?, ?, ?, ?, ?)')
     .run(guildId, userId, moderatorId, action, reason);
 }
+async function logModerationAction(ctx, { action, targetId, details = '' }) {
+  const { recordAnalytics } = require('../../services/analytics.service');
+  const { sendGuildLog } = require('../../services/logging.service');
+  recordAnalytics(ctx.client, ctx.guild.id, 'moderation', action);
+  const actor = ctx.user || ctx.message?.author;
+  await sendGuildLog(ctx.client, ctx.guild.id, {
+    title: 'Moderation action: ' + action,
+    description: 'Completed by ' + (actor?.tag || actor?.id || 'unknown moderator') + ' (' + (actor?.id || 'unknown') + ').' + (targetId ? ' Target: ' + targetId + '.' : '') + (details ? ' Details: ' + String(details).slice(0, 800) : ''),
+    color: 0xedaa45,
+  });
+}
+
 function targetOption(option) { return option.setName('target').setDescription('Member to moderate').setRequired(true); }
 function reasonOption(option) { return option.setName('reason').setDescription('Why this action is being taken').setMaxLength(500).setRequired(false); }
-module.exports = { PermissionFlagsBits, runModeration, recordCase, targetOption, reasonOption };
+module.exports = { PermissionFlagsBits, runModeration, recordCase, logModerationAction, targetOption, reasonOption };
