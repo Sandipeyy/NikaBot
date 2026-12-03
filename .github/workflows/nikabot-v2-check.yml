@@ -4,7 +4,7 @@ on:
   push:
     branches: [nikabot-v2]
   pull_request:
-    branches: [main]
+    branches: [nikabot-v2]
 
 permissions:
   contents: read
