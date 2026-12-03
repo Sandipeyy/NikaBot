@@ -16,7 +16,7 @@ module.exports = {
   guildOnly: true,
 
   async execute(ctx) {
-    const { guild, db, interaction, args, member } = ctx;
+    const { guild, db, interaction, args, member, client } = ctx;
     const reply = payload => ctx.reply(interaction ? { ...payload, ephemeral: true } : payload);
     const actor = member || await guild.members.fetch(ctx.user.id);
     if (!actor.permissions.has(PermissionFlagsBits.ManageGuild)) {
@@ -27,8 +27,19 @@ module.exports = {
     const subcommand = interaction ? interaction.options.getSubcommand() : String(args[0] || 'status').toLowerCase();
 
     if (subcommand === 'set-channel') {
-      const channel = interaction ? interaction.options.getChannel('channel') : null;
-      if (!channel) return reply({ content: 'Use /honeypot set-channel and choose a text channel.' });
+      const raw = interaction ? null : String(args[1] || '');
+      const channelId = interaction
+        ? interaction.options.getChannel('channel').id
+        : (raw.match(/\d{15,25}/u) || [])[0];
+      if (!channelId) return reply({ content: 'Choose a text channel with /honeypot set-channel #channel.' });
+      const channel = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+      if (!channel || channel.type !== ChannelType.GuildText) {
+        return reply({ content: 'That channel is not a text channel in this server.' });
+      }
+      const bot = guild.members.me || await guild.members.fetch(client.user.id);
+      if (!channel.permissionsFor(bot)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ManageMessages])) {
+        return reply({ content: 'I need View Channel and Manage Messages in that channel.' });
+      }
       repository.update(guild.id, { honeypotChannelId: channel.id });
       return reply({ content: 'Honeypot channel set to <#' + channel.id + '>. Messages from non-moderators there will be removed and counted.' });
     }
@@ -40,7 +51,7 @@ module.exports = {
     if (subcommand === 'recent') {
       const catches = repository.recent(guild.id, 10);
       const lines = catches.map((entry, index) => (index + 1) + '. <@' + entry.user_id + '> — <t:' +
-        Math.floor(new Date(entry.caught_at + 'Z').getTime() / 1000) + ':R>');
+        Math.floor(new Date(entry.caught_at.replace(' ', 'T') + 'Z').getTime() / 1000) + ':R>');
       return reply({ content: '**Recent honeypot catches**\n' + (lines.length ? lines.join('\n') : 'No catches yet.') });
     }
     return reply({ content: '**NikaBot Honeypot**\nStatus: ' + (settings.honeypot_channel_id ? 'Enabled' : 'Disabled') +

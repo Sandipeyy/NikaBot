@@ -13,8 +13,10 @@ NikaBot V2 is a fresh, modular rebuild of NikaBot. It keeps the NikaBot identity
 - Automatic counter refresh after member and presence changes, plus a 10-minute refresh
 - Welcome and goodbye messages with per-server channels, editable text, embeds and previews
 - Welcome placeholders for user mention, username, server name and member count
+- Configurable AutoMod for invite links, ordinary links, mention spam and repeated messages
+- Honeypot channel with persistent catch totals and recent catch history
 - Shared moderation checks for member hierarchy and bot permissions
-- Moderation actions and warnings stored in SQLite
+- Moderation actions, warnings and honeypot catches stored in SQLite
 - Automatic command and event loading
 - Versioned SQLite migrations, centralized logging and graceful shutdown
 - Automated tests and architecture checks
@@ -28,6 +30,8 @@ The dashboard is intentionally deferred until the bot core is stable. Music and 
 - Message Content Intent enabled in the Discord Developer Portal if prefix commands are enabled
 - Server Members Intent enabled for member-related commands and bot counts
 - Presence Intent enabled for online, idle and DND counters
+- Manage Messages permission for AutoMod and honeypot deletion
+- Manage Server permission for AutoMod and honeypot configuration
 
 ## Setup
 
@@ -64,6 +68,18 @@ Prefix examples:
 - `nika welcome set-message welcome Welcome {user} to {server}!`
 - `nika welcome preview welcome`
 
+## AutoMod
+
+Run `/automod enable` to turn on automatic message filtering. Configure link and invite filtering with `/automod links enabled:true` and `/automod invites enabled:true`. Use `/automod mention-limit count:5` to set the mention threshold and `/automod status` to review settings.
+
+AutoMod removes matching messages only; it does not automatically ban, kick or timeout members. Moderators with Manage Messages are exempt. The bot needs Manage Messages in channels where filtering is enabled.
+
+## Honeypot
+
+Create a private text channel that regular members should not post in, then run `/honeypot set-channel #channel`. Messages from non-moderators in that channel are deleted and recorded. Use `/honeypot status` to see the channel and **total caught**, `/honeypot recent` to view the latest catches, and `/honeypot disable` to stop monitoring without deleting history.
+
+Honeypot catches are stored separately for each server. A catch is logged for moderators to review; triggering it does not automatically punish the member. The bot needs View Channel and Manage Messages in the honeypot channel.
+
 ## Render persistence
 
 For persistent SQLite data on Render, attach a persistent disk mounted at `/var/data` and set `DATABASE_PATH=/var/data/nikabot.sqlite`. A path in the ordinary service filesystem is not a substitute for a persistent disk.
@@ -77,6 +93,9 @@ For persistent SQLite data on Render, attach a persistent disk mounted at `/var/
 - `nika timeout @member 15 Repeated disruption`
 - `nika purge 10`
 - `nika stats setup`
+- `nika automod status`
+- `nika honeypot status`
+- `nika honeypot set-channel #honeypot`
 
 Slash commands are registered automatically when the bot starts. Global command updates can take a little while to appear in Discord.
 
