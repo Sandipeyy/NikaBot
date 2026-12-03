@@ -21,6 +21,12 @@ NikaBot V2 is a fresh, modular rebuild of NikaBot. It keeps the NikaBot identity
 - Private support tickets with staff access controls
 - Community suggestions with voting reactions and staff review statuses
 - Persistent reminders with create, list and cancel commands
+- Economy shop with virtual item purchases, consumables and collectibles
+- Persistent inventory, transaction history and coin leaderboard
+- Daily and weekly quests with claimable virtual coin rewards
+- Trivia and word scramble mini-games with cooldowns and non-wagering rewards
+- Collectible achievements and profile progression rewards
+- Bot activity message: Watching you <3
 - Shared moderation checks for member hierarchy and bot permissions
 - Moderation actions, warnings and honeypot catches stored in SQLite
 - Automatic command and event loading
@@ -93,6 +99,14 @@ XP and levels are enabled by default. Members earn 15–25 XP from normal server
 `/daily` grants the server’s configured virtual coin reward once every 24 hours. `/balance` checks a wallet, and `/profile` includes the daily streak. These coins are only progression points; there are no betting or gambling commands. Server managers can use `/progression enable`, `/progression disable`, `/progression cooldown seconds:<15–3600>` and `/progression daily-reward amount:<1–100000>`.
 
 Prefix examples: `nika rank`, `nika leaderboard`, `nika profile`, `nika rep @member`, `nika daily`, `nika balance` and `nika progression status`.
+
+## Economy expansion
+
+Use `/shop` to browse virtual items, `/buy item:<id>` to purchase, `/inventory` to view owned items, and `/use item:<id>` to use consumables. `/transactions` shows recent wallet activity, while `/economy-leaderboard` ranks server wallets. Collectibles can only be purchased once; consumables are removed when used.
+
+`/quests` shows daily and weekly message/game objectives. Claim completed rewards with `/quest-claim period:<daily|weekly> quest:<messages|games>`. Message quests progress from normal server messages; game quests progress from correct trivia or word answers. `/trivia` starts a question and `/trivia-answer number:<1|2|3>` submits the answer. `/word` starts a scramble and `/word-answer word:<answer>` submits it. Both games have a one-minute cooldown and two-minute answer window. `/achievements` shows unlocked and locked achievements.
+
+Virtual coins have no real-world value. The economy has no betting, wagering, casino or cash-out mechanics.
 
 ## Tickets
 
