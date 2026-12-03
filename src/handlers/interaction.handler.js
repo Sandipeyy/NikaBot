@@ -116,7 +116,6 @@ async function handleInteraction(client, interaction) {
       return;
     }
     recordAnalytics(client, interaction.guildId, 'command', interaction.commandName);
-    if (MODERATION_COMMANDS.has(interaction.commandName)) recordAnalytics(client, interaction.guildId, 'moderation', interaction.commandName);
   }
 
   try {
@@ -126,9 +125,10 @@ async function handleInteraction(client, interaction) {
       member: interaction.member, user: interaction.user, args: [], reply,
     });
     if (MODERATION_COMMANDS.has(interaction.commandName)) {
+      recordAnalytics(client, interaction.guildId, 'moderation', interaction.commandName);
       await sendGuildLog(client, interaction.guildId, {
-        title: 'Moderation command used',
-        description: '`/' + interaction.commandName + '` was used by ' + interaction.user.tag + ' (' + interaction.user.id + ').',
+        title: 'Moderation command completed',
+        description: '`/' + interaction.commandName + '` completed successfully. Moderator: ' + interaction.user.tag + ' (' + interaction.user.id + ').',
         color: 0xedaa45,
       });
     }

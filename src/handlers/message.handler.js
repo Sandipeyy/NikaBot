@@ -42,7 +42,6 @@ async function handleMessage(client, message) {
   }
 
   recordAnalytics(client, message.guild.id, 'command', parsed.name);
-  if (MODERATION_COMMANDS.has(parsed.name)) recordAnalytics(client, message.guild.id, 'moderation', parsed.name);
   try {
     await command.execute({
       client, db: client.db, config: client.config, message,
@@ -50,9 +49,10 @@ async function handleMessage(client, message) {
       user: message.author, args: parsed.args, reply: payload => message.reply(payload),
     });
     if (MODERATION_COMMANDS.has(parsed.name)) {
+      recordAnalytics(client, message.guild.id, 'moderation', parsed.name);
       await sendGuildLog(client, message.guild.id, {
-        title: 'Moderation command used',
-        description: '`' + parsed.name + '` was used by ' + message.author.tag + ' (' + message.author.id + ').',
+        title: 'Moderation command completed',
+        description: '`' + parsed.name + '` completed successfully. Moderator: ' + message.author.tag + ' (' + message.author.id + ').',
         color: 0xedaa45,
       });
     }
