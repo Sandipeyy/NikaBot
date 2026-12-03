@@ -1,4 +1,4 @@
-name: NikaBot V3 checks
+name: NikaBot V2 checks
 
 on:
   push:

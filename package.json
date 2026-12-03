@@ -1,8 +1,8 @@
 {
   "name": "nikabot",
-  "version": "3.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "NikaBot — an all-in-one Discord community bot.",
+  "description": "NikaBot V2 — an all-in-one Discord community bot.",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
