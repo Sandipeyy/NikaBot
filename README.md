@@ -12,7 +12,7 @@ A modular Discord community bot built with **Node.js 22**, **discord.js v14** an
 | Community | Welcome and goodbye messages, tickets, suggestions, reminders, self-roles, verification and configurable event logs |
 | Moderation | Ban, kick, timeout, warnings, purge, channel lock, AutoMod and honeypot |
 | Server stats | Voice-channel counters for members, presence states, bots and boosts |
-| Progression | Message XP, levels, rank, leaderboard, reputation and daily rewards |
+| Progression | Message XP, levels, rank, leaderboard, reputation, daily rewards and weekly activity reports |
 | Virtual economy | Shop, inventory, collectibles, quests, achievements and trivia/word games |
 | Custom presence | NikaBot activity including `Watching you <3` |
 | Dashboard | Responsive HTML dashboard with aggregate activity, command analytics and moderation breakdowns |
@@ -108,6 +108,7 @@ Use the preview and configuration commands before enabling the messages.
 - **Self-roles:** moderators can allow up to 25 roles and post a persistent selection menu with /roles panel.
 - **Autorole:** assign a configured role to members when they join.
 - **Verification:** post a persistent verification button that grants the configured member role.
+- **Weekly report:** use `/weekly` for the server's last seven days of messages, commands, member changes, moderation commands and top commands.
 
 ### Progression and virtual economy
 
