@@ -46,6 +46,7 @@ const required = [
   'src/services/analytics.service.js',
   'src/services/logging.service.js',
   'src/commands/community/stats.js',
+  'src/commands/community/weekly.js',
   'src/commands/community/welcome.js',
   'src/commands/community/rank.js',
   'src/commands/community/profile.js',

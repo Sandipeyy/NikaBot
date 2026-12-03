@@ -17,7 +17,7 @@ test('all command modules load with valid unique slash definitions', () => {
 test('V2 core command lineup is present', () => {
   const client = {};
   const commands = loadCommands(client);
-  for (const name of ['help', 'ping', 'about', 'botinfo', 'serverinfo', 'userinfo', 'avatar', 'invite', 'ban', 'kick', 'timeout', 'warn', 'warnings', 'purge', 'lock', 'unlock', 'stats', 'welcome', 'roles', 'autorole', 'verify', 'logging']) {
+  for (const name of ['help', 'ping', 'about', 'botinfo', 'serverinfo', 'userinfo', 'avatar', 'invite', 'ban', 'kick', 'timeout', 'warn', 'warnings', 'purge', 'lock', 'unlock', 'stats', 'welcome', 'roles', 'autorole', 'verify', 'logging', 'weekly']) {
     assert.ok(commands.has(name), 'missing command: ' + name);
   }
 });

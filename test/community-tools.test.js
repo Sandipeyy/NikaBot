@@ -80,7 +80,7 @@ test('suggestions can be submitted and reviewed once', () => fixture(db => {
   assert.equal(repo.review('guild-a', id, 'rejected'), false);
 }));
 
-test('reminders are user-scoped, cancellable and only marked delivered after send', () => fixture(db => {
+test('reminders are user-scoped, cancellable and delivery state is explicit', () => fixture(db => {
   const repo = createReminderRepository(db);
   const id = repo.create('guild-a', 'channel-1', 'user-1', 'Check the project', '2026-01-01T00:00:00.000Z');
   assert.equal(repo.list('guild-a', 'user-2').length, 0);
