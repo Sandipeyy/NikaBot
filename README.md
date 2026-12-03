@@ -83,7 +83,7 @@ Moderation includes ban, kick, timeout, warnings, purge, lock and unlock. AutoMo
 
 Commands have per-user, per-server cooldowns to reduce accidental repeats and spam. Moderation commands use a longer default cooldown.
 
-Use /roles add to allow a role, /roles panel to post the selection menu, /autorole set to configure join roles, /verify setup to publish the verification button, and /logging set to choose a server event log channel. Event logs cover member joins/leaves and moderation command usage; use /logging disable to turn them off. Role assignment always checks the bot's role hierarchy and required permissions.
+Use /roles add to allow a role, /roles panel to post the selection menu, /autorole set to configure join roles, /verify setup to publish the verification button, and /logging set to choose a server event log channel. Event logs cover member joins/leaves and completed moderation actions, including the action type and target where applicable; use /logging disable to turn them off. Role assignment always checks the bot's role hierarchy and required permissions.
 
 ### Server stats
 
