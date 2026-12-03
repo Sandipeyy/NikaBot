@@ -5,10 +5,13 @@ function createAnalyticsRepository(db) {
     VALUES (?, ?, ?, ?, 1)
     ON CONFLICT(guild_id, day, metric, metric_key)
     DO UPDATE SET total = total + 1, updated_at = CURRENT_TIMESTAMP`);
+  const ensureGuild = db.prepare('INSERT OR IGNORE INTO guilds (guild_id) VALUES (?)');
   const dayKey = date => date.toISOString().slice(0, 10);
   function record(guildId, metric, metricKey = '', at = new Date()) {
     if (!guildId || !['message', 'command', 'member_join', 'member_leave', 'moderation'].includes(metric)) return;
-    add.run(String(guildId), dayKey(at), metric, String(metricKey || '').slice(0, 80));
+    const id = String(guildId);
+    ensureGuild.run(id);
+    add.run(id, dayKey(at), metric, String(metricKey || '').slice(0, 80));
   }
   function rangeDays(days) {
     const start = new Date();
