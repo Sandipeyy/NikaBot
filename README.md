@@ -111,7 +111,7 @@ Never commit `.env`. It is listed in `.gitignore`.
 - The `npm start` script runs `boot.js`, which attempts to restore a missing database before `index.js` opens SQLite.
 - For a Render persistent disk, mount it at `/var/data` and set `DATABASE_PATH=/var/data/bot.db`. A persistent disk is preferable to relying only on remote backups.
 - Configure `BACKUP_CHANNEL_ID` with a private Discord channel where only the bot and trusted administrators have access. Backups are encrypted before upload.
-- Keep the same `SESSION_SECRET` on every host. Changing it makes older encrypted backups unreadable. If `SESSION_SECRET` is not set, the bot falls back to `BOT_TOKEN`, so rotating the bot token can also prevent old backups from decrypting.
+- Set a random `SESSION_SECRET` of at least 32 characters and keep it identical across every host. New dashboard sessions and backups are encrypted with this secret. Backups created by older versions can still be restored using the original `BOT_TOKEN` as a temporary legacy fallback; after a successful restore, create a fresh backup using `SESSION_SECRET`. Changing `SESSION_SECRET` later means backups encrypted with the previous secret will need that previous secret to restore.
 - On a standby host, set the same `BOT_TOKEN`, `CLIENT_ID`, `SESSION_SECRET` and `BACKUP_CHANNEL_ID`; set `BACKUP_RESTORE_REQUIRED=true` so it will not silently start with a blank database when recovery was expected.
 - Before starting the standby bot, stop the Render instance. Never run two instances with the same bot token at the same time.
 - This is a manual recovery process, not automatic failover. Test restoration on a separate copy before relying on it for an incident.
