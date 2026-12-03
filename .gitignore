@@ -9,3 +9,7 @@ data/*.db-*
 *.log
 .DS_Store
 coverage/
+
+# Local database backups
+backups/*.sqlite
+backups/*.sqlite-*

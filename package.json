@@ -9,9 +9,12 @@
     "test": "node --test test/*.test.js",
     "check:architecture": "node scripts/check-architecture.js",
     "check:syntax": "find src scripts test -name '*.js' -type f -print0 | xargs -0 -n1 node --check",
-    "check": "npm test && npm run check:architecture && npm run check:syntax"
+    "check": "npm test && npm run check:architecture && npm run check:syntax",
+    "backup": "node scripts/backup-database.js"
   },
-  "engines": { "node": ">=22 <23" },
+  "engines": {
+    "node": ">=22 <23"
+  },
   "dependencies": {
     "better-sqlite3": "^11.8.1",
     "discord.js": "^14.19.3",

@@ -1,153 +1,177 @@
 # NikaBot V2
 
-NikaBot V2 is a fresh, modular rebuild of NikaBot. It keeps the NikaBot identity while replacing the previous implementation with a clean foundation.
+A modular Discord community bot built with **Node.js 22**, **discord.js v14** and **SQLite**. NikaBot V2 brings moderation, community tools, progression, a virtual economy and a lightweight analytics dashboard into one self-hosted bot.
 
-## Current features
+> This is the V2 rebuild. Music playback and AI chat are intentionally outside its scope.
 
-- discord.js v14 and JavaScript on Node.js 22
-- Slash commands and case-insensitive `nika` prefix commands (`nika`, `Nika`, `NIKA`)
-- General information commands: help, ping, about, botinfo, serverinfo, userinfo, avatar and invite
-- Moderation foundation: ban, kick, timeout, warn, warnings, purge, lock and unlock
-- NikaStats voice-channel counters for members, online, idle, DND, bots and boosts
-- Per-server NikaStats configuration stored in SQLite
-- Automatic counter refresh after member and presence changes, plus a 10-minute refresh
-- Welcome and goodbye messages with per-server channels, editable text, embeds and previews
-- Welcome placeholders for user mention, username, server name and member count
-- Configurable AutoMod for invite links, ordinary links, mention spam and repeated messages
-- Honeypot channel with persistent catch totals and recent catch history
-- Community progression with message XP, levels, rank cards in text form and server leaderboards
-- Reputation points with one-use-per-member limits to prevent farming
-- Daily virtual coin rewards, streaks and balance checks
-- Private support tickets with staff access controls
-- Community suggestions with voting reactions and staff review statuses
-- Persistent reminders with create, list and cancel commands
-- Economy shop with virtual item purchases, consumables and collectibles
-- Persistent inventory, transaction history and coin leaderboard
-- Daily and weekly quests with claimable virtual coin rewards
-- Trivia and word scramble mini-games with cooldowns and non-wagering rewards
-- Collectible achievements and profile progression rewards
-- Bot activity message: Watching you <3
-- Shared moderation checks for member hierarchy and bot permissions
-- Moderation actions, warnings and honeypot catches stored in SQLite
-- Automatic command and event loading
-- Protected web dashboard with server analytics, command usage and activity trends
-- Daily aggregate analytics stored without message content or member-level tracking
-- Versioned SQLite migrations, centralized logging and graceful shutdown
-- Automated tests and architecture checks
+## Highlights
 
-Music and AI chat features are not part of V2.
+| Area | What's included |
+| --- | --- |
+| Core | Slash commands, case-insensitive `nika` prefix, command and event loaders |
+| Community | Welcome and goodbye messages, tickets, suggestions and reminders |
+| Moderation | Ban, kick, timeout, warnings, purge, channel lock, AutoMod and honeypot |
+| Server stats | Voice-channel counters for members, presence states, bots and boosts |
+| Progression | Message XP, levels, rank, leaderboard, reputation and daily rewards |
+| Virtual economy | Shop, inventory, collectibles, quests, achievements and trivia/word games |
+| Custom presence | NikaBot activity including `Watching you <3` |
+| Dashboard | Responsive HTML dashboard with aggregate activity and command analytics |
+| Storage | Versioned SQLite migrations and persistent feature data |
 
 ## Requirements
 
-- Node.js 22
+- Node.js **22.x**
 - A Discord application and bot token
-- Message Content Intent enabled in the Discord Developer Portal if prefix commands are enabled
-- Server Members Intent enabled for member-related commands and bot counts
-- Presence Intent enabled for online, idle and DND counters
-- Manage Messages permission for AutoMod and honeypot deletion
-- Manage Server permission for AutoMod and honeypot configuration
+- A host that can keep a Node.js process running
+- A persistent disk if you want SQLite data to survive host restarts or redeployments
 
-## Setup
+## Getting started
 
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env` and fill in `BOT_TOKEN` and `CLIENT_ID`.
-3. Enable Server Members Intent, Message Content Intent and Presence Intent in the Discord Developer Portal.
-4. Start the bot with `npm start`.
-5. Run checks with `npm run check`.
-6. To enable the dashboard, set a random `DASHBOARD_TOKEN` (at least 32 characters) and expose `DASHBOARD_PORT` or Render's `PORT`.
+1. Clone the repository and enter the project directory.
+2. Install dependencies:
 
-Never commit `.env`, bot tokens, or database files.
+   ```bash
+   npm install
+   ```
 
-## NikaStats
+3. Copy `.env.example` to `.env`.
+4. Set `BOT_TOKEN` and `CLIENT_ID`.
+5. Enable the required privileged intents in the Discord Developer Portal.
+6. Invite the bot with the permissions your enabled features need.
+7. Start NikaBot:
 
-Run `/stats setup` or `nika stats setup` in a server where you have Manage Channels permission. NikaBot creates a NikaStats category with locked voice-channel counters. Use `/stats config`, `/stats add`, `/stats remove`, `/stats refresh` and `/stats disable` to manage them.
+   ```bash
+   npm start
+   ```
 
-Counter names update after member joins/leaves and presence changes, with a periodic refresh every 10 minutes. Discord's Presence Intent is required for online, idle and DND values. The bot loads the server member list when NikaStats is enabled so the bot counter can be calculated.
+The database is created automatically and pending SQL migrations are applied on startup. Keep the `.env` file and database out of version control.
 
-## Welcome and goodbye
+## Configuration
 
-Use `/welcome set-channel` to choose a welcome or goodbye channel, then `/welcome set-message` to customize the text. Set the optional embed setting to choose between an embed and a plain message. Run `/welcome preview` to check the result, `/welcome config` to review the setup, or `/welcome disable` to pause both messages without deleting the saved configuration.
+| Variable | Required | Description |
+| --- | --- | --- |
+| `BOT_TOKEN` | Yes | Discord bot token |
+| `CLIENT_ID` | Yes | Discord application ID |
+| `PREFIX` | No | Prefix command trigger; defaults to `nika` |
+| `ENABLE_PREFIX_COMMANDS` | No | Set to `false` to disable prefix commands |
+| `OWNER_IDS` | No | Comma-separated Discord user IDs for owner-only features |
+| `DATABASE_PATH` | No | SQLite file path; defaults to `./data/nikabot.sqlite` |
+| `NODE_ENV` | No | Runtime environment |
+| `DASHBOARD_TOKEN` | Dashboard | Private dashboard secret, minimum 32 characters |
+| `DASHBOARD_PORT` | Dashboard | Port to listen on when not supplied by the host |
+| `PORT` | Host-provided | Used automatically by the dashboard on platforms such as Render |
+| `BACKUP_DIR` | No | Backup output directory; defaults to `./backups` |
 
-Supported placeholders:
+Generate a strong dashboard token with a password manager or a cryptographically secure random generator. Never put secrets in source files, screenshots, public issue reports or commit history.
 
-- `{user}` — mention the member
-- `{username}` — member username
+## Discord intents and permissions
+
+Enable these privileged intents in the Discord Developer Portal when using the related features:
+
+- **Message Content Intent** — required for prefix commands, AutoMod and message-based progression.
+- **Server Members Intent** — required for member join/leave events, welcome messages and member counters.
+- **Presence Intent** — required for online, idle and DND counters.
+
+Grant only the permissions needed by the features enabled in your servers. Depending on configuration, NikaBot may need View Channels, Send Messages, Embed Links, Read Message History, Manage Messages, Manage Channels, Manage Roles, Moderate Members, Kick Members, Ban Members and Add Reactions. Discord role hierarchy still applies to moderation actions.
+
+## Feature guide
+
+### Commands and moderation
+
+NikaBot supports slash commands and case-insensitive prefix commands such as `nika`, `Nika` and `NIKA`. General commands cover help, latency, bot information, server information, user information, avatars and invites.
+
+Moderation includes ban, kick, timeout, warnings, purge, lock and unlock. AutoMod can remove configured invite links, links, mention spam and repeated messages. Honeypot channels record and remove posts from non-moderators; a honeypot trigger does not automatically punish a member.
+
+### Server stats
+
+Use `/stats setup` to create voice-channel counters. Configuration commands let server managers add, remove, refresh and disable counters. Presence counters require the Presence Intent.
+
+### Welcome and goodbye
+
+Configure channels and message templates with the `/welcome` commands. Available placeholders are:
+
+- `{user}` — member mention
+- `{username}` — username
 - `{server}` — server name
-- `{memberCount}` — current server member count
+- `{memberCount}` — current member count
 
-The bot needs View Channel and Send Messages permissions in the selected channel. Embed messages also require Embed Links.
+Use the preview and configuration commands before enabling the messages.
 
-Prefix examples:
-- `nika welcome set-channel welcome #welcome`
-- `nika welcome set-channel goodbye #goodbye`
-- `nika welcome set-message welcome Welcome {user} to {server}!`
-- `nika welcome preview welcome`
+### Community tools
 
-## AutoMod
+- **Tickets:** configure a category and optional support role, then let members open private support channels.
+- **Suggestions:** publish suggestions with voting reactions and let authorized staff update their review status.
+- **Reminders:** create, list and cancel reminders. They are stored in SQLite and delivered to the channel where they were created.
 
-Run `/automod enable` to turn on automatic message filtering. Configure link and invite filtering with `/automod links enabled:true` and `/automod invites enabled:true`. Use `/automod mention-limit count:5` to set the mention threshold and `/automod status` to review settings.
+### Progression and virtual economy
 
-AutoMod removes matching messages only; it does not automatically ban, kick or timeout members. Moderators with Manage Messages are exempt. The bot needs Manage Messages in channels where filtering is enabled.
+Members earn message XP, gain levels, give reputation and claim daily virtual coins. The shop, inventory, collectibles, quests, achievements, trivia and word scramble expand the progression system.
 
-## Honeypot
+Coins are virtual progression points only. There are no betting, wagering, casino or cash-out mechanics.
 
-Create a private text channel that regular members should not post in, then run `/honeypot set-channel #channel`. Messages from non-moderators in that channel are deleted and recorded. Use `/honeypot status` to see the channel and **total caught**, `/honeypot recent` to view the latest catches, and `/honeypot disable` to stop monitoring without deleting history.
+### Dashboard and analytics
 
-Honeypot catches are stored separately for each server. A catch is logged for moderators to review; triggering it does not automatically punish the member. The bot needs View Channel and Manage Messages in the honeypot channel.
+The dashboard is a lightweight **HTML, CSS and JavaScript** page served by the bot. It includes all-server and per-server views, activity charts, message and command totals, joins, moderation command counts and top commands for 7, 30 or 90 days.
 
-## Community progression
+Set `DASHBOARD_TOKEN` to a private secret of at least 32 characters and expose `DASHBOARD_PORT` (or use the host-provided `PORT`). Open the service URL and enter the token. API requests require bearer-token authentication. The dashboard is read-only.
 
-XP and levels are enabled by default. Members earn 15–25 XP from normal server messages, with a per-member cooldown. Bot messages and NikaBot prefix commands do not earn XP. Use `/rank`, `/profile` and `/leaderboard` to view progress. Use `/rep @member` to give one reputation point per giver in each server; self-reputation and repeat farming are blocked.
+Analytics are stored as daily aggregate counts. Message content and individual member activity are not stored, and analytics rows are pruned after 90 days. The `/health` endpoint is available for platform health checks.
 
-`/daily` grants the server’s configured virtual coin reward once every 24 hours. `/balance` checks a wallet, and `/profile` includes the daily streak. These coins are only progression points; there are no betting or gambling commands. Server managers can use `/progression enable`, `/progression disable`, `/progression cooldown seconds:<15–3600>` and `/progression daily-reward amount:<1–100000>`.
+For production, put the dashboard behind your host's HTTPS endpoint. Do not expose the Node process directly to the public internet without TLS termination.
 
-Prefix examples: `nika rank`, `nika leaderboard`, `nika profile`, `nika rep @member`, `nika daily`, `nika balance` and `nika progression status`.
+## Deployment
 
-## Economy expansion
+See **[DEPLOYMENT.md](DEPLOYMENT.md)** for Render setup, persistent SQLite storage, environment variables, health checks and backup/restore guidance.
 
-Use `/shop` to browse virtual items, `/buy item:<id>` to purchase, `/inventory` to view owned items, and `/use item:<id>` to use consumables. `/transactions` shows recent wallet activity, while `/economy-leaderboard` ranks server wallets. Collectibles can only be purchased once; consumables are removed when used.
+Important: a Render **Background Worker** does not expose an inbound HTTP dashboard. If you want the dashboard reachable, deploy NikaBot as a **Web Service** with a health-check path of `/health`. Attach a persistent disk mounted at `/var/data` and set:
 
-`/quests` shows daily and weekly message/game objectives. Claim completed rewards with `/quest-claim period:<daily|weekly> quest:<messages|games>`. Message quests progress from normal server messages; game quests progress from correct trivia or word answers. `/trivia` starts a question and `/trivia-answer number:<1|2|3>` submits the answer. `/word` starts a scramble and `/word-answer word:<answer>` submits it. Both games have a one-minute cooldown and two-minute answer window. `/achievements` shows unlocked and locked achievements.
+```env
+DATABASE_PATH=/var/data/nikabot.sqlite
+DASHBOARD_TOKEN=your-long-random-secret
+```
 
-Virtual coins have no real-world value. The economy has no betting, wagering, casino or cash-out mechanics.
+Render supplies `PORT` to a Web Service. Keep the dashboard token private. Persistent storage availability and pricing depend on the host plan.
 
-## Tickets
+## Development checks
 
-A server manager configures the ticket category with `/ticket setup category:<category>` and can optionally assign a support role. Members use `/ticket open` to create a private channel and `/ticket close` to close it. A member can have one open ticket at a time; the ticket owner or support staff can close it. The bot needs Manage Channels and permission to view the configured category. Prefix examples: `nika ticket setup #support-category @Support` and `nika ticket open I need help`.
+Run the full local check suite before opening a change:
 
-## Suggestions
+```bash
+npm test
+npm run check:architecture
+npm run check:syntax
+npm run check
+```
 
-A server manager sets the destination with `/suggestion setup channel:<channel>` and can optionally choose a review role. Members submit ideas with `/suggestion submit idea:<text>`. Suggestions are posted with 👍 and 👎 reactions and receive an ID. Staff can use `/suggestion review id:<id> status:<considering|accepted|rejected>` to update the public status. Prefix examples: `nika suggestion setup #suggestions @Reviewers`, `nika suggestion submit Add more events`, and `nika suggestion review 12 accepted`.
+The GitHub Actions workflow runs the combined checks on pushes to `nikabot-v2`.
 
-## Reminders
+## Project structure
 
-Use `/remind create in:<20m|3h|1d> message:<text>` to schedule a reminder in the current channel. Times from 1 minute to 30 days are supported. Use `/remind list` to see your pending reminders and `/remind cancel id:<id>` to cancel one. Prefix examples: `nika remind create 20m Check the project`, `nika remind list` and `nika remind cancel 3`. Reminders are stored in SQLite and checked every 15 seconds; the bot needs permission to view and send messages in the selected channel.
+```text
+src/
+  commands/       Discord command modules by feature
+  core/           Configuration, client, startup, shutdown and dashboard
+  database/       SQLite connection, migrations and repositories
+  events/         Discord event modules
+  handlers/       Command, event, message and interaction routing
+  services/       Reusable feature logic
+dashboard/        Responsive HTML dashboard
+scripts/          Architecture checks and database backup
+test/             Automated tests
+.github/          CI workflow
+```
 
-## Dashboard and analytics
+See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the architecture rules.
 
-Set `DASHBOARD_TOKEN` to a private random secret of at least 32 characters and set `DASHBOARD_PORT` to the port exposed by your host. On a Render Web Service, Render provides `PORT` automatically; the bot listens on that port when the dashboard token is configured. Open the service URL and enter the token in the dashboard login screen. Keep the token private and never commit it.
+## Security notes
 
-The dashboard includes all-server and per-server views, message and command totals, member joins, moderation command counts, daily activity charts and most-used commands for 7, 30 or 90 days. Analytics store aggregate daily counts only; message content and individual member activity are not stored. Data is retained for up to 90 days. The `/health` endpoint is available for host health checks; dashboard API routes require the bearer token.
+- Never commit `.env`, Discord tokens, dashboard secrets, SQLite files or backups.
+- Use a unique dashboard token with at least 32 characters and rotate it if exposed.
+- Keep the dashboard behind HTTPS and restrict who can access its URL and token.
+- Use a persistent disk for production SQLite data; ephemeral filesystems can lose data on redeploy.
+- Back up the database regularly and keep backup copies outside the running service.
+- Review Discord permissions and role hierarchy before enabling moderation features.
 
-The dashboard is read-only. Server selection uses the bot's currently connected servers. Existing bot commands continue to work when the dashboard is disabled by leaving the dashboard port unset.
+## License
 
-## Render persistence
-
-For persistent SQLite data on Render, attach a persistent disk mounted at `/var/data` and set `DATABASE_PATH=/var/data/nikabot.sqlite`. A path in the ordinary service filesystem is not a substitute for a persistent disk.
-
-## Prefix command examples
-
-- `nika help`
-- `Nika ping`
-- `NIKA userinfo @member`
-- `nika ban @member Spamming`
-- `nika timeout @member 15 Repeated disruption`
-- `nika purge 10`
-- `nika stats setup`
-- `nika automod status`
-- `nika honeypot status`
-- `nika honeypot set-channel #honeypot`
-
-Slash commands are registered automatically when the bot starts. Global command updates can take a little while to appear in Discord.
-
-New commands should be added as individual modules under `src/commands/<category>/`. Each command exports a slash-command definition and a shared execute function so slash and prefix invocations use the same command implementation.
+NikaBot V2 is released under the [MIT License](LICENSE).
