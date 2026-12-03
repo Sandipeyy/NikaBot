@@ -9,7 +9,7 @@ const { openDatabase } = require('../src/database/connection');
 const { createGuildRepository } = require('../src/database/repositories/guild.repository');
 
 test('migrations are repeatable and guild settings remain isolated across reopen', () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'nikabot-v3-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'nikabot-v2-'));
   const file = path.join(directory, 'bot.sqlite');
   try {
     const db = openDatabase(file);
@@ -25,7 +25,7 @@ test('migrations are repeatable and guild settings remain isolated across reopen
     const reopened = openDatabase(file);
     assert.equal(reopened.prepare('SELECT prefix FROM guild_settings WHERE guild_id = ?').get('guild-1').prefix, 'nika');
     assert.equal(reopened.prepare('SELECT prefix FROM guild_settings WHERE guild_id = ?').get('guild-2').prefix, 'NIKA');
-    assert.equal(reopened.prepare('SELECT COUNT(*) AS count FROM schema_migrations').get().count, 1);
+    assert.equal(reopened.prepare('SELECT COUNT(*) AS count FROM schema_migrations').get().count, 2);
     reopened.close();
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
