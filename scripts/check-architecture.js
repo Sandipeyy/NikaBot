@@ -16,12 +16,17 @@ const required = [
   'src/database/migrations/001_initial.sql',
   'src/database/migrations/002_nikastats.sql',
   'src/database/migrations/003_welcome_goodbye.sql',
+  'src/database/migrations/004_automod_honeypot.sql',
   'src/database/repositories/stats.repository.js',
   'src/database/repositories/welcome.repository.js',
+  'src/database/repositories/automod.repository.js',
   'src/services/stats.service.js',
   'src/services/welcome.service.js',
+  'src/services/automod.service.js',
   'src/commands/community/stats.js',
   'src/commands/community/welcome.js',
+  'src/commands/moderation/automod.js',
+  'src/commands/moderation/honeypot.js',
 ];
 
 for (const file of required) {
