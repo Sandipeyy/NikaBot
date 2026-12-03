@@ -14,7 +14,7 @@ module.exports = {
   guildOnly: true,
 
   async execute(ctx) {
-    const { guild, client, db, interaction, args, member, user } = ctx;
+    const { guild, client, db, interaction, args, user } = ctx;
     const repo = createTicketRepository(db);
     const sub = interaction ? interaction.options.getSubcommand() : String(args[0] || 'open').toLowerCase();
     const reply = payload => ctx.reply(interaction ? { ...payload, ephemeral: true } : payload);
@@ -29,6 +29,11 @@ module.exports = {
         ? interaction.options.getRole('support-role')
         : guild.roles.cache.get(String(args[2] || '').replace(/[<@&>]/gu, '')) || null;
       if (!category || category.type !== ChannelType.GuildCategory) return reply({ content: 'Choose a valid category channel.' });
+      const bot = guild.members.me || await guild.members.fetch(client.user.id);
+      if (role && (role.managed || role.comparePositionTo(bot.roles.highest) >= 0 ||
+          (actor.id !== guild.ownerId && role.comparePositionTo(actor.roles.highest) >= 0))) {
+        return reply({ content: 'Choose a support role below both your highest role and my highest role.' });
+      }
       repo.setSettings(guild.id, category.id, role?.id || null);
       return reply({ content: 'Ticket setup saved. New tickets will be created under ' + category.name + '.' });
     }
@@ -39,6 +44,9 @@ module.exports = {
       const existing = repo.openForUser(guild.id, user.id);
       if (existing) return reply({ content: 'You already have an open ticket: <#' + existing.channel_id + '>.' });
       const bot = guild.members.me || await guild.members.fetch(client.user.id);
+      if (!bot.permissions.has(PermissionFlagsBits.ManageChannels)) {
+        return reply({ content: 'I need Manage Channels permission to create tickets.' });
+      }
       const overwrites = [
         { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
         { id: user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] },
@@ -57,13 +65,29 @@ module.exports = {
       } catch {
         return reply({ content: 'I could not create the ticket channel. Check my Manage Channels permission and the configured category.' });
       }
-      const ticketId = repo.create(guild.id, user.id, channel.id);
+
+      let ticketId;
+      try {
+        ticketId = repo.create(guild.id, user.id, channel.id);
+      } catch (error) {
+        await channel.delete('Ticket record could not be created').catch(() => {});
+        const duplicate = repo.openForUser(guild.id, user.id);
+        if (duplicate) return reply({ content: 'You already have an open ticket: <#' + duplicate.channel_id + '>.' });
+        throw error;
+      }
+
       const reason = interaction ? interaction.options.getString('reason') : args.slice(1).join(' ');
-      await channel.send({
-        content: (settings.support_role_id ? '<@&' + settings.support_role_id + '> ' : '') + '<@' + user.id + '> opened Ticket #' + ticketId + '.' +
-          (reason ? '\nReason: ' + reason : '') + '\nUse /ticket close when this issue is resolved.',
-        allowedMentions: { users: [user.id], roles: settings.support_role_id ? [settings.support_role_id] : [] },
-      });
+      try {
+        await channel.send({
+          content: (settings.support_role_id ? '<@&' + settings.support_role_id + '> ' : '') + '<@' + user.id + '> opened Ticket #' + ticketId + '.' +
+            (reason ? '\nReason: ' + reason : '') + '\nUse /ticket close when this issue is resolved.',
+          allowedMentions: { users: [user.id], roles: settings.support_role_id ? [settings.support_role_id] : [] },
+        });
+      } catch (error) {
+        repo.close(ticketId, guild.id);
+        await channel.delete('Ticket setup message could not be sent').catch(() => {});
+        return reply({ content: 'The ticket channel was created, but I could not send its opening message. Please check my channel permissions and try again.' });
+      }
       return reply({ content: 'Your ticket is ready: ' + channel.toString() + '.' });
     }
 
@@ -74,6 +98,10 @@ module.exports = {
       const isStaff = actor.permissions.has(PermissionFlagsBits.ManageChannels) ||
         (settings?.support_role_id && actor.roles.cache.has(settings.support_role_id));
       if (ticket.user_id !== user.id && !isStaff) return reply({ content: 'Only the ticket owner or support staff can close this ticket.' });
+      const bot = guild.members.me || await guild.members.fetch(client.user.id);
+      if (!bot.permissions.has(PermissionFlagsBits.ManageChannels)) {
+        return reply({ content: 'I cannot close this ticket because I am missing Manage Channels permission.' });
+      }
       repo.close(ticket.ticket_id, guild.id);
       await reply({ content: 'Ticket closed. This channel will be deleted in a few seconds.' });
       setTimeout(() => ctx.channel.delete('Ticket closed').catch(() => {}), 3000).unref?.();
