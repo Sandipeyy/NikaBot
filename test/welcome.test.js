@@ -58,6 +58,6 @@ test('message templates replace supported placeholders', () => {
 });
 
 test('default templates are available for both message types', () => {
-  assert.match(DEFAULTS.welcome, /{user}/u);
-  assert.match(DEFAULTS.goodbye, /{server}/u);
+  assert.ok(DEFAULTS.welcome.includes('{user}'));
+  assert.ok(DEFAULTS.goodbye.includes('{server}'));
 });
