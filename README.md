@@ -9,13 +9,13 @@ A modular Discord community bot built with **Node.js 22**, **discord.js v14** an
 | Area | What's included |
 | --- | --- |
 | Core | Slash commands, case-insensitive `nika` prefix, command and event loaders |
-| Community | Welcome and goodbye messages, tickets, suggestions, reminders, self-roles and verification |
+| Community | Welcome and goodbye messages, tickets, suggestions, reminders, self-roles, verification and configurable event logs |
 | Moderation | Ban, kick, timeout, warnings, purge, channel lock, AutoMod and honeypot |
 | Server stats | Voice-channel counters for members, presence states, bots and boosts |
 | Progression | Message XP, levels, rank, leaderboard, reputation and daily rewards |
 | Virtual economy | Shop, inventory, collectibles, quests, achievements and trivia/word games |
 | Custom presence | NikaBot activity including `Watching you <3` |
-| Dashboard | Responsive HTML dashboard with aggregate activity and command analytics |
+| Dashboard | Responsive HTML dashboard with aggregate activity, command analytics and moderation breakdowns |
 | Storage | Versioned SQLite migrations and persistent feature data |
 
 ## Requirements
@@ -83,7 +83,7 @@ Moderation includes ban, kick, timeout, warnings, purge, lock and unlock. AutoMo
 
 Commands have per-user, per-server cooldowns to reduce accidental repeats and spam. Moderation commands use a longer default cooldown.
 
-Use /roles add to allow a role, /roles panel to post the selection menu, /autorole set to configure join roles, and /verify setup to publish the verification button. Role assignment always checks the bot's role hierarchy and required permissions.
+Use /roles add to allow a role, /roles panel to post the selection menu, /autorole set to configure join roles, /verify setup to publish the verification button, and /logging set to choose a server event log channel. Event logs cover member joins/leaves and moderation command usage; use /logging disable to turn them off. Role assignment always checks the bot's role hierarchy and required permissions.
 
 ### Server stats
 
@@ -117,7 +117,7 @@ Coins are virtual progression points only. There are no betting, wagering, casin
 
 ### Dashboard and analytics
 
-The dashboard is a lightweight **HTML, CSS and JavaScript** page served by the bot. It includes all-server and per-server views, activity charts, message and command totals, joins, moderation command counts and top commands for 7, 30 or 90 days.
+The dashboard is a lightweight **HTML, CSS and JavaScript** page served by the bot. It includes all-server and per-server views, activity charts, message and command totals, joins, moderation command counts, top commands and moderation breakdowns for 7, 30 or 90 days.
 
 Set `DASHBOARD_TOKEN` to a private secret of at least 32 characters and expose `DASHBOARD_PORT` (or use the host-provided `PORT`). Open the service URL and enter the token. API requests require bearer-token authentication and are rate-limited per client IP. The dashboard is read-only.
 

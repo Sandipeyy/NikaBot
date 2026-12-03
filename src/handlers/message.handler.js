@@ -2,6 +2,7 @@
 const logger = require('../core/logger');
 const { recordAnalytics } = require('../services/analytics.service');
 const { checkCommandCooldown } = require('../core/command-guard');
+const { sendGuildLog } = require('../services/logging.service');
 const MODERATION_COMMANDS = new Set(['ban', 'kick', 'timeout', 'warn', 'purge', 'lock', 'unlock']);
 
 function parsePrefixMessage(content, prefix, botId) {
@@ -48,6 +49,13 @@ async function handleMessage(client, message) {
       guild: message.guild, channel: message.channel, member: message.member,
       user: message.author, args: parsed.args, reply: payload => message.reply(payload),
     });
+    if (MODERATION_COMMANDS.has(parsed.name)) {
+      await sendGuildLog(client, message.guild.id, {
+        title: 'Moderation command used',
+        description: '`' + parsed.name + '` was used by ' + message.author.tag + ' (' + message.author.id + ').',
+        color: 0xedaa45,
+      });
+    }
   } catch (error) {
     logger.error('Prefix command ' + parsed.name + ' failed', error);
     await message.reply('Something went wrong while running that command.').catch(() => {});
