@@ -3,11 +3,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Database = require('better-sqlite3');
+const { securePath } = require('../src/database/connection');
 
 async function main() {
   const sourcePath = path.resolve(process.env.DATABASE_PATH || './data/nikabot.sqlite');
   const backupDirectory = path.resolve(process.env.BACKUP_DIR || './backups');
-  fs.mkdirSync(backupDirectory, { recursive: true });
+  fs.mkdirSync(backupDirectory, { recursive: true, mode: 0o700 });
+  securePath(backupDirectory, true);
 
   if (!fs.existsSync(sourcePath)) {
     throw new Error('Database file was not found at ' + sourcePath);
@@ -19,6 +21,7 @@ async function main() {
 
   try {
     await database.backup(destinationPath);
+    securePath(destinationPath);
     process.stdout.write('Database backup created: ' + destinationPath + '\n');
   } finally {
     database.close();

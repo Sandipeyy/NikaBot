@@ -1,6 +1,7 @@
 'use strict';
 const logger = require('../core/logger');
 const { recordAnalytics } = require('../services/analytics.service');
+const { checkCommandCooldown } = require('../core/command-guard');
 const MODERATION_COMMANDS = new Set(['ban', 'kick', 'timeout', 'warn', 'purge', 'lock', 'unlock']);
 
 function parsePrefixMessage(content, prefix, botId) {
@@ -12,13 +13,13 @@ function parsePrefixMessage(content, prefix, botId) {
   else {
     const normalizedPrefix = String(prefix || 'nika');
     if (text.slice(0, normalizedPrefix.length).toLowerCase() !== normalizedPrefix.toLowerCase()) return null;
-    if (text.length > normalizedPrefix.length && !/\s/u.test(text[normalizedPrefix.length])) return null;
+    if (text.length > normalizedPrefix.length && !/\\s/u.test(text[normalizedPrefix.length])) return null;
     body = text.slice(normalizedPrefix.length).trim();
   }
   if (!body) return { name: 'help', args: [] };
-  const parts = body.match(/"[^"]*"|'[^']*'|\S+/gu) || [];
+  const parts = body.match(/"[^"]*"|'[^']*'|\\S+/gu) || [];
   const name = parts.shift();
-  const args = parts.map(value => value.replace(/^(?:"([\s\S]*)"|'([\s\S]*)')$/u, '$1$2'));
+  const args = parts.map(value => value.replace(/^(?:"([\\s\\S]*)"|'([\\s\\S]*)')$/u, '$1$2'));
   return { name: name.toLowerCase(), args };
 }
 async function handleMessage(client, message) {
@@ -27,6 +28,18 @@ async function handleMessage(client, message) {
   if (!parsed) return;
   const command = client.commands.get(parsed.name);
   if (!command) return;
+
+  const gate = checkCommandCooldown({
+    guildId: message.guild.id,
+    userId: message.author.id,
+    commandName: parsed.name,
+    cooldown: command.cooldown,
+  });
+  if (!gate.allowed) {
+    await message.reply('Slow down — try this command again in ' + gate.retryAfter + 's.').catch(() => {});
+    return;
+  }
+
   recordAnalytics(client, message.guild.id, 'command', parsed.name);
   if (MODERATION_COMMANDS.has(parsed.name)) recordAnalytics(client, message.guild.id, 'moderation', parsed.name);
   try {
