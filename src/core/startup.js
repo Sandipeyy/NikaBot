@@ -18,7 +18,7 @@ async function start() {
     loadCommands(client);
     loadEvents(client);
     registerShutdown(client);
-    logger.info('Starting NikaBot V3 with database at ' + config.databasePath + '.');
+    logger.info('Starting NikaBot V2 with database at ' + config.databasePath + '.');
     await client.login(config.token);
     return client;
   } catch (error) {

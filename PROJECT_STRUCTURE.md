@@ -1,4 +1,4 @@
-# NikaBot V3 project structure
+# NikaBot V2 project structure
 
 NikaBot/
   src/
@@ -7,6 +7,7 @@ NikaBot/
     handlers/         Command, event, interaction and message routing
     commands/         One file per command, grouped by category
     events/           Discord event modules
+    services/         Reusable feature logic, including NikaStats
     database/
       migrations/     Versioned SQLite schema migrations
       repositories/   Centralized database access
@@ -20,7 +21,7 @@ NikaBot/
 
 ## Architecture rules
 
-1. Commands contain Discord-facing behavior; reusable business logic belongs in services as features are added.
+1. Commands contain Discord-facing behavior; reusable business logic belongs in services.
 2. Database access is centralized in repositories. Feature modules must not open their own SQLite connections.
 3. Database schema changes are versioned migrations and must never silently reset existing data.
 4. Every command is an independent module and is loaded automatically.

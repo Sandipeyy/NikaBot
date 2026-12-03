@@ -1,6 +1,7 @@
 'use strict';
 
 const logger = require('./logger');
+const { stopStatsUpdater } = require('../services/stats.service');
 
 function registerShutdown(client) {
   let shuttingDown = false;
@@ -9,6 +10,7 @@ function registerShutdown(client) {
     if (shuttingDown) return;
     shuttingDown = true;
     logger.info('Shutting down (' + reason + ').');
+    stopStatsUpdater(client);
 
     try {
       client.destroy();

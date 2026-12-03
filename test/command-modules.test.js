@@ -6,7 +6,7 @@ const { loadCommands } = require('../src/handlers/command.handler');
 test('all command modules load with valid unique slash definitions', () => {
   const client = {};
   const commands = loadCommands(client);
-  assert.ok(commands.size >= 15, 'expected general and moderation commands to be loaded');
+  assert.ok(commands.size >= 17, 'expected general, moderation and stats commands to be loaded');
   for (const [name, command] of commands) {
     assert.equal(name, command.data.name);
     assert.equal(typeof command.execute, 'function');
@@ -19,7 +19,7 @@ test('all command modules load with valid unique slash definitions', () => {
 test('V2 core command lineup is present', () => {
   const client = {};
   const commands = loadCommands(client);
-  for (const name of ['help', 'ping', 'about', 'botinfo', 'serverinfo', 'userinfo', 'avatar', 'invite', 'ban', 'kick', 'timeout', 'warn', 'warnings', 'purge', 'lock', 'unlock']) {
+  for (const name of ['help', 'ping', 'about', 'botinfo', 'serverinfo', 'userinfo', 'avatar', 'invite', 'ban', 'kick', 'timeout', 'warn', 'warnings', 'purge', 'lock', 'unlock', 'stats']) {
     assert.ok(commands.has(name), 'missing command: ' + name);
   }
 });

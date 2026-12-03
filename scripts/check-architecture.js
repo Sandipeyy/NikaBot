@@ -14,6 +14,10 @@ const required = [
   'src/handlers/event.handler.js',
   'src/database/connection.js',
   'src/database/migrations/001_initial.sql',
+  'src/database/migrations/002_nikastats.sql',
+  'src/database/repositories/stats.repository.js',
+  'src/services/stats.service.js',
+  'src/commands/community/stats.js',
 ];
 
 for (const file of required) {

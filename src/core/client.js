@@ -10,6 +10,7 @@ function createClient() {
       GatewayIntentBits.GuildMessages,
       GatewayIntentBits.MessageContent,
       GatewayIntentBits.GuildModeration,
+      GatewayIntentBits.GuildPresences,
     ],
   });
   client.commands = new Collection();
