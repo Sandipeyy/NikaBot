@@ -15,9 +15,13 @@ const required = [
   'src/database/connection.js',
   'src/database/migrations/001_initial.sql',
   'src/database/migrations/002_nikastats.sql',
+  'src/database/migrations/003_welcome_goodbye.sql',
   'src/database/repositories/stats.repository.js',
+  'src/database/repositories/welcome.repository.js',
   'src/services/stats.service.js',
+  'src/services/welcome.service.js',
   'src/commands/community/stats.js',
+  'src/commands/community/welcome.js',
 ];
 
 for (const file of required) {

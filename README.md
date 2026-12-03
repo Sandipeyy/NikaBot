@@ -11,6 +11,8 @@ NikaBot V2 is a fresh, modular rebuild of NikaBot. It keeps the NikaBot identity
 - NikaStats voice-channel counters for members, online, idle, DND, bots and boosts
 - Per-server NikaStats configuration stored in SQLite
 - Automatic counter refresh after member and presence changes, plus a 10-minute refresh
+- Welcome and goodbye messages with per-server channels, editable text, embeds and previews
+- Welcome placeholders for user mention, username, server name and member count
 - Shared moderation checks for member hierarchy and bot permissions
 - Moderation actions and warnings stored in SQLite
 - Automatic command and event loading
@@ -42,6 +44,25 @@ Never commit `.env`, bot tokens, or database files.
 Run `/stats setup` or `nika stats setup` in a server where you have Manage Channels permission. NikaBot creates a NikaStats category with locked voice-channel counters. Use `/stats config`, `/stats add`, `/stats remove`, `/stats refresh` and `/stats disable` to manage them.
 
 Counter names update after member joins/leaves and presence changes, with a periodic refresh every 10 minutes. Discord's Presence Intent is required for online, idle and DND values. The bot loads the server member list when NikaStats is enabled so the bot counter can be calculated.
+
+## Welcome and goodbye
+
+Use `/welcome set-channel` to choose a welcome or goodbye channel, then `/welcome set-message` to customize the text. Set the optional embed setting to choose between an embed and a plain message. Run `/welcome preview` to check the result, `/welcome config` to review the setup, or `/welcome disable` to pause both messages without deleting the saved configuration.
+
+Supported placeholders:
+
+- `{user}` — mention the member
+- `{username}` — member username
+- `{server}` — server name
+- `{memberCount}` — current server member count
+
+The bot needs View Channel and Send Messages permissions in the selected channel. Embed messages also require Embed Links.
+
+Prefix examples:
+- `nika welcome set-channel welcome #welcome`
+- `nika welcome set-channel goodbye #goodbye`
+- `nika welcome set-message welcome Welcome {user} to {server}!`
+- `nika welcome preview welcome`
 
 ## Render persistence
 

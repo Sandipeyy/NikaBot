@@ -7,7 +7,7 @@ NikaBot/
     handlers/         Command, event, interaction and message routing
     commands/         One file per command, grouped by category
     events/           Discord event modules
-    services/         Reusable feature logic, including NikaStats
+    services/         Reusable feature logic, including NikaStats and welcome messages
     database/
       migrations/     Versioned SQLite schema migrations
       repositories/   Centralized database access
