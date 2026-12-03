@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  syntax:
-    name: JavaScript syntax
+  quality:
+    name: Tests, architecture and syntax
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,9 @@ jobs:
         with:
           node-version: 22
       - name: Run security tests
-        run: node --test test/*.test.js
+        run: npm test
+      - name: Check project architecture and local imports
+        run: npm run check:architecture
       - name: Check every JavaScript file
         shell: bash
         run: |

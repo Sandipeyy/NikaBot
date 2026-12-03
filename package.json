@@ -5,7 +5,10 @@
   "author": "Sandip Gurung",
   "main": "index.js",
   "scripts": {
-    "start": "node boot.js"
+    "start": "node boot.js",
+    "test": "node --test test/*.test.js",
+    "check:architecture": "node scripts/check-architecture.js",
+    "check": "npm test && npm run check:architecture"
   },
   "engines": {
     "node": "22.x"
