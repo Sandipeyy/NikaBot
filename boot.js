@@ -2,20 +2,12 @@
 require('dotenv').config();
 
 const fs = require('fs');
+const validateStartupConfig = require('./src/core/startup-config');
 const dbPath = process.env.DATABASE_PATH || 'bot.db';
 const restoreRequired = process.env.BACKUP_RESTORE_REQUIRED === 'true';
 
 (async () => {
-  if (!process.env.BOT_TOKEN) {
-    throw new Error('BOT_TOKEN is required. Add it to the host environment variables.');
-  }
-
-  const production = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
-  if (production && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32)) {
-    throw new Error(
-      'SESSION_SECRET must be set to a stable random value of at least 32 characters in production.',
-    );
-  }
+  validateStartupConfig(process.env);
 
   const databaseExists = fs.existsSync(dbPath);
 

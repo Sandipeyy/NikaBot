@@ -75,9 +75,11 @@ You need Node.js 22. Everything is stored in a local SQLite file (`bot.db`).
 
 ```bash
 npm install
-npm run check
+npm test
 npm start
 ```
+
+`npm test` runs startup-configuration, command-registry, Bagh-Chal rules, dashboard security and JavaScript syntax checks. These automated checks do not connect to Discord or replace a live test server.
 
 ### Environment variables
 
@@ -136,3 +138,8 @@ NikaBot/
 All application modules live under `src/`. Only `index.js` and `boot.js` remain as root-level JavaScript entry points.
 
 To add a changelog entry, edit `data/changelog.json` or use `/admin`.
+
+
+## Release and deployment checks
+
+Before publishing or moving this bot to a new host, follow [the release checklist](docs/RELEASE_CHECKLIST.md). In particular, keep the SQLite database on persistent storage, use a stable `SESSION_SECRET`, configure the exact Discord OAuth callback URL, and test the bot in a private Discord server before inviting it broadly.
