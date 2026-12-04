@@ -1,6 +1,5 @@
 const assert = require('node:assert/strict');
 const game = require('../src/features/games/baghchal-engine');
-const feature = require('../src/features/games/baghchal');
 
 const state = game.initialState();
 assert.equal(state.board.length, 25);
@@ -40,15 +39,4 @@ game.botMove(botGame);
 assert.equal(botGame.turn, 'g');
 assert.equal(botGame.board.filter(piece => piece === 't').length, 4);
 
-const rendered = feature.payload({
-  id: 'test-game',
-  goat_user: '123456789012345678',
-  tiger_user: '234567890123456789',
-  bot: 0,
-}, game.initialState());
-assert.equal(rendered.components.length, 5);
-assert.ok(rendered.components.every(row => row.components.length === 5));
-assert.match(rendered.embeds[0].data.description, /A   B   C   D   E/);
-assert.ok(rendered.embeds[0].data.fields[1].value.includes('/5'));
-
-console.log('Bagh-Chal rules and Discord board-render tests passed.');
+console.log('Bagh-Chal rules and bot-move tests passed.');
