@@ -11,7 +11,7 @@ module.exports = {
     'leaderboard',
     'profile',
   ],
-  Pets: ['hunt', 'zoo', 'sell', 'battle', 'crate', 'pray', 'curse'],
+  Pets: ['hunt', 'zoo', 'sell', 'battle', 'crate', 'pray', 'curse', 'pet'],
   Gambling: ['coinflip', 'slots', 'roulette', 'blackjack', 'wheel', 'crash', 'lottery'],
   Leveling: ['rank', 'levels'],
   Games: ['tictactoe', 'trivia', 'rps', '8ball', 'dice'],

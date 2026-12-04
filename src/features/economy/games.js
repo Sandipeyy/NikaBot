@@ -379,6 +379,8 @@ function profile(g, u) {
   const n = rows.reduce((a, r) => a + r.qty, 0);
   const val = rows.reduce((a, r) => a + r.qty * OF[r.animal].value, 0);
   const xp = db.prepare('SELECT xp FROM levels WHERE guild=? AND user=?').get(g, u.id)?.xp || 0;
+  const pet = db.prepare('SELECT animal, name, xp FROM pets WHERE guild=? AND user=?').get(g, u.id);
+  const petLevel = pet ? Math.min(10, 1 + Math.floor(pet.xp / 100)) : 0;
   return {
     embeds: [
       emb().setTitle(`${u.username}'s profile`).addFields(
@@ -386,6 +388,7 @@ function profile(g, u) {
         { name: '🍀 Luck', value: String(c.luck || 0), inline: true },
         { name: '📈 Level', value: String(store.lv(xp)), inline: true },
         { name: '🐾 Animals', value: `${money(n)} (worth ${money(val)})`, inline: true },
+        { name: '🐶 Companion', value: pet ? `${pet.animal} **${pet.name}** · Lv. ${petLevel}` : 'None yet · use `/pet adopt`', inline: true },
         { name: '🌱 Hunts', value: money(s.hunts), inline: true },
         { name: '⚔️ Battles', value: `${s.wins}W / ${s.losses}L`, inline: true },
       ),

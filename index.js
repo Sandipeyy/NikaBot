@@ -29,6 +29,7 @@ const commands = [
   require('./src/features/community/temporary-voice').command,
   ...require('./src/features/community/welcome').commands,
   ...require('./src/features/economy/games').commands,
+  ...require('./src/features/economy/pets').commands,
   ...require('./src/core/upgrades').commands,
   ...require('./src/features/moderation/logging').commands,
   ...require('./src/features/moderation/honeypot').commands,
