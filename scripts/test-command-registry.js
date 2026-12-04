@@ -13,7 +13,7 @@ assert(validateCommands([command('ping')], { p: 'ping' }), 'Valid registry shoul
 
 for (const [label, commands, aliases, expected] of [
   ['duplicate names', [command('ping'), command('ping')], {}, /Duplicate slash command/],
-  ['missing handler', [{ data: { toJSON: () => ({ name: 'ping' }) }], {}, /no run handler/],
+  ['missing handler', [{ data: { toJSON: () => ({ name: 'ping' }) } }], {}, /no run handler/],
   ['missing alias target', [command('ping')], { p: 'pong' }, /points to missing slash command/],
   ['over limit', Array.from({ length: 101 }, (_, i) => command('cmd' + i)), {}, /at most 100/],
 ]) {
