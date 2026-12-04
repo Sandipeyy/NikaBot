@@ -5,7 +5,6 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  ChannelType,
   PermissionFlagsBits: P,
 } = require('discord.js');
 const store = require('../../core/database');
@@ -389,25 +388,6 @@ const cmds = [
   },
   {
     data: new SlashCommandBuilder()
-      .setName('ticket')
-      .setDescription('Post the support-ticket panel')
-      .setDefaultMemberPermissions(P.ManageGuild)
-      .setDMPermission(false),
-    run: async (i) => {
-      await i.channel.send({
-        embeds: [
-          new EmbedBuilder()
-            .setColor(0x5865f2)
-            .setTitle('🎫 Support')
-            .setDescription('Need help? Press the button to open a private ticket.'),
-        ],
-        components: [new ActionRowBuilder().addComponents(btn('tk:open', '📩 Open ticket'))],
-      });
-      i.reply({ content: 'Panel posted.', ephemeral: true });
-    },
-  },
-  {
-    data: new SlashCommandBuilder()
       .setName('autorole')
       .setDescription('Role given to new members')
       .setDefaultMemberPermissions(P.ManageRoles)
@@ -465,35 +445,6 @@ async function handleButton(i) {
       content: `🎉 You're in! (${db.prepare('SELECT COUNT(*) n FROM entries WHERE msg=?').get(g.msg).n} entries)`,
       ephemeral: true,
     });
-  }
-
-  if (i.customId === 'tk:open') {
-    const ex = i.guild.channels.cache.find(c => c.topic === `ticket:${i.user.id}`);
-    if (ex) return i.reply({ content: `You already have ${ex}.`, ephemeral: true });
-    const ch = await i.guild.channels.create({
-      name: `ticket-${i.user.username}`.slice(0, 90),
-      type: ChannelType.GuildText,
-      topic: `ticket:${i.user.id}`,
-      parent: i.channel.parentId,
-      permissionOverwrites: [
-        { id: i.guild.id, deny: [P.ViewChannel] },
-        { id: i.user.id, allow: [P.ViewChannel, P.SendMessages] },
-        { id: i.client.user.id, allow: [P.ViewChannel, P.SendMessages, P.ManageChannels] },
-      ],
-    }).catch(() => null);
-    if (!ch) return i.reply({ content: 'I need the Manage Channels permission.', ephemeral: true });
-    await ch.send({
-      content: `${i.user}, staff will be with you soon.`,
-      components: [
-        new ActionRowBuilder().addComponents(btn('tk:close', '🔒 Close', ButtonStyle.Danger)),
-      ],
-    });
-    return i.reply({ content: `Ticket created: ${ch}`, ephemeral: true });
-  }
-
-  if (i.customId === 'tk:close' && i.channel.topic?.startsWith('ticket:')) {
-    await i.reply('Closing in 5 seconds…');
-    setTimeout(() => i.channel.delete().catch(() => {}), 5000);
   }
 }
 
