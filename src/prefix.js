@@ -94,7 +94,7 @@ async function parsePrefixArguments(definition, input, message) {
         .filter((next) => (next.type === OPTION.Integer || next.type === OPTION.Number) && values[next.name] === undefined);
       const reserve = laterStrings.length === 0 && laterNumeric.length > 0 &&
         /^-?\d+(?:\.\d+)?$/.test(positional[positional.length - 1]) ? 1 : 0;
-      const end = positional.length - reserve;
+      const end = laterStrings.length > 0 ? cursor + 1 : positional.length - reserve;
       if (end > cursor) {
         values[option.name] = positional.slice(cursor, end).join(" ");
         cursor = end;
