@@ -18,8 +18,25 @@ async function appeal(i,db) {
   if(message.length<20)return i.reply({content:"Please provide at least 20 characters.",ephemeral:true});
   const result=db.prepare("INSERT INTO appeals(guild_id,user_id,message,status,created_at) VALUES(?,?,?,'pending',?)").run(i.guildId,i.user.id,message,new Date().toISOString());
   await i.reply({content:"Appeal submitted. Reference: **#"+result.lastInsertRowid+"**.",ephemeral:true});
-  const channel=process.env.APPEAL_CHANNEL_ID?await i.guild.channels.fetch(process.env.APPEAL_CHANNEL_ID).catch(()=>null):null;
-  if(channel?.isTextBased())await channel.send({embeds:[makeEmbed("New Moderation Appeal").setDescription(message).addFields({name:"Reference",value:"#"+result.lastInsertRowid,inline:true},{name:"Member",value:"<@"+i.user.id+">",inline:true})]});
+  const channel = process.env.APPEAL_CHANNEL_ID
+   ? await i.guild.channels.fetch(process.env.APPEAL_CHANNEL_ID).catch(() => null)
+   : null;
+  if (channel?.isTextBased()) {
+   try {
+    await channel.send({
+     embeds: [
+      makeEmbed("New Moderation Appeal")
+       .setDescription(message)
+       .addFields(
+        { name: "Reference", value: "#" + result.lastInsertRowid, inline: true },
+        { name: "Member", value: "<@" + i.user.id + ">", inline: true },
+       ),
+     ],
+    });
+   } catch (error) {
+    console.error("Appeal notification failed:", error);
+   }
+  }
   return;
  }
  if(!allowed(i,PermissionFlagsBits.ModerateMembers))return i.reply({content:"You need Moderate Members to review appeals.",ephemeral:true});

@@ -65,7 +65,28 @@ async function transcribe(i){
 }
 async function readaloud(i){
  let text=i.options.getString("text");
- if(!text){const channel=i.options.getChannel("channel")||i.channel,limit=i.options.getInteger("messages")||10;if(!channel?.isTextBased())return i.reply({content:"Choose a text channel.",ephemeral:true});const recent=await channel.messages.fetch({limit});text=[...recent.values()].filter(m=>!m.author.bot&&m.content.trim()).sort((a,b)=>a.createdTimestamp-b.createdTimestamp).map(m=>m.author.username+": "+m.content).join("\n").slice(0,3500);}
+ if (!text) {
+  const channel = i.options.getChannel("channel") || i.channel;
+  const limit = i.options.getInteger("messages") || 10;
+  if (!channel?.isTextBased()) {
+   return i.reply({ content: "Choose a text channel.", ephemeral: true });
+  }
+
+  const recent = await channel.messages.fetch({ limit }).catch(() => null);
+  if (!recent) {
+   return i.reply({
+    content: "I couldn't read that channel. Check View Channel and Read Message History permissions.",
+    ephemeral: true,
+   });
+  }
+
+  text = [...recent.values()]
+   .filter((message) => !message.author.bot && message.content.trim())
+   .sort((a, b) => a.createdTimestamp - b.createdTimestamp)
+   .map((message) => message.author.username + ": " + message.content)
+   .join("\n")
+   .slice(0, 3500);
+ }
  if(!text?.trim())return i.reply({content:"Provide text or choose a channel with recent messages.",ephemeral:true});
  text=text.trim();
  if(!process.env.AI_API_KEY)return i.reply({content:"Text-to-speech needs a configured provider. Set AI_API_KEY and use an OpenAI-compatible /audio/speech endpoint.",ephemeral:true});

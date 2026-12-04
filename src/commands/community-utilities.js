@@ -26,9 +26,23 @@ async function digest(i){
  if(!rows.length)return i.editReply("No readable text messages were found in the selected recent history.");
  const counts=new Map();for(const m of rows)counts.set(m.author.id,(counts.get(m.author.id)||0)+1);
  const active=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,n])=>"<@"+id+"> ("+n+")").join(", ");
- const highlights=rows.filter(m=>m.content.length>100||m.attachments.size||m.embeds.length).slice(-8);
- const lines=highlights.map(m=>"• <@"+m.author.id+">: "+m.content.slice(0,220)+(m.content.length>220?"…":"")+(m.url?" · [jump]("+m.url+")":""));
- const e=embed("Channel Digest · #"+channel.name).setDescription("Reviewed "+rows.length+" recent human messages. This is a lightweight activity digest, not an AI-generated summary.").addFields({name:"Most active",value:active||"—"},{name:"Notable messages",value:lines.length?lines.join("\n"):"No long messages or attachments in this sample."}).setFooter({text:"Only the latest "+limit+" messages were reviewed."});
+ const highlights = rows
+  .filter((message) => message.content.length > 100 || message.attachments.size || message.embeds.length)
+  .slice(-8);
+ const lines = highlights.map((message) => {
+  const excerpt = message.content.slice(0, 150);
+  const suffix = message.content.length > 150 ? "…" : "";
+  const jump = message.url ? " · [jump](" + message.url + ")" : "";
+  return "• <@" + message.author.id + ">: " + excerpt + suffix + jump;
+ });
+ const notable = lines.join("\n").slice(0, 1000);
+ const e = embed("Channel Digest · #" + channel.name)
+  .setDescription("Reviewed " + rows.length + " recent human messages. This digest highlights activity and notable posts.")
+  .addFields(
+   { name: "Most active", value: (active || "—").slice(0, 1000) },
+   { name: "Notable messages", value: notable || "No long messages or attachments in this sample." },
+  )
+  .setFooter({ text: "Only the latest " + limit + " messages were reviewed." });
  await i.editReply({embeds:[e]});
 }
 async function translate(i){
@@ -69,11 +83,22 @@ async function suggest(i,db){
  }
  if(!can(i,PermissionFlagsBits.ManageMessages))return i.reply({content:"You need Manage Messages to review suggestions.",ephemeral:true});
  const id=i.options.getInteger("id",true),status=i.options.getString("status",true);
- const row=db.prepare("SELECT message_id,channel_id FROM suggestions WHERE guild_id=? AND id=?").get(i.guildId,id);
+ const row = db.prepare(
+  "SELECT message_id, channel_id, message, user_id FROM suggestions WHERE guild_id = ? AND id = ?",
+ ).get(i.guildId, id);
  if(!row)return i.reply({content:"Suggestion not found.",ephemeral:true});
  db.prepare("UPDATE suggestions SET status=?,reviewed_by=?,reviewed_at=? WHERE guild_id=? AND id=?").run(status,i.user.id,new Date().toISOString(),i.guildId,id);
  const channel=await i.guild.channels.fetch(row.channel_id).catch(()=>null),message=channel?.isTextBased()?await channel.messages.fetch(row.message_id).catch(()=>null):null;
- if(message)await message.edit({embeds:[embed("Community Suggestion · #"+id).setDescription(message.embeds[0]?.description||"Suggestion").addFields({name:"Status",value:status.toUpperCase()},{name:"Reviewed by",value:i.user.toString()})]});
+ if (message) {
+  const updated = embed("Community Suggestion · #" + id)
+   .setDescription(row.message)
+   .addFields(
+    { name: "Submitted by", value: "<@" + row.user_id + ">", inline: true },
+    { name: "Status", value: status.toUpperCase(), inline: true },
+    { name: "Reviewed by", value: i.user.toString(), inline: true },
+   );
+  await message.edit({ embeds: [updated] });
+ }
  await i.reply({content:"Suggestion #"+id+" marked "+status+".",ephemeral:true});
 }
 async function eventplan(i){
