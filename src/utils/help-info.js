@@ -1,5 +1,5 @@
 const { EmbedBuilder, PermissionsBitField } = require('discord.js');
-const meta = require('../core/meta');
+const commandCategories = require('./command-categories');
 const TYPES = {
   3: 'text',
   4: 'whole number',
@@ -65,7 +65,7 @@ function usageEmbed(client, query, prefix = 'Nika') {
     subs.length
       ? subs.map(s => `/${j.name} ${s.name} ${(s.options || []).map(arg).join(' ')}`.trim())
       : [`/${j.name} ${(j.options || []).map(arg).join(' ')}`.trim()];
-  const cat = Object.entries(meta).find(([, n]) => n.includes(j.name))?.[0];
+  const cat = Object.entries(commandCategories(client.commandList)).find(([, names]) => names.includes(j.name))?.[0];
   const e = new EmbedBuilder()
     .setColor(0x5865f2)
     .setTitle(`📘 /${j.name}`)

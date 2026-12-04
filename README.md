@@ -70,11 +70,12 @@ You need Node.js 22. Everything is stored in a local SQLite file (`bot.db`).
 
 1. Create an application at https://discord.com/developers/applications, add a bot, and turn on the Server Members and Message Content intents.
 2. Add `BASE_URL/callback` as an OAuth2 redirect.
-3. Copy `.env.example` to `.env` and fill it in. Keep `SESSION_SECRET` stable between deployments; it is also used to encrypt database backups.
+3. Copy `.env.example` to `.env` and fill it in. Keep `SESSION_SECRET` stable between deployments; production startup requires at least 32 characters. It is also used to encrypt database backups.
 4. Install and start:
 
 ```bash
 npm install
+npm run check
 npm start
 ```
 
@@ -86,7 +87,7 @@ npm start
 | `CLIENT_ID` | yes | Application ID |
 | `CLIENT_SECRET` | yes | OAuth2 secret for dashboard login |
 | `BASE_URL` | yes | Public website address, e.g. `https://nika.is-a.bot` |
-| `SESSION_SECRET` | yes | Long random string for login cookies |
+| `SESSION_SECRET` | yes in production | Stable random string of at least 32 characters for login cookies and encrypted backups |
 | `PORT` | no | Website port, default 3000 |
 | `PREFIX` | no | Text command prefix, default `Nika` |
 | `BOT_NAME` | no | Fallback name on the website, default NikaBot |

@@ -12,7 +12,7 @@ const {
 } = require('discord.js');
 const store = require('./database');
 const { db } = store;
-const meta = require('./meta');
+const commandCategories = require('../utils/command-categories');
 
 const E = (c = 0x5865f2) => new EmbedBuilder().setColor(c);
 const pfx = g => g && store.settings(g).prefix || process.env.PREFIX || 'Nika';
@@ -57,17 +57,18 @@ const linkRow = () => {
 function helpPayload(client, cat, prefix) {
   const list = client.commandList || [];
   const desc = n => list.find(c => c.data.name === n)?.data.description || '';
-  const cats = Object.keys(meta);
-  const total = Object.values(meta).flat().length;
+  const categories = commandCategories(list);
+  const cats = Object.keys(categories);
+  const total = list.length;
   const e = E().setAuthor({
     name: `${client.user.username} help`,
     iconURL: client.user.displayAvatarURL(),
   });
 
-  if (cat && meta[cat])
+  if (cat && categories[cat])
     e
       .setTitle(cat)
-      .setDescription(meta[cat].map(n => `**/${n}** · ${desc(n)}`).join('\n').slice(0, 4000))
+      .setDescription(categories[cat].map(n => `**/${n}** · ${desc(n)}`).join('\n').slice(0, 4000))
       .setFooter({ text: `${prefix}help <command> for usage and shortcuts` });
   else
     e
@@ -78,7 +79,7 @@ function helpPayload(client, cat, prefix) {
       .addFields(
         cats.map(c => ({
           name: c,
-          value: meta[c].map(n => `\`${n}\``).join(' ').slice(0, 1000),
+          value: categories[c].map(n => `\`${n}\``).join(' ').slice(0, 1000),
           inline: true,
         })),
       )
@@ -90,7 +91,7 @@ function helpPayload(client, cat, prefix) {
     .addOptions(
       [
         { label: 'Overview', value: 'home', emoji: '🏠' },
-        ...cats.map(c => ({ label: c, value: c, description: `${meta[c].length} commands` })),
+        ...cats.map(c => ({ label: c, value: c, description: `${categories[c].length} commands` })),
       ],
     );
   const rows = [new ActionRowBuilder().addComponents(menu)];

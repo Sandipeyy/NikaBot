@@ -10,6 +10,13 @@ const restoreRequired = process.env.BACKUP_RESTORE_REQUIRED === 'true';
     throw new Error('BOT_TOKEN is required. Add it to the host environment variables.');
   }
 
+  const production = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
+  if (production && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32)) {
+    throw new Error(
+      'SESSION_SECRET must be set to a stable random value of at least 32 characters in production.',
+    );
+  }
+
   const databaseExists = fs.existsSync(dbPath);
 
   if (!databaseExists && restoreRequired && !process.env.BACKUP_CHANNEL_ID) {
@@ -21,18 +28,12 @@ const restoreRequired = process.env.BACKUP_RESTORE_REQUIRED === 'true';
   try {
     const result = await require('./src/core/backup').restore();
 
-    if (
-      !databaseExists &&
-      restoreRequired &&
-      result?.restored !== true
-    ) {
+    if (!databaseExists && restoreRequired && result?.restored !== true) {
       throw new Error(
         `A database restore was required but no backup was restored (${result?.reason || 'unknown reason'}).`,
       );
     }
   } catch (e) {
-    // If a remote backup is configured and the local DB is missing, do not
-    // silently create a fresh empty database after a failed restore attempt.
     if (restoreRequired || (!databaseExists && process.env.BACKUP_CHANNEL_ID)) throw e;
     console.warn('[backup] restore skipped:', e.message);
   }
