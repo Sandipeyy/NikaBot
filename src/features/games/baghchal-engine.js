@@ -100,4 +100,4 @@ function botMove(state) {
   return state;
 }
 
-module.exports = { initialState, legalMoves, applyMove, botMove, linked, finish };
+module.exports = { N, point, CAPTURE_LIMIT, initialState, legalMoves, applyMove, botMove, linked, finish };
