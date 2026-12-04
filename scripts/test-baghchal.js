@@ -16,6 +16,7 @@ assert.equal(state.turn, 't');
 
 const capture = game.initialState();
 capture.board[1] = 'g';
+capture.turn = 't';
 assert.ok(game.legalMoves(capture, 0, 't').some(move => move.to === 2 && move.capture === 1));
 assert.equal(game.applyMove(capture, 0, 2).error, undefined);
 assert.equal(capture.board[0], null);
