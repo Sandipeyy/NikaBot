@@ -4,7 +4,10 @@ const { db } = require('../../core/database');
 
 const {
   initialState, legalMoves, applyMove, botMove, linked, finish,
+  N, point, CAPTURE_LIMIT,
 } = require('./baghchal-engine');
+
+const EXPIRES = 24 * 60 * 60 * 1000;
 
 function payload(game, state) {
   const rows = ['     A   B   C   D   E', ...Array.from({ length: N }, (_, r) =>
@@ -132,4 +135,4 @@ const commands = [{
   run: create,
 }];
 
-module.exports = { commands, handleComponent, tick, initialState, legalMoves, applyMove, botMove, linked };
+module.exports = { commands, handleComponent, tick, initialState, legalMoves, applyMove, botMove, linked, payload };

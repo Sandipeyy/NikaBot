@@ -16,6 +16,7 @@ const changelog = require('./changelog');
 const adminpages = require('./admin-pages');
 const adminlog = require('./admin-log');
 const ownerAudit = require('./owner-audit');
+const botPresence = require('../core/bot-presence');
 const backup = require('../core/backup');
 const honeypot = require('../features/moderation/honeypot');
 const verify = require('../features/moderation/verification');
@@ -1095,6 +1096,7 @@ ${req.query.saved ? '<div class=ok>✅ Settings saved</div>' : ''}${T === 'ok' ?
       database: integrity,
       backup: backup.status(),
       audit: ownerAudit.list(12),
+      presence: botPresence.get(),
       node: process.version,
       uptime: `${Math.floor(process.uptime() / 3600)}h ${Math.floor(process.uptime() % 3600 / 60)}m`,
     };
@@ -1102,6 +1104,10 @@ ${req.query.saved ? '<div class=ok>✅ Settings saved</div>' : ''}${T === 'ok' ?
     res.send(L(req, 'Admin', body, pages.ADMIN_SCRIPT));
   });
 
+  app.post('/admin/presence', ownerOnly, sameSite, act('Updated bot presence', req => {
+    botPresence.save(req.body);
+    botPresence.apply(client);
+  }));
   app.post('/admin/maintenance', ownerOnly, sameSite, act('Scheduled maintenance', req => monitor.addMaintenance(req.body)));
   app.post(
     '/admin/maintenance/:id/cancel',

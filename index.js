@@ -13,13 +13,13 @@ const {
   Options,
   AttachmentBuilder,
   GatewayIntentBits,
-  ActivityType,
   REST,
   Routes,
   PermissionFlagsBits,
   Partials,
 } = require('discord.js');
 const store = require('./src/core/database');
+const botPresence = require('./src/core/bot-presence');
 const commands = [
   ...require('./src/commands/slash/core'),
   ...require('./src/commands/slash/general'),
@@ -44,7 +44,6 @@ const commands = [
   ...require('./src/features/community/reaction-roles').commands,
   ...require('./src/features/moderation/raid-mode').commands,
   ...require('./src/features/moderation/cases').commands,
-  require('./src/features/moderation/nsfw').command,
 ];
 const validateCommands = require('./src/utils/validate-commands');
 validateCommands(commands, require('./src/utils/prefix-runner').ALIASES);
@@ -90,20 +89,6 @@ const client = new Client({
 });
 client.commandList = commands;
 
-const statuses = [
-  c => ({ name: `${PREFIX}help`, type: ActivityType.Listening }),
-  c => ({
-    name: `with ${c.guilds.cache.size.toLocaleString()} servers!`,
-    type: ActivityType.Streaming,
-    url: process.env.STREAM_URL || 'https://twitch.tv/discord',
-  }),
-  c => ({ name: '/help | /daily', type: ActivityType.Playing }),
-  c => ({
-    name: `${c.guilds.cache.reduce((a, g) => a + g.memberCount, 0).toLocaleString()} members`,
-    type: ActivityType.Watching,
-  }),
-];
-
 client.once('ready', async () => {
   // only re-register slash commands when something changed (daily limit)
   const body = commands.map(c => c.data.toJSON());
@@ -118,10 +103,12 @@ client.once('ready', async () => {
     console.log('Slash commands registered');
   }
 
-  let n = 0;
-  const tick = () => client.user.setActivity(statuses[n++ % statuses.length](client));
-  tick();
-  setInterval(tick, 15000);
+  try {
+    botPresence.apply(client);
+    console.log('[presence] Custom bot activity and online status applied');
+  } catch (e) {
+    console.error('[presence] Could not apply bot presence:', e.message);
+  }
   setInterval(
     () => require('./src/core/upgrades').tick(client).catch(e => console.error('[tick]', e.message)),
     30000,

@@ -528,6 +528,22 @@ ${flash ? `<div class="ok">${esc(flash)}</div>` : ''}
 <div class="stats"><div class="stat"><b>${esc(ops.database || 'Unknown')}</b><small>SQLite integrity</small></div><div class="stat"><b>${ops.backup?.configured ? 'Enabled' : 'Not configured'}</b><small>Encrypted remote backups</small></div><div class="stat"><b>${ops.backup?.lastSuccessAt ? when(ops.backup.lastSuccessAt, true) : 'No upload yet'}</b><small>Last successful backup</small></div><div class="stat"><b>${esc(ops.backup?.lastResult || 'Unknown')}</b><small>Backup status</small></div></div>
 ${ops.backup?.lastError ? `<p class="warn">Latest backup error: ${esc(ops.backup.lastError)}</p>` : ''}
 <p class="empty">Memory: ${Number(snap.memory).toLocaleString()} MB · Node ${esc(ops.node || 'unknown')} · Uptime: ${esc(ops.uptime || 'unknown')}</p></section>
+<section class="card"><h2 style="font-size:21px;margin:0 0 6px">Bot profile presence</h2>
+<p class="sub">Set the activity shown on NikaBot’s Discord profile and its online status. Changes apply immediately.</p>
+<form method="post" action="/admin/presence">
+  <div class="row2">
+    <div><label for="presenceType">Activity type</label><select id="presenceType" name="activity_type">
+      ${[['playing','Playing'],['watching','Watching'],['listening','Listening'],['competing','Competing'],['streaming','Streaming']].map(([v,l]) => `<option value="${v}" ${(ops.presence?.activity_type || 'watching') === v ? 'selected' : ''}>${l}</option>`).join('')}
+    </select></div>
+    <div><label for="presenceStatus">Online status</label><select id="presenceStatus" name="status">
+      ${[['online','Online'],['idle','Idle'],['dnd','Do Not Disturb']].map(([v,l]) => `<option value="${v}" ${(ops.presence?.status || 'online') === v ? 'selected' : ''}>${l}</option>`).join('')}
+    </select></div>
+  </div>
+  <label for="presenceText">Activity text</label>
+  <input id="presenceText" name="activity_text" maxlength="128" required value="${esc(ops.presence?.activity_text || 'NikaBot | /help')}" placeholder="Your custom activity">
+  <p class="empty">Up to 128 characters. Streaming uses the STREAM_URL environment setting. Offline/Invisible is not offered here.</p>
+  <button class="btn" type="submit">Save and apply presence</button>
+</form></section>
 <section class="card"><h2 style="font-size:21px;margin:0 0 6px">Owner activity</h2>
 ${ops.audit?.length ? `<ul class="admlist">${ops.audit.map(a => `<li><div><b>${esc(a.name)}</b><small>${esc(a.action)} · ${when(a.at, true)} · ${esc(a.user)}</small></div></li>`).join('')}</ul>` : '<p class="empty">No owner actions recorded yet.</p>'}</section>
 <section class="card"><h2 style="font-size:21px;margin:0 0 6px">Schedule maintenance</h2>
