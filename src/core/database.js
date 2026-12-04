@@ -49,6 +49,15 @@ try {
   db.exec('ALTER TABLE users ADD COLUMN streak INTEGER DEFAULT 0');
 } catch {}
 
+// Bank fields are required by the /bank command and are added safely to existing databases.
+try {
+  db.exec('ALTER TABLE users ADD COLUMN bank INTEGER NOT NULL DEFAULT 0');
+} catch {}
+
+try {
+  db.exec('ALTER TABLE users ADD COLUMN bank_at INTEGER NOT NULL DEFAULT 0');
+} catch {}
+
 try {
   db.exec('ALTER TABLE giveaways ADD COLUMN winners INTEGER DEFAULT 1');
 } catch {}

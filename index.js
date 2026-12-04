@@ -42,7 +42,7 @@ const pr = require('./src/utils/prefix-runner');
 const usage = require('./src/core/usage');
 const monitor = require('./src/core/monitor');
 const map = new Map(commands.map(c => [c.data.name, c]));
-const PREFIX = process.env.PREFIX || 'm!';
+const PREFIX = process.env.PREFIX || 'Nika';
 
 const client = new Client({
   shards: 'auto', // automatic multi-shard connection once the bot is in 2,500+ servers

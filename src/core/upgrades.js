@@ -15,7 +15,7 @@ const { db } = store;
 const meta = require('./meta');
 
 const E = (c = 0x5865f2) => new EmbedBuilder().setColor(c);
-const pfx = g => g && store.settings(g).prefix || process.env.PREFIX || 'm!';
+const pfx = g => g && store.settings(g).prefix || process.env.PREFIX || 'Nika';
 const ok = u => /^https?:\/\//.test(u || '');
 const DUR = { s: 1e3, m: 6e4, h: 36e5, d: 864e5, w: 6048e5 };
 const parseDur = s => {

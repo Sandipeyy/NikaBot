@@ -16,7 +16,7 @@ Made by Sandip Gurung.
 - **Server tools:** welcome/goodbye image cards, autorole, tickets, polls, giveaways and temporary voice channels.
 - **Extras:** weather, dictionary, wiki, translate, GitHub lookups, anime GIF reactions and an optional AI chat.
 
-Every slash command except `/confess` and `/confession` also works as a text command with the prefix (`m!` by default).
+Every slash command except `/confess` and `/confession` also works as a text command with the prefix (`Nika` by default; prefix matching is case-insensitive).
 
 ## Website
 
@@ -88,7 +88,7 @@ npm start
 | `BASE_URL` | yes | Public website address, e.g. `https://nika.is-a.bot` |
 | `SESSION_SECRET` | yes | Long random string for login cookies |
 | `PORT` | no | Website port, default 3000 |
-| `PREFIX` | no | Text command prefix, default `m!` |
+| `PREFIX` | no | Text command prefix, default `Nika` |
 | `BOT_NAME` | no | Fallback name on the website, default NikaBot |
 | `OWNER_IDS` | no | Comma-separated Discord user IDs allowed to open `/admin` |
 | `SUPPORT_URL` | no | Support server link |
