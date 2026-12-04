@@ -131,12 +131,13 @@ async function checkIntegrations(client, db) {
     try {
       if (watch.platform === "github") {
         const latest = await githubLatest(watch.target); if (!latest) continue;
-        if (!watch.last_item_id || watch.last_item_id === "none") db.prepare("UPDATE integration_watches SET last_item_id=? WHERE guild_id=? AND platform=? AND target=?").run(latest.id, watch.guild_id, watch.platform, watch.target);
-        else if (latest.id !== watch.last_item_id) { await announce(client, watch.channel_id, { embeds: [embed("New GitHub Release").setDescription("**" + watch.target + "**\n[" + latest.title + "](" + latest.url + ")")] }); db.prepare("UPDATE integration_watches SET last_item_id=? WHERE guild_id=? AND platform=? AND target=?").run(latest.id, watch.guild_id, watch.platform, watch.target); }
-      } else if (watch.platform === "youtube") {
+        if (!watch.last_item_id) db.prepare("UPDATE integration_watches SET last_item_id=? WHERE guild_id=? AND platform=? AND target=?").run(latest.id, watch.guild_id, watch.platform, watch.target);
+        else if (watch.last_item_id === "none" || latest.id !== watch.last_item_id) { await announce(client, watch.channel_id, { embeds: [embed("New GitHub Release").setDescription("**" + watch.target + "**\\n[" + latest.title + "](" + latest.url + ")")] }); db.prepare("UPDATE integration_watches SET last_item_id=? WHERE guild_id=? AND platform=? AND target=?").run(latest.id, watch.guild_id, watch.platform, watch.target); }
+      
+} else if (watch.platform === "youtube") {
         const latest = await youtubeLatest(watch.target); if (!latest) continue;
-        if (!watch.last_item_id || watch.last_item_id === "none") db.prepare("UPDATE integration_watches SET last_item_id=? WHERE guild_id=? AND platform=? AND target=?").run(latest.id, watch.guild_id, watch.platform, watch.target);
-        else if (latest.id !== watch.last_item_id) { await announce(client, watch.channel_id, { embeds: [embed("New YouTube Upload").setDescription("**" + latest.author + "**\n[" + latest.title + "](" + latest.url + ")")] }); db.prepare("UPDATE integration_watches SET last_item_id=? WHERE guild_id=? AND platform=? AND target=?").run(latest.id, watch.guild_id, watch.platform, watch.target); }
+        if (!watch.last_item_id) db.prepare("UPDATE integration_watches SET last_item_id=? WHERE guild_id=? AND platform=? AND target=?").run(latest.id, watch.guild_id, watch.platform, watch.target);
+        else if (watch.last_item_id === "none" || latest.id !== watch.last_item_id) { await announce(client, watch.channel_id, { embeds: [embed("New YouTube Upload").setDescription("**" + latest.author + "**\\n[" + latest.title + "](" + latest.url + ")")] }); db.prepare("UPDATE integration_watches SET last_item_id=? WHERE guild_id=? AND platform=? AND target=?").run(latest.id, watch.guild_id, watch.platform, watch.target); }
       } else if (watch.platform === "twitch") {
         const live = await twitchLive(watch.target), state = live ? "live:" + live.id : "offline";
         if (watch.last_item_id === "offline" && live) await announce(client, watch.channel_id, { embeds: [embed("Twitch Stream Is Live").setDescription("**" + watch.target + "** is live now.\n" + live.title + "\n" + live.game + "\nhttps://www.twitch.tv/" + watch.target)] });
