@@ -40,7 +40,7 @@ const lines = opts =>
   );
 
 // usage embed for a command, built from its own options
-function usageEmbed(client, query, prefix = 'm!') {
+function usageEmbed(client, query, prefix = 'Nika') {
   let name = String(query).trim().toLowerCase().replace(/^\//, '');
   if (name.startsWith(prefix.toLowerCase())) name = name.slice(prefix.length);
   const cmd = client.commandList.find(c => c.data.name === name);

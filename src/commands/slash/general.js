@@ -149,9 +149,9 @@ function helpEmbed(client) {
     .setTitle('📖 Commands')
     .setColor(0x5865f2)
     .setDescription(
-      'Every command also works with the prefix, and many have shortcuts: `m!cf 100 h`, `m!bj 500`, `m!hunt`, `m!play song name`. Use `m!help <command>` to see a command\'s shortcuts.',
+      'Every command also works with the prefix, and many have shortcuts: `Nika cf 100 h`, `Nika bj 500`, `Nika hunt`, `Nika play song name`. Use `Nika help <command>` to see a command\'s shortcuts.',
     )
-    .setFooter({ text: 'Details: /help <command> or m!help <command>' });
+    .setFooter({ text: 'Details: /help <command> or Nika help <command>' });
   for (const [cat, names] of Object.entries(meta)) {
     const label = cat === 'Music' ? `Music · ${require('../../features/music/music').stage}` : cat;
     e.addFields({ name: label, value: names.map(n => `\`/${n}\``).join(' ') });

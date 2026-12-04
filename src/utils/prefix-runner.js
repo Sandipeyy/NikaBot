@@ -1,4 +1,4 @@
-// text version of every slash command, plus short aliases (m!cf 100 h)
+// text version of every slash command, plus short aliases (Nika cf 100 h)
 // args are read from the command's option list and it runs through a fake interaction
 const ALIASES = {
   cf: 'coinflip',
