@@ -9,6 +9,8 @@ const { encrypt, decrypt } = require('./security');
 const API = 'https://discord.com/api/v10';
 const DB = process.env.DATABASE_PATH || 'bot.db';
 const NAME = 'bot.db.enc';
+const REQUEST_TIMEOUT = 15000;
+const state = { inProgress: false, lastSuccessAt: null, lastError: null, lastSize: null, lastResult: 'Not run' };
 const chan = () => process.env.BACKUP_CHANNEL_ID;
 const H = () => ({ authorization: `Bot ${process.env.BOT_TOKEN}` });
 
@@ -18,7 +20,7 @@ function ensureDbDirectory() {
 
 async function recent() {
   if (!chan()) throw new Error('BACKUP_CHANNEL_ID is not configured.');
-  const r = await fetch(`${API}/channels/${chan()}/messages?limit=50`, { headers: H() });
+  const r = await fetch(`${API}/channels/${chan()}/messages?limit=50`, { headers: H(), signal: AbortSignal.timeout(REQUEST_TIMEOUT) });
   if (!r.ok) throw new Error(`cannot read the backup channel (HTTP ${r.status})`);
   const messages = await r.json();
   return messages
@@ -46,7 +48,7 @@ async function restore() {
   }
 
   const attachment = message.attachments.find(a => a.filename === NAME);
-  const response = await fetch(attachment.url);
+  const response = await fetch(attachment.url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT) });
   if (!response.ok) throw new Error(`backup download failed (HTTP ${response.status})`);
 
   const encrypted = Buffer.from(await response.arrayBuffer());
@@ -56,7 +58,7 @@ async function restore() {
   const temp = `${DB}.restore.tmp`;
 
   try {
-    fs.writeFileSync(temp, plain, { flag: 'w' });
+    fs.writeFileSync(temp, plain, { flag: 'wx', mode: 0o600 });
 
     // Validate the restored SQLite file before replacing/creating the live database.
     const checkDb = new Database(temp, { readonly: true, fileMustExist: true });
@@ -82,7 +84,7 @@ async function restore() {
 
 let last = -1;
 
-async function backup(db, force = false) {
+async function runBackup(db, force = false) {
   if (!chan()) return { skipped: true, reason: 'backup_not_configured' };
 
   const changes = db.prepare('SELECT total_changes() n').get().n;
@@ -109,6 +111,7 @@ async function backup(db, force = false) {
       method: 'POST',
       headers: H(),
       body: form,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT),
     });
 
     if (!response.ok) {
@@ -124,6 +127,7 @@ async function backup(db, force = false) {
         await fetch(`${API}/channels/${chan()}/messages/${old.id}`, {
           method: 'DELETE',
           headers: H(),
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT),
         }).catch(() => {});
       }
     } catch (e) {
@@ -137,6 +141,40 @@ async function backup(db, force = false) {
       if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
     } catch {}
   }
+}
+
+async function backup(db, force = false) {
+  if (state.inProgress) return { skipped: true, reason: 'already_running' };
+  state.inProgress = true;
+  state.lastError = null;
+  try {
+    const result = await runBackup(db, force);
+    if (result.uploaded) {
+      state.lastSuccessAt = Date.now();
+      state.lastSize = result.size;
+      state.lastResult = 'Backup uploaded';
+    } else {
+      state.lastResult = result.reason === 'unchanged' ? 'No database changes' : 'Backups not configured';
+    }
+    return result;
+  } catch (error) {
+    state.lastError = String(error.message || error).slice(0, 240);
+    state.lastResult = 'Backup failed';
+    throw error;
+  } finally {
+    state.inProgress = false;
+  }
+}
+
+function status() {
+  return {
+    configured: Boolean(chan()),
+    inProgress: state.inProgress,
+    lastSuccessAt: state.lastSuccessAt,
+    lastError: state.lastError,
+    lastSize: state.lastSize,
+    lastResult: state.lastResult,
+  };
 }
 
 function announce() {
@@ -154,4 +192,4 @@ function announce() {
   }
 }
 
-module.exports = { restore, backup, announce };
+module.exports = { restore, backup, announce, status };

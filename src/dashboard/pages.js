@@ -511,7 +511,7 @@ const serverError = () =>
   );
 
 // ---------- owner admin ----------
-function adminPage(snap, entries, flash) {
+function adminPage(snap, entries, flash, ops = {}) {
   const maint = snap.maintenance.active.concat(snap.maintenance.upcoming);
   const incidents = snap.incidents.active.concat(snap.incidents.past.slice(0, 8));
   const post = (
@@ -524,6 +524,12 @@ function adminPage(snap, entries, flash) {
   return `<div class="wrap adm"><div class="head"><h1 class="t">Status and content</h1><p class="sub">Outages and recoveries are recorded automatically. Use this page for planned maintenance, manual incident notes and changelog entries.</p></div>
 ${flash ? `<div class="ok">${esc(flash)}</div>` : ''}
 
+<section class="card"><h2 style="font-size:21px;margin:0 0 6px">Operational health</h2>
+<div class="stats"><div class="stat"><b>${esc(ops.database || 'Unknown')}</b><small>SQLite integrity</small></div><div class="stat"><b>${ops.backup?.configured ? 'Enabled' : 'Not configured'}</b><small>Encrypted remote backups</small></div><div class="stat"><b>${ops.backup?.lastSuccessAt ? when(ops.backup.lastSuccessAt, true) : 'No upload yet'}</b><small>Last successful backup</small></div><div class="stat"><b>${esc(ops.backup?.lastResult || 'Unknown')}</b><small>Backup status</small></div></div>
+${ops.backup?.lastError ? `<p class="warn">Latest backup error: ${esc(ops.backup.lastError)}</p>` : ''}
+<p class="empty">Memory: ${Number(snap.memory).toLocaleString()} MB · Node ${esc(ops.node || 'unknown')} · Uptime: ${esc(ops.uptime || 'unknown')}</p></section>
+<section class="card"><h2 style="font-size:21px;margin:0 0 6px">Owner activity</h2>
+${ops.audit?.length ? `<ul class="admlist">${ops.audit.map(a => `<li><div><b>${esc(a.name)}</b><small>${esc(a.action)} · ${when(a.at, true)} · ${esc(a.user)}</small></div></li>`).join('')}</ul>` : '<p class="empty">No owner actions recorded yet.</p>'}</section>
 <section class="card"><h2 style="font-size:21px;margin:0 0 6px">Schedule maintenance</h2>
 <form method="post" action="/admin/maintenance" id="maintForm">
   <label for="mt">Title</label><input id="mt" name="title" maxlength="140" required placeholder="Database upgrade">

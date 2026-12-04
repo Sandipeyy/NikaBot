@@ -15,6 +15,8 @@ const usage = require('../core/usage');
 const changelog = require('./changelog');
 const adminpages = require('./admin-pages');
 const adminlog = require('./admin-log');
+const ownerAudit = require('./owner-audit');
+const backup = require('../core/backup');
 const honeypot = require('../features/moderation/honeypot');
 const verify = require('../features/moderation/verification');
 const confession = require('../features/community/confession');
@@ -1074,11 +1076,12 @@ ${req.query.saved ? '<div class=ok>✅ Settings saved</div>' : ''}${T === 'ok' ?
     next();
   };
 
-  const act = fn => (req, res) => {
+  const act = (label, fn) => (req, res) => {
     let msg = 'Saved.';
 
     try {
       fn(req);
+      ownerAudit.add(req.session.user, label);
     } catch (e) {
       msg = e.message;
     }
@@ -1089,36 +1092,51 @@ ${req.query.saved ? '<div class=ok>✅ Settings saved</div>' : ''}${T === 'ok' ?
   app.get('/admin', ownerOnly, (req, res) => {
     const snap = monitor.snapshot(client);
     const mine = changelog.list().filter(e => e.id);
-    const body = pages.adminPage(snap, mine, req.query.m ? String(req.query.m).slice(0, 120) : '');
+    let integrity = 'Unavailable';
+    try {
+      const result = db.pragma('quick_check');
+      integrity = result.length && result.every(row => row.quick_check === 'ok') ? 'Healthy' : 'Check failed';
+    } catch (e) {
+      integrity = 'Check failed';
+      console.error('[admin:database-check]', e.message);
+    }
+    const ops = {
+      database: integrity,
+      backup: backup.status(),
+      audit: ownerAudit.list(12),
+      node: process.version,
+      uptime: `${Math.floor(process.uptime() / 3600)}h ${Math.floor(process.uptime() % 3600 / 60)}m`,
+    };
+    const body = pages.adminPage(snap, mine, req.query.m ? String(req.query.m).slice(0, 120) : '', ops);
     res.send(L(req, 'Admin', body, pages.ADMIN_SCRIPT));
   });
 
-  app.post('/admin/maintenance', ownerOnly, sameSite, act(req => monitor.addMaintenance(req.body)));
+  app.post('/admin/maintenance', ownerOnly, sameSite, act('Scheduled maintenance', req => monitor.addMaintenance(req.body)));
   app.post(
     '/admin/maintenance/:id/cancel',
     ownerOnly,
     sameSite,
-    act(req => monitor.cancelMaintenance(Number(req.params.id))),
+    act('Cancelled scheduled maintenance', req => monitor.cancelMaintenance(Number(req.params.id))),
   );
-  app.post('/admin/incidents', ownerOnly, sameSite, act(req => monitor.manualIncident(req.body)));
+  app.post('/admin/incidents', ownerOnly, sameSite, act('Opened a manual incident', req => monitor.manualIncident(req.body)));
   app.post(
     '/admin/incidents/:id/update',
     ownerOnly,
     sameSite,
-    act(req => monitor.postUpdate(Number(req.params.id), req.body.status, req.body.message)),
+    act('Posted an incident update', req => monitor.postUpdate(Number(req.params.id), req.body.status, req.body.message)),
   );
   app.post(
     '/admin/incidents/:id/delete',
     ownerOnly,
     sameSite,
-    act(req => monitor.deleteIncident(Number(req.params.id))),
+    act('Deleted an incident', req => monitor.deleteIncident(Number(req.params.id))),
   );
-  app.post('/admin/changelog', ownerOnly, sameSite, act(req => changelog.add(req.body)));
+  app.post('/admin/changelog', ownerOnly, sameSite, act('Published a changelog entry', req => changelog.add(req.body)));
   app.post(
     '/admin/changelog/:id/delete',
     ownerOnly,
     sameSite,
-    act(req => changelog.remove(Number(req.params.id))),
+    act('Deleted a changelog entry', req => changelog.remove(Number(req.params.id))),
   );
 
   app.use((req, res) => res.status(404).send(L(req, 'Page not found', pages.notFound())));
