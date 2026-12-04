@@ -1,6 +1,6 @@
 const express = require('express');
 const crypto = require('crypto');
-const { sameOrigin, canManageGuild } = require('./request-security');
+const { sameOrigin, canManageGuild, parseCookieHeader } = require('./request-security');
 const secure = require('../core/security');
 const { ChannelType } = require('discord.js');
 const store = require('../core/database');
@@ -248,6 +248,7 @@ module.exports = client => {
   setInterval(() => hits.clear(), 60000).unref();
 
   app.use((req, res, next) => {
+    if (hits.size > 5000) hits.clear();
     const n = (hits.get(req.ip) || 0) + 1;
     hits.set(req.ip, n);
     n > 120 ? res.status(429).send('Too many requests, slow down.') : next();
@@ -269,17 +270,7 @@ module.exports = client => {
   const COOKIE = 'bot_session';
   const DAY = 864e5;
   const guildCache = new Map();
-  const parseCookies = req =>
-    Object.fromEntries(
-      (req.headers.cookie || '')
-        .split(';')
-        .map(c => c.trim())
-        .filter(Boolean)
-        .map(c => {
-          const i = c.indexOf('=');
-          return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))];
-        }),
-    );
+  const parseCookies = req => parseCookieHeader(req.headers.cookie || '');
   const setCookie = (req, res, name, value, maxAge) =>
     res.append(
       'Set-Cookie',

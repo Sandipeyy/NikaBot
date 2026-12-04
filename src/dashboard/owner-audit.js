@@ -20,6 +20,7 @@ function add(user, action) {
     String(action).slice(0, 120),
     Date.now(),
   );
+  db.prepare('DELETE FROM owner_audit WHERE id NOT IN (SELECT id FROM owner_audit ORDER BY at DESC LIMIT 1000)').run();
 }
 
 function list(limit = 20) {
