@@ -8,6 +8,16 @@
 - /serverhealth
 - /activitymap
 
+## Smart and accessibility features
+- /describe image: — image description (requires a vision-capable AI API).
+- /transcribe audio: — speech transcription (requires an audio transcription API).
+- /summarize — channel summary; has a local extractive fallback without AI.
+- /readaloud text: — generate an MP3 from text (requires a compatible text-to-speech API).
+- /explain term: — English dictionary definition, with optional AI fallback.
+- /detectlanguage text: — heuristic language identification.
+
+AI-powered features use an OpenAI-compatible API configured with AI_API_KEY and optional AI_API_BASE_URL/model variables. API usage may incur charges; Render hosting being free does not make third-party AI APIs free. The /summarize local fallback and /detectlanguage do not require an API key.
+
 ## Community utilities
 - /remind add|list|cancel
 - /digest
