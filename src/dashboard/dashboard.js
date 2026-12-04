@@ -185,7 +185,7 @@ const MODULES = {
         'prefix',
         'text',
         'Prefix',
-        'Used for text commands such as m!help. Max 5 characters, no spaces. Default: m!',
+        'Used for text commands such as Nika help. Max 5 characters, no spaces. Default: Nika',
       ],
       ['disabled_cmds', 'cmdlist', 'Disabled commands', 'Tick a command to turn it off here.'],
     ],
@@ -419,7 +419,7 @@ module.exports = client => {
   app.get('/premium', (req, res) => res.send(L(req, 'Premium', pages.premium())));
 
   app.get('/commands', (req, res) => {
-    const prefix = process.env.PREFIX || 'm!';
+    const prefix = process.env.PREFIX || 'Nika';
     res.send(L(req, 'Commands', pages.commands(client, prefix), pages.COMMANDS_SCRIPT));
   });
 
