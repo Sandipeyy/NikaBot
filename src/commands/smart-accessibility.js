@@ -19,8 +19,8 @@ function multipart(fields,file){
 }
 function providerBase(){return (process.env.AI_API_BASE_URL||"https://api.openai.com/v1").replace(/\/$/,"");}
 function providerHeaders(){if(!process.env.AI_API_KEY)throw new Error("AI_API_KEY is not configured.");return {Authorization:"Bearer "+process.env.AI_API_KEY};}
-async function chatCompletion(messages,maxTokens=500){
- const base=providerBase(),body=Buffer.from(JSON.stringify({model:process.env.AI_CHAT_MODEL||"gpt-4o-mini",messages,max_tokens:maxTokens,temperature:0.2}));
+async function chatCompletion(messages,maxTokens=500,model){
+ const base=providerBase(),body=Buffer.from(JSON.stringify({model:model||process.env.AI_CHAT_MODEL||"gpt-4o-mini",messages,max_tokens:maxTokens,temperature:0.2}));
  const r=await request(base+"/chat/completions",{method:"POST",headers:{...providerHeaders(),"content-type":"application/json","content-length":body.length}},body);
  const result=JSON.parse(r.data.toString());const text=result.choices?.[0]?.message?.content;
  if(!text)throw new Error("AI provider returned an empty response.");return text;
@@ -31,7 +31,7 @@ async function describe(i){
  if(!process.env.AI_API_KEY)return i.reply({content:"Image description needs an AI provider. Configure AI_API_KEY and, if needed, AI_API_BASE_URL and AI_VISION_MODEL.",ephemeral:true});
  await i.deferReply();
  try{
-  const result=await chatCompletion([{role:"user",content:[{type:"text",text:"Describe the visible contents of this image clearly and neutrally. Do not guess identities or details that cannot be seen."},{type:"image_url",image_url:{url:attachment.url}}]}],500);
+  const result=await chatCompletion([{role:"user",content:[{type:"text",text:"Describe the visible contents of this image clearly and neutrally. Do not guess identities or details that cannot be seen."},{type:"image_url",image_url:{url:attachment.url}}]}],500,process.env.AI_VISION_MODEL||process.env.AI_CHAT_MODEL);
   await i.editReply({embeds:[embed("Image Description").setDescription(result.slice(0,4000))]});
  }catch(e){console.error("describe:",e);await i.editReply("The image description provider failed. Check the configured vision model and provider access.");}
 }
@@ -64,7 +64,10 @@ async function transcribe(i){
  }catch(e){console.error("transcribe:",e);await i.editReply("Transcription failed. Check provider support, API access and file format.");}
 }
 async function readaloud(i){
- const text=i.options.getString("text",true).trim();
+ let text=i.options.getString("text");
+ if(!text){const channel=i.options.getChannel("channel")||i.channel,limit=i.options.getInteger("messages")||10;if(!channel?.isTextBased())return i.reply({content:"Choose a text channel.",ephemeral:true});const recent=await channel.messages.fetch({limit});text=[...recent.values()].filter(m=>!m.author.bot&&m.content.trim()).sort((a,b)=>a.createdTimestamp-b.createdTimestamp).map(m=>m.author.username+": "+m.content).join("\n").slice(0,3500);}
+ if(!text?.trim())return i.reply({content:"Provide text or choose a channel with recent messages.",ephemeral:true});
+ text=text.trim();
  if(!process.env.AI_API_KEY)return i.reply({content:"Text-to-speech needs a configured provider. Set AI_API_KEY and use an OpenAI-compatible /audio/speech endpoint.",ephemeral:true});
  await i.deferReply();
  try{
@@ -103,7 +106,7 @@ const commands=[
  {data:new SlashCommandBuilder().setName("describe").setDescription("Describe an uploaded image.").addAttachmentOption(o=>o.setName("image").setDescription("Image to describe").setRequired(true)),execute:describe},
  {data:new SlashCommandBuilder().setName("transcribe").setDescription("Transcribe an uploaded audio file.").addAttachmentOption(o=>o.setName("audio").setDescription("Audio file to transcribe").setRequired(true)),execute:transcribe},
  {data:new SlashCommandBuilder().setName("summarize").setDescription("Summarize recent messages in a channel.").addChannelOption(o=>o.setName("channel").setDescription("Channel to summarize")).addIntegerOption(o=>o.setName("messages").setDescription("Recent messages to inspect").setMinValue(10).setMaxValue(100)),execute:summarize},
- {data:new SlashCommandBuilder().setName("readaloud").setDescription("Turn text into a playable audio file.").addStringOption(o=>o.setName("text").setDescription("Text to speak").setRequired(true).setMaxLength(3500)),execute:readaloud},
+ {data:new SlashCommandBuilder().setName("readaloud").setDescription("Turn text into a playable audio file.").addStringOption(o=>o.setName("text").setDescription("Text to speak (optional if a channel is selected)").setMaxLength(3500)).addChannelOption(o=>o.setName("channel").setDescription("Read recent messages from this channel")).addIntegerOption(o=>o.setName("messages").setDescription("Recent messages to read").setMinValue(2).setMaxValue(20)),execute:readaloud},
  {data:new SlashCommandBuilder().setName("explain").setDescription("Explain an unfamiliar English term.").addStringOption(o=>o.setName("term").setDescription("Word or term").setRequired(true).setMaxLength(120)),execute:explain},
  {data:new SlashCommandBuilder().setName("detectlanguage").setDescription("Identify the likely language of text.").addStringOption(o=>o.setName("text").setDescription("Text sample").setRequired(true).setMaxLength(1500)),execute:detectlanguage}
 ];
