@@ -1,21 +1,12 @@
 require("dotenv").config();
 
 const { REST, Routes } = require("discord.js");
-const {
-  commands: serverCommands,
-} = require("./src/commands/server-intelligence");
-const {
-  commands: moderationCommands,
-} = require("./src/commands/advanced-moderation");
-const {
-  commands: communityCommands,
-} = require("./src/commands/community-utilities");
-const {
-  commands: smartCommands,
-} = require("./src/commands/smart-accessibility");
-const {
-  commands: integrationCommands,
-} = require("./src/commands/developer-integrations");
+const { commands: serverCommands } = require("./src/commands/server-intelligence");
+const { commands: moderationCommands } = require("./src/commands/advanced-moderation");
+const { commands: communityCommands } = require("./src/commands/community-utilities");
+const { commands: smartCommands } = require("./src/commands/smart-accessibility");
+const { commands: integrationCommands } = require("./src/commands/developer-integrations");
+const { createHelpCommand } = require("./src/commands/help");
 
 if (!process.env.BOT_TOKEN || !process.env.CLIENT_ID) {
   throw new Error("BOT_TOKEN and CLIENT_ID must be configured.");
@@ -29,18 +20,15 @@ const commands = [
   ...smartCommands,
   ...integrationCommands,
 ];
+commands.push(createHelpCommand(commands));
 const body = commands.map((command) => command.data.toJSON());
 
 async function deployCommands() {
   const route = process.env.GUILD_ID
-    ? Routes.applicationGuildCommands(
-        process.env.CLIENT_ID,
-        process.env.GUILD_ID,
-      )
+    ? Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID)
     : Routes.applicationCommands(process.env.CLIENT_ID);
-
   await rest.put(route, { body });
-  console.log(`Registered ${body.length} NikaBot commands.`);
+  console.log("Registered " + body.length + " NikaBot commands.");
 }
 
 deployCommands().catch((error) => {
