@@ -103,6 +103,20 @@ function openDatabase(filename = "./data/nikabot.sqlite") {
       role_id TEXT NOT NULL,
       PRIMARY KEY (guild_id, user_id, role_id)
     );
+
+    CREATE TABLE IF NOT EXISTS integration_watches (
+      guild_id TEXT NOT NULL,
+      platform TEXT NOT NULL CHECK (platform IN ('github', 'youtube', 'twitch')),
+      target TEXT NOT NULL,
+      channel_id TEXT NOT NULL,
+      created_by TEXT NOT NULL,
+      last_item_id TEXT,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (guild_id, platform, target)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_integration_watches_platform
+      ON integration_watches (platform, created_at);
   `);
 
   return db;

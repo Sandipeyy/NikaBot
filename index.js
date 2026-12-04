@@ -24,6 +24,10 @@ const {
 const {
   commands: smartCommands,
 } = require("./src/commands/smart-accessibility");
+const {
+  commands: integrationCommands,
+  checkIntegrations,
+} = require("./src/commands/developer-integrations");
 
 if (!process.env.BOT_TOKEN || !process.env.CLIENT_ID) {
   throw new Error("BOT_TOKEN and CLIENT_ID must be configured.");
@@ -37,6 +41,7 @@ const commands = [
   ...moderationCommands,
   ...communityCommands,
   ...smartCommands,
+  ...integrationCommands,
 ];
 
 const client = new Client({
@@ -92,6 +97,9 @@ client.once("ready", () => {
   console.log(`NikaBot is online as ${client.user.tag}`);
   deliverReminders();
   setInterval(deliverReminders, 30_000);
+
+  checkIntegrations(client, database);
+  setInterval(() => checkIntegrations(client, database), 5 * 60_000);
 });
 
 client.on("messageCreate", async (message) => {

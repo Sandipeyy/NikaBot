@@ -36,6 +36,16 @@ NikaBot is a Discord bot built around server activity, moderation, and everyday 
 | `/eventplan` | Creates, lists, and cancels scheduled events. |
 | `/rolebackup` | Saves and restores a member's assignable roles. |
 
+### Developer and integrations
+| Command | What it does |
+| --- | --- |
+| `/github watch` | Watches a repository for new releases. |
+| `/youtube subscribe` | Posts new uploads from a YouTube channel. |
+| `/twitch watch` | Announces when a Twitch channel goes live. |
+| `/webhook create` | Creates a webhook for a text channel. |
+| `/json format` | Validates and formats JSON. |
+| `/url inspect` | Inspects URL structure without visiting the address. |
+
 ### Accessibility and text tools
 | Command | What it does |
 | --- | --- |
@@ -98,6 +108,10 @@ For faster command updates while developing, set `GUILD_ID` to a test server ID.
 | `AI_TRANSCRIPTION_MODEL` | Speech-to-text model. Defaults to `whisper-1`. |
 | `AI_TTS_MODEL` | Text-to-speech model. Defaults to `tts-1`. |
 | `AI_TTS_VOICE` | Voice used for generated speech. Defaults to `alloy`. |
+| `TWITCH_CLIENT_ID` | Twitch application client ID for live notifications. |
+| `TWITCH_CLIENT_SECRET` | Twitch application secret for live notifications. |
+
+GitHub release checks and YouTube upload feeds do not need API credentials. Twitch live notifications need a Twitch application from the Twitch Developer Console. Integration checks run every five minutes while the bot is online.
 
 The image description, transcription, and read-aloud commands need a provider that supports the relevant endpoint. Those services may charge for usage. The dictionary lookup and language guesser work without an API key; `/summarize` also has a local highlights mode.
 
@@ -110,6 +124,7 @@ Some commands need additional server permissions:
 - **Manage Channels** — `/lockdown`
 - **Manage Roles** — `/rolebackup`
 - **Manage Events** — creating and cancelling scheduled events
+- **Manage Webhooks** — `/webhook create`
 - **Kick Members** — `/raidcheck`
 - **View Channel** and **Read Message History** — commands that inspect channel messages
 

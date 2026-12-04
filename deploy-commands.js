@@ -13,6 +13,9 @@ const {
 const {
   commands: smartCommands,
 } = require("./src/commands/smart-accessibility");
+const {
+  commands: integrationCommands,
+} = require("./src/commands/developer-integrations");
 
 if (!process.env.BOT_TOKEN || !process.env.CLIENT_ID) {
   throw new Error("BOT_TOKEN and CLIENT_ID must be configured.");
@@ -24,6 +27,7 @@ const commands = [
   ...moderationCommands,
   ...communityCommands,
   ...smartCommands,
+  ...integrationCommands,
 ];
 const body = commands.map((command) => command.data.toJSON());
 
