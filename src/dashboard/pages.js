@@ -22,7 +22,6 @@ const FEATURES = [
   ],
   ['Live data', 'globe', 'Weather, dictionary, wiki, translate and GitHub lookups.'],
   ['Reactions', 'heart', 'Hug, pat, slap and dance with anime GIFs.'],
-  ['AI chat', 'bot', 'Chat with an AI assistant inside Discord.'],
 ];
 
 const GROUPS = [

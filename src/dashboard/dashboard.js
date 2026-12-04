@@ -1,5 +1,6 @@
 const express = require('express');
 const crypto = require('crypto');
+const { sameOrigin, canManageGuild } = require('./request-security');
 const secure = require('../core/security');
 const { ChannelType } = require('discord.js');
 const store = require('../core/database');
@@ -225,7 +226,7 @@ module.exports = client => {
       },
     );
 
-  app.set('trust proxy', process.env.TRUST_PROXY ? 1 : false);
+  app.set('trust proxy', /^(1|true|yes)$/i.test(process.env.TRUST_PROXY || '') ? 1 : false);
   app.disable('x-powered-by');
 
   try {
@@ -251,6 +252,15 @@ module.exports = client => {
   });
 
   app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+
+  // Reject cross-site form submissions across the dashboard, not just owner tools.
+  app.use((req, res, next) => {
+    if (req.method !== 'POST') return next();
+    const source = req.get('origin') || req.get('referer');
+    const expected = process.env.BASE_URL || site.URL;
+    if (!source || !sameOrigin(source, expected)) return res.sendStatus(403);
+    next();
+  });
 
   // ---------- Login: an encrypted cookie holds the Discord login (not a file or database), so you stay signed in
   // for 30 days even when the host restarts or wipes its disk. Server lists are fetched from Discord on demand.
@@ -377,7 +387,7 @@ module.exports = client => {
     res.redirect('/login');
   };
   const canManage = (req, id) =>
-    req.session.guilds?.some(g => g.id === id && BigInt(g.permissions) & 0x20n)
+    req.session.guilds?.some(g => g.id === id && canManageGuild(g.permissions))
       && client.guilds.cache.has(id);
   const icon = g =>
     g.icon
@@ -598,7 +608,10 @@ module.exports = client => {
 
   // ---------- Auth
   app.get('/login', (req, res) => {
-    const state = crypto.randomBytes(16).toString('hex');
+    if (!process.env.CLIENT_ID || !process.env.CLIENT_SECRET)
+      return res.status(503).send('Discord login is not configured yet.');
+    res.set('Cache-Control', 'no-store');
+    const state = crypto.randomBytes(32).toString('hex');
     setCookie(req, res, 'bot_oauth', state, 600);
     res.redirect(
       `https://discord.com/oauth2/authorize?client_id=${process.env.CLIENT_ID}&response_type=code&scope=identify%20guilds&redirect_uri=${encodeURIComponent(redirect)}&state=${state}`,
@@ -607,15 +620,24 @@ module.exports = client => {
 
   app.get('/logout', (req, res) => {
     if (req.session.user) guildCache.delete(req.session.user.id);
-    res.append('Set-Cookie', `${COOKIE}=; Path=/; Max-Age=0`);
+    res.append('Set-Cookie', `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`);
     res.redirect('/');
   });
 
   app.get('/callback', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const stateCookie = parseCookies(req).bot_oauth;
+    res.append('Set-Cookie', 'bot_oauth=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax');
     try {
-      if (!req.query.code || !req.query.state || req.query.state !== parseCookies(req).bot_oauth)
+      const suppliedState = typeof req.query.state === 'string' ? req.query.state : '';
+      const expectedState = typeof stateCookie === 'string' ? stateCookie : '';
+      const validState = suppliedState.length === expectedState.length
+        && suppliedState.length === 64
+        && crypto.timingSafeEqual(Buffer.from(suppliedState), Buffer.from(expectedState));
+      if (typeof req.query.code !== 'string' || !req.query.code || !validState)
         return res.status(400).send('Login expired or invalid. <a href="/login">Try again</a>');
-      const t = await (await fetch(
+
+      const tokenResponse = await fetch(
         'https://discord.com/api/oauth2/token',
         {
           method: 'POST',
@@ -627,13 +649,24 @@ module.exports = client => {
             code: req.query.code,
             redirect_uri: redirect,
           }),
+          signal: AbortSignal.timeout(10000),
         },
-      )).json();
-      if (!t.access_token) throw new Error('no access token');
-      const u = await (await fetch(
+      );
+      if (!tokenResponse.ok) throw new Error('Discord token exchange failed: ' + tokenResponse.status);
+      const t = await tokenResponse.json();
+      if (!t.access_token || !t.refresh_token || !Number.isFinite(t.expires_in))
+        throw new Error('Discord returned an incomplete token response');
+
+      const userResponse = await fetch(
         'https://discord.com/api/users/@me',
-        { headers: { authorization: `Bearer ${t.access_token}` } },
-      )).json();
+        {
+          headers: { authorization: `Bearer ${t.access_token}` },
+          signal: AbortSignal.timeout(10000),
+        },
+      );
+      if (!userResponse.ok) throw new Error('Discord user lookup failed: ' + userResponse.status);
+      const u = await userResponse.json();
+      if (!u.id || !u.username) throw new Error('Discord returned an invalid user profile');
       req.session = {
         user: { id: u.id, username: u.username, global_name: u.global_name, avatar: u.avatar },
         at: t.access_token,
