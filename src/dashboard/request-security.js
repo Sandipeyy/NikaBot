@@ -15,7 +15,6 @@ const canManageGuild = permissions => {
   }
 };
 
-module.exports = { sameOrigin, canManageGuild, parseCookieHeader };
 
 const parseCookieHeader = header => {
   const cookies = {};
@@ -32,3 +31,5 @@ const parseCookieHeader = header => {
   }
   return cookies;
 };
+
+module.exports = { sameOrigin, canManageGuild, parseCookieHeader };
