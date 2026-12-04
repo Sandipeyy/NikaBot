@@ -84,6 +84,7 @@ async function parsePrefixArguments(definition, input, message) {
   for (let index = 0; index < selected.definitions.length; index += 1) {
     const option = selected.definitions[index];
     if (Object.prototype.hasOwnProperty.call(values, option.name)) continue;
+    if ([OPTION.User, OPTION.Mentionable, OPTION.Channel, OPTION.Attachment, OPTION.Role].includes(option.type)) continue;
     if (cursor >= positional.length) continue;
 
     if (option.type === OPTION.String) {
