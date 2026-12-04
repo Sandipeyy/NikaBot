@@ -22,28 +22,32 @@ async function digest(i){
  const channel=i.options.getChannel("channel")||i.channel,limit=i.options.getInteger("messages")||50;
  if(!channel?.isTextBased())return i.reply({content:"Choose a text channel.",ephemeral:true});
  await i.deferReply({ephemeral:true});
- const messages=await channel.messages.fetch({limit}),rows=[...messages.values()].filter(m=>!m.author.bot&&m.content.trim()).sort((a,b)=>a.createdTimestamp-b.createdTimestamp);
+ const messages=await channel.messages.fetch({limit});
+ const rows=[...messages.values()].filter(m=>!m.author.bot&&m.content.trim()).sort((a,b)=>a.createdTimestamp-b.createdTimestamp);
  if(!rows.length)return i.editReply("No readable text messages were found in the selected recent history.");
- const counts=new Map();for(const m of rows)counts.set(m.author.id,(counts.get(m.author.id)||0)+1);
+ const counts=new Map(),terms=new Map();
+ const ignored=new Set(["this","that","with","from","have","your","about","just","they","what","when","where","will","would","there","their","been","were","then","than","them","into","some","more","very","like","also","does","dont","cant","could","should","here","which","because"]);
+ for(const message of rows){
+  counts.set(message.author.id,(counts.get(message.author.id)||0)+1);
+  const words=message.content.toLowerCase().match(/\b[a-z][a-z'-]{3,}\b/g)||[];
+  for(const word of words)if(!ignored.has(word))terms.set(word,(terms.get(word)||0)+1);
+ }
  const active=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,n])=>"<@"+id+"> ("+n+")").join(", ");
- const highlights = rows
-  .filter((message) => message.content.length > 100 || message.attachments.size || message.embeds.length)
-  .slice(-8);
- const lines = highlights.map((message) => {
-  const excerpt = message.content.slice(0, 150);
-  const suffix = message.content.length > 150 ? "…" : "";
-  const jump = message.url ? " · [jump](" + message.url + ")" : "";
-  return "• <@" + message.author.id + ">: " + excerpt + suffix + jump;
- });
- const notable = lines.join("\n").slice(0, 1000);
- const e = embed("Channel Digest · #" + channel.name)
-  .setDescription("Reviewed " + rows.length + " recent human messages. This digest highlights activity and notable posts.")
+ const topics=[...terms].filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([word,n])=>word+" ("+n+")").join(", ");
+ const highlights=rows.filter(m=>m.content.length>90||m.attachments.size||m.embeds.length).slice(-6);
+ const lines=highlights.map(m=>"• <@"+m.author.id+">: "+(m.content.slice(0,130)||(m.attachments.size?"Shared an attachment":"Shared an embed"))+(m.content.length>130?"…":"")+(m.url?" · [jump]("+m.url+")":""));
+ const first=rows[0].createdAt,last=rows[rows.length-1].createdAt;
+ const attachments=rows.reduce((total,m)=>total+m.attachments.size,0);
+ const result=embed("Channel Digest · #"+channel.name)
+  .setDescription("Reviewed "+rows.length+" recent human messages from <t:"+Math.floor(first.getTime()/1000)+":t> to <t:"+Math.floor(last.getTime()/1000)+":t>.")
   .addFields(
-   { name: "Most active", value: (active || "—").slice(0, 1000) },
-   { name: "Notable messages", value: notable || "No long messages or attachments in this sample." },
+   {name:"Conversation activity",value:counts.size+" contributors · "+attachments+" attachments shared",inline:true},
+   {name:"Most active",value:active||"—"},
+   {name:"Frequent topics",value:topics||"No repeated terms stood out."},
+   {name:"Notable messages",value:lines.join("\n").slice(0,1000)||"No notable messages in this sample."},
   )
-  .setFooter({ text: "Only the latest " + limit + " messages were reviewed." });
- await i.editReply({embeds:[e]});
+  .setFooter({text:"Highlights are extracted from the selected messages; digest content is not stored."});
+ await i.editReply({embeds:[result]});
 }
 async function translate(i){
  const text=i.options.getString("text",true),target=i.options.getString("language",true);

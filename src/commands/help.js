@@ -6,6 +6,7 @@ const categories = [
   { title: "Community tools", names: ["remind", "digest", "translate", "threadcreate", "suggest", "eventplan", "rolebackup"] },
   { title: "Accessibility and text", names: ["describe", "transcribe", "summarize", "readaloud", "explain", "detectlanguage"] },
   { title: "Developer and integrations", names: ["github", "youtube", "twitch", "webhook", "json", "url"] },
+  { title: "Advanced tools", names: ["insights", "cases", "automate"] },
 ];
 
 function optionUsage(options, parent = "") {

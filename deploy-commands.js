@@ -6,6 +6,7 @@ const { commands: moderationCommands } = require("./src/commands/advanced-modera
 const { commands: communityCommands } = require("./src/commands/community-utilities");
 const { commands: smartCommands } = require("./src/commands/smart-accessibility");
 const { commands: integrationCommands } = require("./src/commands/developer-integrations");
+const { commands: featureCommands } = require("./src/commands/insights-cases-automation");
 const { createHelpCommand } = require("./src/commands/help");
 
 if (!process.env.BOT_TOKEN || !process.env.CLIENT_ID) {
@@ -19,6 +20,7 @@ const commands = [
   ...communityCommands,
   ...smartCommands,
   ...integrationCommands,
+  ...featureCommands,
 ];
 commands.push(createHelpCommand(commands));
 const body = commands.map((command) => command.data.toJSON());

@@ -8,6 +8,7 @@ const { commands: moderationCommands } = require("./src/commands/advanced-modera
 const { commands: communityCommands } = require("./src/commands/community-utilities");
 const { commands: smartCommands } = require("./src/commands/smart-accessibility");
 const { commands: integrationCommands, checkIntegrations } = require("./src/commands/developer-integrations");
+const { commands: featureCommands } = require("./src/commands/insights-cases-automation");
 const { createHelpCommand } = require("./src/commands/help");
 const { createPrefixAdapter, parsePrefixArguments } = require("./src/prefix");
 
@@ -23,6 +24,7 @@ const commands = [
   ...communityCommands,
   ...smartCommands,
   ...integrationCommands,
+  ...featureCommands,
 ];
 commands.push(createHelpCommand(commands));
 
@@ -61,10 +63,34 @@ async function deliverReminders() {
   }
 }
 
+async function deliverAutomations() {
+  const now = new Date();
+  const due = database.prepare(
+    "SELECT * FROM automations WHERE enabled = 1 AND next_run_at <= ? ORDER BY next_run_at LIMIT 20",
+  ).all(now.toISOString());
+
+  for (const automation of due) {
+    try {
+      const channel = await client.channels.fetch(automation.channel_id);
+      if (!channel?.isTextBased()) continue;
+      await channel.send({ content: automation.message, allowedMentions: { parse: [] } });
+      const interval = automation.interval_hours * 60 * 60 * 1000;
+      let next = new Date(automation.next_run_at).getTime() + interval;
+      while (next <= now.getTime()) next += interval;
+      database.prepare("UPDATE automations SET next_run_at = ? WHERE id = ?")
+        .run(new Date(next).toISOString(), automation.id);
+    } catch (error) {
+      console.error("Automation delivery failed:", automation.id, error.message);
+    }
+  }
+}
+
 client.once("ready", () => {
   console.log("NikaBot is online as " + client.user.tag);
   deliverReminders();
   setInterval(deliverReminders, 30_000);
+  deliverAutomations();
+  setInterval(deliverAutomations, 60_000);
   checkIntegrations(client, database);
   setInterval(() => checkIntegrations(client, database), 5 * 60_000);
 });

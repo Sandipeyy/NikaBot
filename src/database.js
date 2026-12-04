@@ -117,6 +117,39 @@ function openDatabase(filename = "./data/nikabot.sqlite") {
 
     CREATE INDEX IF NOT EXISTS idx_integration_watches_platform
       ON integration_watches (platform, created_at);
+
+    CREATE TABLE IF NOT EXISTS moderation_cases (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      guild_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      moderator_id TEXT NOT NULL,
+      action TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      duration TEXT,
+      status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+      resolution TEXT,
+      closed_by TEXT,
+      closed_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_moderation_cases_guild_user
+      ON moderation_cases (guild_id, user_id, id);
+
+    CREATE TABLE IF NOT EXISTS automations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      guild_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      channel_id TEXT NOT NULL,
+      message TEXT NOT NULL,
+      interval_hours INTEGER NOT NULL CHECK (interval_hours BETWEEN 1 AND 168),
+      next_run_at TEXT NOT NULL,
+      enabled INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_automations_due
+      ON automations (enabled, next_run_at);
   `);
 
   return db;

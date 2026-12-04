@@ -28,12 +28,17 @@ Prefix commands support quoted text and Discord member/channel mentions. Argumen
 
 ### Community tools
 - /remind — add, list, or cancel reminders
-- /digest — recent channel message digest
+- /digest — recent channel message digest with contributor, topic, and notable-message highlights
 - /translate — translate supplied text
 - /threadcreate — create a discussion thread
 - /suggest — submit and review suggestions
 - /eventplan — create and manage scheduled events
 - /rolebackup — save and restore assignable roles
+
+### Advanced tools
+- /insights — compare recent server engagement and activity trends
+- /cases create, list, view, close — keep a searchable staff moderation case register
+- /automate create, list, delete — schedule recurring personal messages in a channel
 
 ### Developer and integrations
 - /github watch — watch a repository for releases
@@ -122,4 +127,4 @@ Image description, transcription, translation, and read-aloud may depend on exte
 
 The service exposes a GET /health endpoint. Render's free web services can spin down when idle, so the bot may take time to wake and is not guaranteed to stay connected around the clock.
 
-The SQLite database is stored on the service filesystem by default. Render free instances use ephemeral storage, so reminders, appeals, role backups, and lockdown snapshots may be lost after a restart or redeploy. Do not rely on those records without durable storage.
+The SQLite database is stored on the service filesystem by default. Render free instances use ephemeral storage, so reminders, appeals, moderation cases, automations, role backups, and lockdown snapshots may be lost after a restart or redeploy. Do not rely on those records without durable storage. Recurring automations send at most one catch-up post after the service wakes, then move to the next future interval.
