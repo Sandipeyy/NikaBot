@@ -11,7 +11,7 @@ async function insights(i, db) {
   const current = db.prepare("SELECT COALESCE(SUM(message_count), 0) total FROM daily_activity WHERE guild_id = ? AND day_utc >= ?").get(i.guildId, start).total;
   const previous = db.prepare("SELECT COALESCE(SUM(message_count), 0) total FROM daily_activity WHERE guild_id = ? AND day_utc >= ? AND day_utc < ?").get(i.guildId, previousStart, start).total;
   const active = db.prepare("SELECT COUNT(*) total FROM message_activity WHERE guild_id = ? AND last_message_at >= ?").get(i.guildId, cutoff).total;
-  const top = db.prepare("SELECT user_id, message_count FROM message_activity WHERE guild_id = ? AND last_message_at >= ? ORDER BY message_count DESC LIMIT 5").all(i.guildId, cutoff);
+  const top = db.prepare("SELECT user_id, SUM(message_count) AS message_count FROM user_daily_activity WHERE guild_id = ? AND day_utc >= ? GROUP BY user_id ORDER BY message_count DESC LIMIT 5").all(i.guildId, start);
   const peak = db.prepare("SELECT hour_utc, message_count FROM hourly_activity WHERE guild_id = ? ORDER BY message_count DESC LIMIT 1").get(i.guildId);
   const trend = previous === 0 ? (current ? "New activity in this period" : "No recorded activity") : Math.abs((current - previous) / previous * 100).toFixed(1) + "% " + (current >= previous ? "up" : "down") + " from the previous period";
   const leaders = top.map((row, n) => (n + 1) + ". <@" + row.user_id + "> · " + row.message_count.toLocaleString("en-US") + " messages");
@@ -101,6 +101,8 @@ async function automate(i, db) {
     const message = i.options.getString("message", true).trim();
     const channel = i.options.getChannel("channel") || i.channel;
     if (!channel?.isTextBased()) return i.reply({ content: "Choose a text channel for the scheduled message.", ephemeral: true });
+    const count = db.prepare("SELECT COUNT(*) AS total FROM automations WHERE guild_id = ? AND user_id = ?").get(i.guildId, i.user.id).total;
+    if (count >= 5) return i.reply({ content: "You can have up to 5 active automations. Delete one before creating another.", ephemeral: true });
     const due = new Date(Date.now() + hours * 3600000).toISOString();
     const result = db.prepare("INSERT INTO automations (guild_id,user_id,channel_id,message,interval_hours,next_run_at,enabled,created_at) VALUES (?,?,?,?,?,?,1,?)")
       .run(i.guildId, i.user.id, channel.id, message, hours, due, new Date().toISOString());

@@ -26,6 +26,17 @@ function openDatabase(filename = "./data/nikabot.sqlite") {
       PRIMARY KEY (guild_id, day_utc)
     );
 
+    CREATE TABLE IF NOT EXISTS user_daily_activity (
+      guild_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      day_utc TEXT NOT NULL,
+      message_count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (guild_id, user_id, day_utc)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_user_daily_activity_day
+      ON user_daily_activity (guild_id, day_utc);
+
     CREATE TABLE IF NOT EXISTS hourly_activity (
       guild_id TEXT NOT NULL,
       hour_utc INTEGER NOT NULL,
@@ -184,6 +195,13 @@ function recordMessage(db, guildId, userId, date) {
       ON CONFLICT (guild_id, hour_utc) DO UPDATE SET
         message_count = message_count + 1
     `).run(guildId, hour);
+
+    db.prepare(`
+      INSERT INTO user_daily_activity (guild_id, user_id, day_utc, message_count)
+      VALUES (?, ?, ?, 1)
+      ON CONFLICT (guild_id, user_id, day_utc) DO UPDATE SET
+        message_count = message_count + 1
+    `).run(guildId, userId, day);
   });
 
   saveActivity();
