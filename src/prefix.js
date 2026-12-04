@@ -49,16 +49,13 @@ async function parsePrefixArguments(definition, input, message) {
       if (!value || value.startsWith("--")) return { error: "Add a value after --" + key + "." };
       values[key] = value;
       index += 1;
-    } else {
-      positional.push(token);
-    }
+    } else positional.push(token);
   }
 
   const takeMention = (type) => {
     const pattern = type === OPTION.Channel ? /^<#(\d{15,22})>$/ : /^<@!?(\d{15,22})>$/;
     const index = positional.findIndex((token) => pattern.test(token) || /^\d{15,22}$/.test(token));
-    if (index < 0) return null;
-    return positional.splice(index, 1)[0];
+    return index < 0 ? null : positional.splice(index, 1)[0];
   };
 
   for (const option of selected.definitions) {
@@ -66,18 +63,14 @@ async function parsePrefixArguments(definition, input, message) {
       const raw = values[option.name] || takeMention(OPTION.User);
       if (!raw) continue;
       const id = String(raw).match(/\d{15,22}/)?.[0];
-      const user = id
-        ? (message.mentions.users.get(id) || await message.client.users.fetch(id).catch(() => null))
-        : null;
+      const user = id ? (message.mentions.users.get(id) || await message.client.users.fetch(id).catch(() => null)) : null;
       if (!user) return { error: "Mention a valid member for " + option.name + "." };
       values[option.name] = user;
     } else if (option.type === OPTION.Channel) {
       const raw = values[option.name] || takeMention(OPTION.Channel);
       if (!raw) continue;
       const id = String(raw).match(/\d{15,22}/)?.[0];
-      const channel = id
-        ? (message.mentions.channels.get(id) || await message.guild.channels.fetch(id).catch(() => null))
-        : null;
+      const channel = id ? (message.mentions.channels.get(id) || await message.guild.channels.fetch(id).catch(() => null)) : null;
       if (!channel) return { error: "Mention a channel for " + option.name + " using #channel." };
       values[option.name] = channel;
     } else if (option.type === OPTION.Attachment) {
@@ -98,12 +91,13 @@ async function parsePrefixArguments(definition, input, message) {
         .filter((next) => next.type === OPTION.String && values[next.name] === undefined);
       const laterNumeric = selected.definitions.slice(index + 1)
         .filter((next) => (next.type === OPTION.Integer || next.type === OPTION.Number) && values[next.name] === undefined);
-      let reserve = 0;
-      if (laterStrings.length === 0 && laterNumeric.length > 0 &&
-          /^-?\d+(?:\.\d+)?$/.test(positional[positional.length - 1])) reserve = 1;
-      const end = Math.max(cursor + 1, positional.length - reserve);
-      values[option.name] = positional.slice(cursor, end).join(" ");
-      cursor = end;
+      const reserve = laterStrings.length === 0 && laterNumeric.length > 0 &&
+        /^-?\d+(?:\.\d+)?$/.test(positional[positional.length - 1]) ? 1 : 0;
+      const end = positional.length - reserve;
+      if (end > cursor) {
+        values[option.name] = positional.slice(cursor, end).join(" ");
+        cursor = end;
+      }
     } else {
       values[option.name] = positional[cursor];
       cursor += 1;
