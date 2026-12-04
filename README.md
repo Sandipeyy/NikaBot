@@ -24,4 +24,6 @@ Requires Node.js 22. Configure BOT_TOKEN, CLIENT_ID, optional GUILD_ID, PREFIX=N
 Permissions: View Audit Log for modhistory/modstats; Moderate Members for appeal review; Manage Server for AutoMod; Kick Members for raidcheck; Manage Channels for lockdown. Configure APPEAL_CHANNEL_ID as a private staff channel if you want appeal submissions forwarded for review.
 
 ## Render free plan note
-Render free services use ephemeral local storage, so SQLite data can be lost after restart or redeploy. Free web services may also sleep when idle and are not a guaranteed always-on host for Discord gateway bots. Do not rely on local SQLite for permanent appeal records or lockdown recovery on this plan.
+The app exposes GET /health so an external uptime monitor can send inbound requests and reduce idle spin-downs. Render free web services spin down after 15 minutes without inbound traffic, and wake-up takes about a minute. A monitor ping is not an uptime guarantee; Render may restart the service and free instances have a 750-hour monthly allowance. See https://render.com/docs/free.
+
+Render free filesystems are ephemeral: SQLite data can be lost on spin-down, restart or redeploy. This affects saved appeals and lockdown restore snapshots. Do not rely on those records for production moderation until a durable database is configured. Render's free Postgres also expires after 30 days, so it is not a permanent solution.

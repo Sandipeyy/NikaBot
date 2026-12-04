@@ -1,4 +1,5 @@
 require("dotenv").config();
+const http=require("node:http");
 const {Client,GatewayIntentBits,Collection}=require("discord.js");
 const {openDatabase,recordMessage,recordMemberEvent}=require("./src/database");
 const {commands:serverCommands}=require("./src/commands/server-intelligence");
@@ -25,4 +26,6 @@ client.on("interactionCreate",async i=>{
  if(!i.isChatInputCommand())return;const command=client.commands.get(i.commandName);if(!command)return;
  try{await command.execute(i,db);}catch(error){console.error("Command "+i.commandName+" failed:",error);const response={content:"Something went wrong while running this command.",ephemeral:true};if(i.replied||i.deferred)await i.followUp(response);else await i.reply(response);}
 });
+const port=Number(process.env.PORT)||10000;
+http.createServer((request,response)=>{if(request.url==="/health"){response.writeHead(200,{"content-type":"application/json"});response.end(JSON.stringify({status:"ok",bot:client.isReady()}));return;}response.writeHead(200,{"content-type":"text/plain"});response.end("NikaBot is running.");}).listen(port,"0.0.0.0",()=>console.log("Health endpoint listening on "+port));
 client.login(process.env.BOT_TOKEN);
