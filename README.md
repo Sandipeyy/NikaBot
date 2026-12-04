@@ -14,7 +14,7 @@ Made by Sandip Gurung.
 - **Music (ALPHA):** SoundCloud, Audius, Internet Archive, Jamendo, direct links and Spotify track links, with a queue and Now Playing buttons. Use `/music status` to see its development stage.
 - **Safety tools:** a honeypot trap channel, a verification button or question, server logs, a mod-log and anonymous confessions with optional review.
 - **Server tools:** welcome/goodbye image cards, autorole, tickets, polls, giveaways and temporary voice channels.
-- **Extras:** weather, dictionary, wiki, translate, GitHub lookups, anime GIF reactions and an optional AI chat.
+- **Extras:** weather, dictionary, wiki, translate, GitHub lookups, anime GIF reactions.
 
 Every slash command except `/confess` and `/confession` also works as a text command with the prefix (`Nika` by default; prefix matching is case-insensitive).
 
@@ -94,8 +94,6 @@ npm start
 | `OWNER_IDS` | no | Comma-separated Discord user IDs allowed to open `/admin` |
 | `SUPPORT_URL` | no | Support server link |
 | `CONTACT_EMAIL`, `OPERATOR_NAME`, `LEGAL_JURISDICTION` | no | Shown on the privacy policy and terms |
-| `AI_API_KEY` | no | Turns on `/chat` |
-| `AI_API_URL`, `AI_MODEL` | no | Any OpenAI-style chat endpoint. Defaults to Mistral (`https://api.mistral.ai/v1/chat/completions`, `mistral-small-latest`) |
 | `MUSIC_SOURCE` | no | `soundcloud` (default), `audius`, `archive`, `jamendo` or `youtube` |
 | `JAMENDO_CLIENT_ID` | no | Enables the Jamendo source |
 | `DATABASE_PATH` | no | SQLite file path. Use an absolute path on a persistent disk, such as `/var/data/bot.db` |

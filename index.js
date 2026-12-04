@@ -34,7 +34,9 @@ const commands = [
   ...require('./src/features/moderation/verification').commands,
   ...require('./src/features/community/confession').commands,
   require('./src/features/moderation/nsfw').command,
-].slice(0, 100);
+];
+const validateCommands = require('./src/utils/validate-commands');
+validateCommands(commands, require('./src/utils/prefix-runner').ALIASES);
 const { tick, handleButton } = require('./src/commands/slash/community');
 const { helpEmbed } = require('./src/commands/slash/general');
 const { usageEmbed } = require('./src/utils/help-info');
