@@ -8,6 +8,15 @@
 - /serverhealth
 - /activitymap
 
+## Community utilities
+- /remind add|list|cancel
+- /digest
+- /translate
+- /threadcreate
+- /suggest submit|list|review
+- /eventplan create|list|cancel
+- /rolebackup save|restore
+
 ## Advanced moderation
 - /modhistory member: — recent Discord audit-log entries for a member.
 - /appeal submit message: — submit an appeal.
@@ -21,7 +30,7 @@
 ## Setup
 Requires Node.js 22. Configure BOT_TOKEN, CLIENT_ID, optional GUILD_ID, PREFIX=Nika, DATABASE_PATH and optional APPEAL_CHANNEL_ID in the host environment. Enable Server Members Intent and Message Content Intent in the Discord Developer Portal. Run npm install, npm run deploy, then npm start.
 
-Permissions: View Audit Log for modhistory/modstats; Moderate Members for appeal review; Manage Server for AutoMod; Kick Members for raidcheck; Manage Channels for lockdown. Configure APPEAL_CHANNEL_ID as a private staff channel if you want appeal submissions forwarded for review.
+Permissions: View Audit Log for modhistory/modstats; Moderate Members for appeal review; Manage Server for AutoMod; Kick Members for raidcheck; Manage Channels for lockdown. Configure APPEAL_CHANNEL_ID as a private staff channel if you want appeal submissions forwarded for review. Set SUGGESTION_CHANNEL_ID to a channel for suggestion posts. Set LIBRETRANSLATE_URL (and optional LIBRETRANSLATE_API_KEY) to enable translation; translation is unavailable until configured.
 
 ## Render free plan note
 The app exposes GET /health so an external uptime monitor can send inbound requests and reduce idle spin-downs. Render free web services spin down after 15 minutes without inbound traffic, and wake-up takes about a minute. A monitor ping is not an uptime guarantee; Render may restart the service and free instances have a 750-hour monthly allowance. See https://render.com/docs/free.

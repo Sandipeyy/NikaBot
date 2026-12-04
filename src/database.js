@@ -10,6 +10,11 @@ function openDatabase(filename="./data/nikabot.sqlite"){
  CREATE INDEX IF NOT EXISTS idx_member_events_guild_date ON member_events(guild_id,occurred_at);
  CREATE TABLE IF NOT EXISTS appeals(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id TEXT NOT NULL,user_id TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL,created_at TEXT NOT NULL,reviewed_by TEXT,reviewed_at TEXT);
  CREATE TABLE IF NOT EXISTS lockdown_snapshots(guild_id TEXT NOT NULL,channel_id TEXT NOT NULL,overwrite_json TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(guild_id,channel_id));
+ CREATE TABLE IF NOT EXISTS reminders(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id TEXT NOT NULL,user_id TEXT NOT NULL,channel_id TEXT NOT NULL,message TEXT NOT NULL,due_at TEXT NOT NULL,created_at TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS idx_reminders_due ON reminders(due_at);
+ CREATE TABLE IF NOT EXISTS suggestions(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id TEXT NOT NULL,user_id TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL,created_at TEXT NOT NULL,message_id TEXT,channel_id TEXT,reviewed_by TEXT,reviewed_at TEXT);
+ CREATE TABLE IF NOT EXISTS role_backups(guild_id TEXT NOT NULL,user_id TEXT NOT NULL,saved_by TEXT NOT NULL,saved_at TEXT NOT NULL,PRIMARY KEY(guild_id,user_id));
+ CREATE TABLE IF NOT EXISTS role_backup_roles(guild_id TEXT NOT NULL,user_id TEXT NOT NULL,role_id TEXT NOT NULL,PRIMARY KEY(guild_id,user_id,role_id));
  `);
  return db;
 }
