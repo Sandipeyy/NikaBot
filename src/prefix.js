@@ -38,6 +38,7 @@ function selectOptions(definition, tokens) {
 async function parsePrefixArguments(definition, input, message) {
   const selected = selectOptions(definition, tokenize(input.join(" ")));
   if (selected.error) return { error: selected.error };
+
   const values = {};
   const positional = [];
   for (let index = 0; index < selected.tokens.length; index += 1) {
@@ -48,17 +49,65 @@ async function parsePrefixArguments(definition, input, message) {
       if (!value || value.startsWith("--")) return { error: "Add a value after --" + key + "." };
       values[key] = value;
       index += 1;
-    } else positional.push(token);
+    } else {
+      positional.push(token);
+    }
+  }
+
+  const takeMention = (type) => {
+    const pattern = type === OPTION.Channel ? /^<#(\d{15,22})>$/ : /^<@!?(\d{15,22})>$/;
+    const index = positional.findIndex((token) => pattern.test(token) || /^\d{15,22}$/.test(token));
+    if (index < 0) return null;
+    return positional.splice(index, 1)[0];
+  };
+
+  for (const option of selected.definitions) {
+    if (option.type === OPTION.User || option.type === OPTION.Mentionable) {
+      const raw = values[option.name] || takeMention(OPTION.User);
+      if (!raw) continue;
+      const id = String(raw).match(/\d{15,22}/)?.[0];
+      const user = id
+        ? (message.mentions.users.get(id) || await message.client.users.fetch(id).catch(() => null))
+        : null;
+      if (!user) return { error: "Mention a valid member for " + option.name + "." };
+      values[option.name] = user;
+    } else if (option.type === OPTION.Channel) {
+      const raw = values[option.name] || takeMention(OPTION.Channel);
+      if (!raw) continue;
+      const id = String(raw).match(/\d{15,22}/)?.[0];
+      const channel = id
+        ? (message.mentions.channels.get(id) || await message.guild.channels.fetch(id).catch(() => null))
+        : null;
+      if (!channel) return { error: "Mention a channel for " + option.name + " using #channel." };
+      values[option.name] = channel;
+    } else if (option.type === OPTION.Attachment) {
+      const attachment = message.attachments.first();
+      if (!attachment) return { error: "This command needs an uploaded file. Use its slash command and attach the file there." };
+      values[option.name] = attachment;
+    }
   }
 
   let cursor = 0;
   for (let index = 0; index < selected.definitions.length; index += 1) {
     const option = selected.definitions[index];
-    if (Object.prototype.hasOwnProperty.call(values, option.name) || cursor >= positional.length) continue;
-    const isLastString = option.type === OPTION.String &&
-      !selected.definitions.slice(index + 1).some((next) => next.type === OPTION.String);
-    values[option.name] = isLastString ? positional.slice(cursor).join(" ") : positional[cursor];
-    cursor = isLastString ? positional.length : cursor + 1;
+    if (Object.prototype.hasOwnProperty.call(values, option.name)) continue;
+    if (cursor >= positional.length) continue;
+
+    if (option.type === OPTION.String) {
+      const laterStrings = selected.definitions.slice(index + 1)
+        .filter((next) => next.type === OPTION.String && values[next.name] === undefined);
+      const laterNumeric = selected.definitions.slice(index + 1)
+        .filter((next) => (next.type === OPTION.Integer || next.type === OPTION.Number) && values[next.name] === undefined);
+      let reserve = 0;
+      if (laterStrings.length === 0 && laterNumeric.length > 0 &&
+          /^-?\d+(?:\.\d+)?$/.test(positional[positional.length - 1])) reserve = 1;
+      const end = Math.max(cursor + 1, positional.length - reserve);
+      values[option.name] = positional.slice(cursor, end).join(" ");
+      cursor = end;
+    } else {
+      values[option.name] = positional[cursor];
+      cursor += 1;
+    }
   }
 
   for (const option of selected.definitions) {
@@ -82,20 +131,11 @@ async function parsePrefixArguments(definition, input, message) {
       const normalized = String(raw).toLowerCase();
       if (!["true", "false", "yes", "no"].includes(normalized)) return { error: option.name + " must be true or false." };
       values[option.name] = normalized === "true" || normalized === "yes";
-    } else if (option.type === OPTION.User || option.type === OPTION.Mentionable) {
+    } else if (option.type === OPTION.Role) {
       const id = String(raw).match(/\d{15,22}/)?.[0];
-      const user = id ? (message.mentions.users.get(id) || await message.client.users.fetch(id).catch(() => null)) : message.mentions.users.first();
-      if (!user) return { error: "Mention a valid member for " + option.name + "." };
-      values[option.name] = user;
-    } else if (option.type === OPTION.Channel) {
-      const id = String(raw).match(/\d{15,22}/)?.[0];
-      const channel = id ? (message.mentions.channels.get(id) || await message.guild.channels.fetch(id).catch(() => null)) : message.mentions.channels.first();
-      if (!channel) return { error: "Mention a channel for " + option.name + " using #channel." };
-      values[option.name] = channel;
-    } else if (option.type === OPTION.Attachment) {
-      const attachment = message.attachments.first();
-      if (!attachment) return { error: "This command needs an uploaded file. Use its slash command and attach the file there." };
-      values[option.name] = attachment;
+      const role = id ? message.guild.roles.cache.get(id) : null;
+      if (!role) return { error: "Mention a valid role for " + option.name + "." };
+      values[option.name] = role;
     }
   }
 
@@ -116,6 +156,7 @@ function createPrefixAdapter(message, parsed) {
     getUser: (name) => values[name] || null,
     getChannel: (name) => values[name] || null,
     getAttachment: (name) => values[name] || null,
+    getRole: (name) => values[name] || null,
   };
   const cleanPayload = (payload) => {
     if (typeof payload === "string") return payload;
