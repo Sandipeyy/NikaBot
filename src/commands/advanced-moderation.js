@@ -18,8 +18,8 @@ async function appeal(i,db) {
   if(message.length<20)return i.reply({content:"Please provide at least 20 characters.",ephemeral:true});
   const result=db.prepare("INSERT INTO appeals(guild_id,user_id,message,status,created_at) VALUES(?,?,?,'pending',?)").run(i.guildId,i.user.id,message,new Date().toISOString());
   await i.reply({content:"Appeal submitted. Reference: **#"+result.lastInsertRowid+"**.",ephemeral:true});
-  const channel=i.options.getChannel("channel");
-  if(channel?.isTextBased())await channel.send({embeds:[makeEmbed("New Moderation Appeal").setDescription(message).addFields({name:"Reference",value:"#"+result.lastInsertRowid,inline:true},{name:"Member",value:"<@"+i.user.id,inline:true})]});
+  const channel=process.env.APPEAL_CHANNEL_ID?await i.guild.channels.fetch(process.env.APPEAL_CHANNEL_ID).catch(()=>null):null;
+  if(channel?.isTextBased())await channel.send({embeds:[makeEmbed("New Moderation Appeal").setDescription(message).addFields({name:"Reference",value:"#"+result.lastInsertRowid,inline:true},{name:"Member",value:"<@"+i.user.id+">",inline:true})]});
   return;
  }
  if(!allowed(i,PermissionFlagsBits.ModerateMembers))return i.reply({content:"You need Moderate Members to review appeals.",ephemeral:true});
@@ -40,7 +40,7 @@ async function automodCreate(i) {
  if(!words.length||words.length>100)return i.reply({content:"Provide 1–100 comma-separated keywords.",ephemeral:true});
  const actions=[{type:AutoModerationActionType.BlockMessage}], channel=i.options.getChannel("alert_channel");
  if(channel)actions.push({type:AutoModerationActionType.SendAlertMessage,metadata:{channel:channel.id}});
- const rule=await i.guild.autoModerationRules.create({name:i.options.getString("name",true).slice(0,100),creatorId:i.user.id,eventType:AutoModerationRuleEventType.MessageSend,triggerType:AutoModerationRuleTriggerType.Keyword,triggerMetadata:{keywordFilter:words},actions,enabled:true});
+ const rule=await i.guild.autoModerationRules.create({name:i.options.getString("name",true).slice(0,100),eventType:AutoModerationRuleEventType.MessageSend,triggerType:AutoModerationRuleTriggerType.Keyword,triggerMetadata:{keywordFilter:words},actions,enabled:true});
  await i.reply({content:"Created AutoMod rule **"+rule.name+"** with "+words.length+" keyword(s).",ephemeral:true});
 }
 async function automodTest(i) {
@@ -58,7 +58,7 @@ async function raidcheck(i,db) {
 async function lockdown(i,db) {
  if(!allowed(i,PermissionFlagsBits.ManageChannels))return i.reply({content:"You need Manage Channels.",ephemeral:true});
  const target=i.options.getChannel("target",true), action=i.options.getString("action",true);
- if(target.type===ChannelType.GuildCategory)await target.children.fetch();
+ if(target.type===ChannelType.GuildCategory)await i.guild.channels.fetch();
  const channels=target.type===ChannelType.GuildCategory?[...target.children.cache.values()].filter(c=>c.isTextBased()):[target];
  if(!channels.length)return i.reply({content:"No text channels found in that target.",ephemeral:true});
  const everyone=i.guild.roles.everyone;let changed=0;
@@ -71,8 +71,9 @@ async function lockdown(i,db) {
   }else{
    const saved=db.prepare("SELECT overwrite_json FROM lockdown_snapshots WHERE guild_id=? AND channel_id=?").get(i.guildId,channel.id);if(!saved)continue;
    const snap=JSON.parse(saved.overwrite_json);
-   await channel.permissionOverwrites.edit(everyone,{SendMessages:null,SendMessagesInThreads:null,CreatePublicThreads:null,CreatePrivateThreads:null},{reason:"NikaBot lockdown lifted by "+i.user.tag});
-   await channel.permissionOverwrites.edit(everyone,{SendMessages:(BigInt(snap.deny)&(1n<<11n))!==0n?false:(BigInt(snap.allow)&(1n<<11n))!==0n?true:null},{reason:"Restore saved send-message permission"});
+   const permissions=[PermissionFlagsBits.SendMessages,PermissionFlagsBits.SendMessagesInThreads,PermissionFlagsBits.CreatePublicThreads,PermissionFlagsBits.CreatePrivateThreads];
+   const restored={};for(const [index,key] of ["SendMessages","SendMessagesInThreads","CreatePublicThreads","CreatePrivateThreads"].entries()){const bit=BigInt(permissions[index]);restored[key]=(BigInt(snap.deny)&bit)!==0n?false:(BigInt(snap.allow)&bit)!==0n?true:null;}
+   await channel.permissionOverwrites.edit(everyone,restored,{reason:"NikaBot lockdown lifted by "+i.user.tag});
    db.prepare("DELETE FROM lockdown_snapshots WHERE guild_id=? AND channel_id=?").run(i.guildId,channel.id);changed++;
   }
  }
@@ -90,7 +91,7 @@ async function modstats(i) {
 const commands=[
  {data:new SlashCommandBuilder().setName("modhistory").setDescription("View recent audit history for a member.").addUserOption(o=>o.setName("member").setDescription("Member").setRequired(true)),execute:modhistory},
  {data:new SlashCommandBuilder().setName("appeal").setDescription("Submit or review moderation appeals.")
-  .addSubcommand(s=>s.setName("submit").setDescription("Submit an appeal").addStringOption(o=>o.setName("message").setDescription("Explain why the action should be reviewed").setRequired(true).setMaxLength(1500)).addChannelOption(o=>o.setName("channel").setDescription("Optional staff review channel")))
+  .addSubcommand(s=>s.setName("submit").setDescription("Submit an appeal").addStringOption(o=>o.setName("message").setDescription("Explain why the action should be reviewed").setRequired(true).setMaxLength(1500)))
   .addSubcommand(s=>s.setName("list").setDescription("List pending appeals"))
   .addSubcommand(s=>s.setName("decide").setDescription("Accept or reject an appeal").addIntegerOption(o=>o.setName("id").setDescription("Appeal reference").setRequired(true).setMinValue(1)).addStringOption(o=>o.setName("decision").setDescription("Decision").setRequired(true).addChoices({name:"Accepted",value:"accepted"},{name:"Rejected",value:"rejected"}))),execute:appeal},
  {data:new SlashCommandBuilder().setName("automod").setDescription("Configure or test Discord AutoMod.")

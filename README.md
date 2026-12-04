@@ -19,9 +19,9 @@
 - /modstats days: — summarize recent audit-log activity by executor.
 
 ## Setup
-Requires Node.js 22. Configure BOT_TOKEN, CLIENT_ID, optional GUILD_ID, PREFIX=Nika and DATABASE_PATH in the host environment. Enable Server Members Intent and Message Content Intent in the Discord Developer Portal. Run npm install, npm run deploy, then npm start.
+Requires Node.js 22. Configure BOT_TOKEN, CLIENT_ID, optional GUILD_ID, PREFIX=Nika, DATABASE_PATH and optional APPEAL_CHANNEL_ID in the host environment. Enable Server Members Intent and Message Content Intent in the Discord Developer Portal. Run npm install, npm run deploy, then npm start.
 
-Permissions: View Audit Log for modhistory/modstats; Moderate Members for appeal review; Manage Server for AutoMod; Kick Members for raidcheck; Manage Channels for lockdown.
+Permissions: View Audit Log for modhistory/modstats; Moderate Members for appeal review; Manage Server for AutoMod; Kick Members for raidcheck; Manage Channels for lockdown. Configure APPEAL_CHANNEL_ID as a private staff channel if you want appeal submissions forwarded for review.
 
 ## Render free plan note
 Render free services use ephemeral local storage, so SQLite data can be lost after restart or redeploy. Free web services may also sleep when idle and are not a guaranteed always-on host for Discord gateway bots. Do not rely on local SQLite for permanent appeal records or lockdown recovery on this plan.

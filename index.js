@@ -13,10 +13,10 @@ client.on("messageCreate",async message=>{
  if(!message.guild||message.author.bot)return;
  recordMessage(db,message.guild.id,message.author.id,message.createdAt);
  if(!message.content.toLowerCase().startsWith(prefix.toLowerCase()))return;
- const input=message.content.slice(prefix.length).trim(),[name,...args]=input.split(/\\s+/),command=client.commands.get((name||"").toLowerCase());
+ const input=message.content.slice(prefix.length).trim(),[name,...args]=input.split(/\s+/),command=client.commands.get((name||"").toLowerCase());
  if(!command)return;
  if(command.data.name!=="serverpulse"&&command.data.name!=="activitymap"&&command.data.name!=="serverhealth"){await message.reply("Use the slash command /"+command.data.name+" for its options.");return;}
- const adapter={guild:message.guild,guildId:message.guild.id,options:{getUser:()=>message.mentions.users.first(),getInteger:()=>{const n=Number.parseInt(args.find(x=>/^\\d+$/.test(x)),10);return Number.isFinite(n)?n:null;}},reply:payload=>message.reply(payload)};
+ const adapter={guild:message.guild,guildId:message.guild.id,options:{getUser:()=>message.mentions.users.first(),getInteger:()=>{const n=Number.parseInt(args.find(x=>/^\d+$/.test(x)),10);return Number.isFinite(n)?n:null;}},reply:payload=>message.reply(payload)};
  try{await command.execute(adapter,db);}catch(error){console.error("Prefix command failed:",error);await message.reply("Something went wrong while running this command.");}
 });
 client.on("guildMemberAdd",m=>recordMemberEvent(db,m.guild.id,m.id,"join",new Date()));
