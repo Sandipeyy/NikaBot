@@ -2,13 +2,15 @@
   "name": "nikabot",
   "version": "2.0.0",
   "private": true,
-  "description": "NikaBot community tools",
+  "description": "Discord bot for server activity, moderation and community tools",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
     "deploy": "node deploy-commands.js"
   },
-  "engines": { "node": "22.x" },
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
     "better-sqlite3": "^11.10.0",
     "discord.js": "^14.22.1",

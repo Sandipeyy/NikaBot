@@ -1,48 +1,122 @@
 # NikaBot
 
-## Server intelligence
-- /serverpulse
-- /memberinsights member:
-- /inactive days:
-- /growthreport days:
-- /serverhealth
-- /activitymap
+NikaBot is a Discord bot built around server activity, moderation, and everyday community tools. It uses discord.js and can run as a small Node.js service.
 
-## Smart and accessibility features
-- /describe image: — image description (requires a vision-capable AI API).
-- /transcribe audio: — speech transcription (requires an audio transcription API).
-- /summarize — channel summary; has a local extractive fallback without AI.
-- /readaloud text: — generate an MP3 from text (requires a compatible text-to-speech API).
-- /explain term: — English dictionary definition, with optional AI fallback.
-- /detectlanguage text: — heuristic language identification.
+## Commands
 
-AI-powered features use an OpenAI-compatible API configured with AI_API_KEY and optional AI_API_BASE_URL/model variables. API usage may incur charges; Render hosting being free does not make third-party AI APIs free. The /summarize local fallback and /detectlanguage do not require an API key.
+### Server activity
+| Command | What it does |
+| --- | --- |
+| `/serverpulse` | Shows recent messages, active members, joins, and departures. |
+| `/memberinsights` | Looks up activity recorded for a member. |
+| `/inactive` | Lists members who have not sent a message during the selected period. |
+| `/growthreport` | Summarises recorded joins and departures. |
+| `/serverhealth` | Checks the bot's channel access and basic permissions. |
+| `/activitymap` | Shows which UTC hours have the most recorded messages. |
 
-## Community utilities
-- /remind add|list|cancel
-- /digest
-- /translate
-- /threadcreate
-- /suggest submit|list|review
-- /eventplan create|list|cancel
-- /rolebackup save|restore
+### Moderation
+| Command | What it does |
+| --- | --- |
+| `/modhistory` | Checks recent audit-log entries for a member. |
+| `/appeal` | Accepts appeals and lets staff review them. |
+| `/automod create` | Creates a Discord keyword AutoMod rule. |
+| `/automod test` | Tests text against the bot's configured keyword filters. |
+| `/raidcheck` | Checks recent joins for an unusual spike. |
+| `/lockdown` | Locks or unlocks a text channel or category. |
+| `/modstats` | Summarises recent moderation actions by staff member. |
 
-## Advanced moderation
-- /modhistory member: — recent Discord audit-log entries for a member.
-- /appeal submit message: — submit an appeal.
-- /appeal list and /appeal decide id: decision: — staff appeal queue.
-- /automod create name: keywords: alert_channel: — create a Discord keyword AutoMod rule.
-- /automod test text: — simulate text against configured keyword filters.
-- /raidcheck minutes: — inspect recorded joins for unusual volume.
-- /lockdown action: target: — lock or unlock a text channel/category.
-- /modstats days: — summarize recent audit-log activity by executor.
+### Community tools
+| Command | What it does |
+| --- | --- |
+| `/remind` | Adds, lists, or cancels reminders. |
+| `/digest` | Pulls together recent messages from a channel. |
+| `/translate` | Translates supplied text through a configured LibreTranslate service. |
+| `/threadcreate` | Starts a discussion thread. |
+| `/suggest` | Submits suggestions and lets staff review them. |
+| `/eventplan` | Creates, lists, and cancels scheduled events. |
+| `/rolebackup` | Saves and restores a member's assignable roles. |
 
-## Setup
-Requires Node.js 22. Configure BOT_TOKEN, CLIENT_ID, optional GUILD_ID, PREFIX=Nika, DATABASE_PATH and optional APPEAL_CHANNEL_ID in the host environment. Enable Server Members Intent and Message Content Intent in the Discord Developer Portal. Run npm install, npm run deploy, then npm start.
+### Accessibility and text tools
+| Command | What it does |
+| --- | --- |
+| `/describe` | Describes an uploaded image. |
+| `/transcribe` | Transcribes an uploaded audio file. |
+| `/summarize` | Summarises recent channel messages, with a local highlights fallback. |
+| `/readaloud` | Turns text or recent channel messages into an MP3. |
+| `/explain` | Looks up an English word or term. |
+| `/detectlanguage` | Makes a best-effort guess at the language of supplied text. |
 
-Permissions: View Audit Log for modhistory/modstats; Moderate Members for appeal review; Manage Server for AutoMod; Kick Members for raidcheck; Manage Channels for lockdown. Configure APPEAL_CHANNEL_ID as a private staff channel if you want appeal submissions forwarded for review. Set SUGGESTION_CHANNEL_ID to a channel for suggestion posts. Set LIBRETRANSLATE_URL (and optional LIBRETRANSLATE_API_KEY) to enable translation; translation is unavailable until configured.
+## Requirements
 
-## Render free plan note
-The app exposes GET /health so an external uptime monitor can send inbound requests and reduce idle spin-downs. Render free web services spin down after 15 minutes without inbound traffic, and wake-up takes about a minute. A monitor ping is not an uptime guarantee; Render may restart the service and free instances have a 750-hour monthly allowance. See https://render.com/docs/free.
+- Node.js 22
+- A Discord application and bot token
+- A SQLite-compatible runtime for `better-sqlite3`
 
-Render free filesystems are ephemeral: SQLite data can be lost on spin-down, restart or redeploy. This affects saved appeals and lockdown restore snapshots. Do not rely on those records for production moderation until a durable database is configured. Render's free Postgres also expires after 30 days, so it is not a permanent solution.
+Invite the bot with the permissions required by the commands you plan to use. Enable **Server Members Intent** and **Message Content Intent** in the Discord Developer Portal. The bot also needs access to the channels it should monitor.
+
+## Run locally
+
+1. Clone the repository and install dependencies:
+
+   ```sh
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env` and fill in at least `BOT_TOKEN` and `CLIENT_ID`.
+
+3. Register the slash commands:
+
+   ```sh
+   npm run deploy
+   ```
+
+4. Start the bot:
+
+   ```sh
+   npm start
+   ```
+
+For faster command updates while developing, set `GUILD_ID` to a test server ID. Leave it empty to register commands globally.
+
+## Configuration
+
+| Variable | Purpose |
+| --- | --- |
+| `BOT_TOKEN` | Discord bot token. |
+| `CLIENT_ID` | Discord application ID. |
+| `GUILD_ID` | Optional test server for guild-scoped command registration. |
+| `PREFIX` | Prefix for the text-command handler. Defaults to `Nika`. |
+| `DATABASE_PATH` | SQLite file path. Defaults to `./data/nikabot.sqlite`. |
+| `APPEAL_CHANNEL_ID` | Optional private channel for appeal notifications. |
+| `SUGGESTION_CHANNEL_ID` | Channel used for suggestion posts. |
+| `LIBRETRANSLATE_URL` | LibreTranslate instance URL. Required for translation. |
+| `LIBRETRANSLATE_API_KEY` | Optional key for the selected translation instance. |
+| `AI_API_KEY` | API key for compatible image, audio, and text services. |
+| `AI_API_BASE_URL` | API base URL. Defaults to the OpenAI API. |
+| `AI_CHAT_MODEL` | Chat model used by text features. |
+| `AI_VISION_MODEL` | Optional model for image descriptions. |
+| `AI_TRANSCRIPTION_MODEL` | Speech-to-text model. Defaults to `whisper-1`. |
+| `AI_TTS_MODEL` | Text-to-speech model. Defaults to `tts-1`. |
+| `AI_TTS_VOICE` | Voice used for generated speech. Defaults to `alloy`. |
+
+The image description, transcription, and read-aloud commands need a provider that supports the relevant endpoint. Those services may charge for usage. The dictionary lookup and language guesser work without an API key; `/summarize` also has a local highlights mode.
+
+## Permissions
+
+Some commands need additional server permissions:
+
+- **View Audit Log** — `/modhistory` and `/modstats`
+- **Manage Server** — creating AutoMod rules
+- **Manage Channels** — `/lockdown`
+- **Manage Roles** — `/rolebackup`
+- **Manage Events** — creating and cancelling scheduled events
+- **Kick Members** — `/raidcheck`
+- **View Channel** and **Read Message History** — commands that inspect channel messages
+
+Give the bot only the permissions it needs. Staff-only actions should be used in channels with appropriate access controls.
+
+## Hosting on Render
+
+The service exposes a `GET /health` endpoint for health checks. Render's free web services can spin down when idle, so the bot may take time to wake and is not guaranteed to stay connected around the clock.
+
+The SQLite database is stored on the service filesystem by default. Render free instances use ephemeral storage, which means data can be lost after a restart or redeploy. This matters for reminders, appeals, role backups, and lockdown snapshots. Use durable external storage before relying on those records in a live server. A health-check ping does not make ephemeral data persistent.
