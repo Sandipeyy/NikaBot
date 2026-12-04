@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const game = require('../src/features/games/baghchal');
+const game = require('../src/features/games/baghchal-engine');
 
 const state = game.initialState();
 assert.equal(state.board.length, 25);
@@ -32,5 +32,4 @@ assert.ok(game.legalMoves(placement, 5, 'g').length > 0);
 assert.equal(game.linked(0, 6), true);
 assert.equal(game.linked(1, 7), false);
 assert.equal(game.linked(12, 6), true);
-
 console.log('Bagh-Chal rules tests passed.');
