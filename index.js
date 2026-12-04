@@ -30,6 +30,7 @@ const commands = [
   ...require('./src/features/community/welcome').commands,
   ...require('./src/features/economy/games').commands,
   ...require('./src/features/economy/pets').commands,
+  ...require('./src/features/games/baghchal').commands,
   ...require('./src/core/upgrades').commands,
   ...require('./src/features/moderation/logging').commands,
   ...require('./src/features/moderation/honeypot').commands,
@@ -130,6 +131,10 @@ client.once('ready', async () => {
     30000,
   );
   setInterval(
+    () => require('./src/features/games/baghchal').tick(client).catch(e => console.error('[baghchal]', e.message)),
+    60000,
+  );
+  setInterval(
     () => require('./src/commands/slash/community').tick(client).catch(e => console.error('[tick]', e.message)),
     15000,
   );
@@ -177,6 +182,8 @@ const gate = uid => {
 const release = uid => busy.delete(uid);
 
 client.on('interactionCreate', async (i) => {
+  if (i.guildId && i.customId?.startsWith('bc:'))
+    return require('./src/features/games/baghchal').handleComponent(i).catch(console.error);
   if (i.guildId && i.customId?.startsWith('ver:'))
     return require('./src/features/moderation/verification').handleComponent(i).catch(console.error);
   if (i.guildId && i.customId?.startsWith('conf:'))

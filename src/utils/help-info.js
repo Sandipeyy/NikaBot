@@ -32,6 +32,7 @@ const PREFIX_CMDS = [
   'coinflip',
   'wheel',
   'lottery',
+  'baghchal',
 ];
 const arg = o => o.required ? `<${o.name}>` : `[${o.name}]`;
 const lines = opts =>

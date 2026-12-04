@@ -8,6 +8,7 @@ const ALIASES = {
   rl: 'roulette',
   rou: 'roulette',
   ttt: 'tictactoe',
+  bc: 'baghchal',
   wh: 'wheel',
   cs: 'crash',
   lot: 'lottery',

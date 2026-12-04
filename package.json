@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node boot.js",
     "check": "node scripts/check.js",
-    "test": "node scripts/test-command-registry.js && npm run check"
+    "test": "node scripts/test-command-registry.js && node scripts/test-baghchal.js && npm run check"
   },
   "engines": {
     "node": "22.x"

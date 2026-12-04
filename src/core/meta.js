@@ -14,7 +14,7 @@ module.exports = {
   Pets: ['hunt', 'zoo', 'sell', 'battle', 'crate', 'pray', 'curse', 'pet'],
   Gambling: ['coinflip', 'slots', 'roulette', 'blackjack', 'wheel', 'crash', 'lottery'],
   Leveling: ['rank', 'levels'],
-  Games: ['tictactoe', 'trivia', 'rps', '8ball', 'dice'],
+  Games: ['tictactoe', 'trivia', 'rps', '8ball', 'dice', 'baghchal'],
   Fun: ['meme', 'joke', 'fact'],
   Reactions: ['hug', 'kiss', 'pat', 'slap', 'dance', 'cry'],
   Lookup: ['weather', 'define', 'wiki', 'translate', 'github'],
