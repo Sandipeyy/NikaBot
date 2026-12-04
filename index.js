@@ -17,6 +17,7 @@ const {
   REST,
   Routes,
   PermissionFlagsBits,
+  Partials,
 } = require('discord.js');
 const store = require('./src/core/database');
 const commands = [
@@ -33,6 +34,14 @@ const commands = [
   ...require('./src/features/moderation/honeypot').commands,
   ...require('./src/features/moderation/verification').commands,
   ...require('./src/features/community/confession').commands,
+  ...require('./src/features/community/afk').commands,
+  ...require('./src/features/community/birthdays').commands,
+  ...require('./src/features/community/tickets').commands,
+  ...require('./src/features/community/suggestions').commands,
+  ...require('./src/features/community/starboard').commands,
+  ...require('./src/features/community/reaction-roles').commands,
+  ...require('./src/features/moderation/raid-mode').commands,
+  ...require('./src/features/moderation/cases').commands,
   require('./src/features/moderation/nsfw').command,
 ];
 const validateCommands = require('./src/utils/validate-commands');
@@ -73,7 +82,9 @@ const client = new Client({
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.GuildModeration,
+    GatewayIntentBits.GuildMessageReactions,
   ],
+  partials: [Partials.Message, Partials.Channel, Partials.Reaction],
 });
 client.commandList = commands;
 
@@ -121,6 +132,10 @@ client.once('ready', async () => {
     () => require('./src/commands/slash/community').tick(client).catch(e => console.error('[tick]', e.message)),
     15000,
   );
+  setInterval(
+    () => require('./src/features/community/birthdays').tick(client).catch(e => console.error('[birthdays]', e.message)),
+    60000,
+  );
   require('./src/features/community/temporary-voice').cleanup(client);
   monitor.start(client);
   require('./src/utils/icon-emoji').setup(client).catch(e =>
@@ -165,6 +180,12 @@ client.on('interactionCreate', async (i) => {
     return require('./src/features/moderation/verification').handleComponent(i).catch(console.error);
   if (i.guildId && i.customId?.startsWith('conf:'))
     return require('./src/features/community/confession').handleComponent(i).catch(console.error);
+  if (i.guildId && i.customId?.startsWith('tk:'))
+    return require('./src/features/community/tickets').handleComponent(i).catch(console.error);
+  if (i.guildId && i.customId?.startsWith('sg:'))
+    return require('./src/features/community/suggestions').handleComponent(i).catch(console.error);
+  if (i.guildId && i.customId?.startsWith('rr:'))
+    return require('./src/features/community/reaction-roles').handleComponent(i).catch(console.error);
   if (i.guildId && i.customId?.startsWith('mu:'))
     return require('./src/features/music/music').handleButton(i).catch(console.error);
   if (i.isStringSelectMenu?.() && i.customId === 'help:menu')
@@ -285,7 +306,7 @@ client.on('messageCreate', m => {
   if (m.author.bot || !m.guild) return;
   const S = store.settings(m.guild.id);
   if (require('./src/features/moderation/honeypot').check(m, S)) return;
-  const why = automod(m, S);
+  const why = require('./src/features/moderation/automod').check(m, S) || automod(m, S);
 
   if (why) {
     m.delete().catch(() => {});
@@ -302,6 +323,7 @@ client.on('messageCreate', m => {
     return;
   }
 
+  require('./src/features/community/afk').check(m);
   const c = m.content.toLowerCase().trim();
   const pfx = S.prefix || PREFIX;
 
@@ -341,6 +363,8 @@ client.on('voiceStateUpdate', (o, n) => {
 
 require('./src/features/music/music').init(client);
 require('./src/features/moderation/logging').listen(client);
+require('./src/features/community/starboard').listen(client);
+require('./src/features/moderation/raid-mode').listen(client);
 process.on('unhandledRejection', e => console.error('[unhandledRejection]', e));
 process.on('uncaughtException', e => console.error('[uncaughtException]', e));
 client.on('error', e => console.error('[client]', e)).on(
