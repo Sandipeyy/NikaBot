@@ -736,3 +736,14 @@ h1 span,h2 span {
 }
 
 }
+
+
+/* Keep preview labels distinct from real service health. */
+.preview-live,
+.status-label {
+  color: #aaa7b3;
+}
+
+.status-indicator {
+  background: #8e899a;
+}
