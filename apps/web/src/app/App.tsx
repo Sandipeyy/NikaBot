@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   Sparkles,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -58,7 +57,7 @@ function FeatureCard({
   title,
   description,
 }: {
-  icon: LucideIcon;
+  icon: typeof AudioLines;
   title: string;
   description: string;
 }) {
