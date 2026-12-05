@@ -11,12 +11,15 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import CommandsPage from "./CommandsPage";
+import StatusPage from "./StatusPage";
+
+const path = window.location.pathname.replace(/\/+$/, "") || "/";
 
 const navigation = [
-  { label: "Home", href: "#home" },
-  { label: "Features", href: "#features" },
+  { label: "Home", href: "/" },
+  { label: "Features", href: "/#features" },
   { label: "Commands", href: "/commands" },
-  { label: "Status", href: "#status" },
+  { label: "Status", href: "/status" },
 ];
 
 const features = [
@@ -42,7 +45,7 @@ const features = [
 
 function Brand() {
   return (
-    <a className="brand" href="#home" aria-label="NikaBot home">
+    <a className="brand" href="/" aria-label="NikaBot home">
       <span className="brand-mark">
         <Bot size={21} strokeWidth={2.1} />
       </span>
@@ -182,17 +185,16 @@ function Header() {
         ))}
       </nav>
 
-      <a className="nav-cta" href="#dashboard">
-        Dashboard preview <ArrowUpRight size={15} />
+      <a className="nav-cta" href="/status">
+        Service status <ArrowUpRight size={15} />
       </a>
     </header>
   );
 }
 
 export default function App() {
-  if (window.location.pathname.replace(/\/+$/, "") === "/commands") {
-    return <CommandsPage />;
-  }
+  if (path === "/commands") return <CommandsPage />;
+  if (path === "/status") return <StatusPage />;
 
   return (
     <div className="site-shell" id="home">
@@ -221,7 +223,7 @@ export default function App() {
               <button className="button button-primary" type="button" disabled>
                 Invite link coming soon
               </button>
-              <a className="button button-secondary" href="#commands">
+              <a className="button button-secondary" href="/commands">
                 <Command size={16} />
                 Explore commands
               </a>
@@ -266,12 +268,12 @@ export default function App() {
               <span>Ready when you are.</span>
             </h2>
             <p>
-              Search the full command list, browse by category and see the
+              Search the command list, browse by category and see the
               slash or text syntax before you use a command.
             </p>
           </div>
           <a className="button button-secondary" href="/commands">
-            Browse all commands <ArrowUpRight size={16} />
+            Browse commands <ArrowUpRight size={16} />
           </a>
         </section>
 
@@ -309,8 +311,7 @@ export default function App() {
             </p>
             <span className="coming-soon">Dashboard access is in development</span>
             <small>
-              Settings will only become available when their server-side
-              controls are ready.
+              Server settings will appear here as they become available.
             </small>
           </div>
         </section>
@@ -320,15 +321,12 @@ export default function App() {
             <span className="section-kicker">SERVICE STATUS</span>
             <h2>Clear updates, <span>when they matter.</span></h2>
             <p>
-              Live service information will appear here after monitoring is
-              connected. No uptime figures or online indicators are shown
-              until they can be verified.
+              Check the current state of NikaBot and the website.
             </p>
           </div>
-          <span className="status-pending">
-            <i />
-            Monitoring not connected
-          </span>
+          <a className="button button-secondary" href="/status">
+            View status <ArrowUpRight size={15} />
+          </a>
         </section>
 
         <section className="bottom-cta" id="invite">
@@ -343,7 +341,6 @@ export default function App() {
           <button className="button button-primary" type="button" disabled>
             Invite link coming soon
           </button>
-          <small>The official invite will be added before launch.</small>
         </section>
       </main>
 
@@ -351,9 +348,9 @@ export default function App() {
         <Brand />
         <span>Made for communities, with care.</span>
         <div>
-          <a href="#features">Features</a>
+          <a href="/#features">Features</a>
           <a href="/commands">Commands</a>
-          <a href="#status">Status</a>
+          <a href="/status">Status</a>
         </div>
         <small>© {new Date().getFullYear()} NikaBot</small>
       </footer>

@@ -5,3 +5,8 @@ workers_dev = true
 
 [vars]
 APP_NAME = "NikaBot"
+
+# Create a KV namespace in Cloudflare and add its ID here.
+# [[kv_namespaces]]
+# binding = "STATUS_KV"
+# id = "YOUR_KV_NAMESPACE_ID"
