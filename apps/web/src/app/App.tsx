@@ -1,92 +1,355 @@
-import { ArrowUpRight, AudioLines, Bot, Command, Gauge, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  AudioLines,
+  Bot,
+  Command,
+  Gauge,
+  Menu,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 
-const links = [
+const navigation = [
   { label: "Home", href: "#home" },
   { label: "Features", href: "#features" },
   { label: "Commands", href: "#commands" },
-  { label: "Status", href: "#status" }
+  { label: "Status", href: "#status" },
 ];
 
 const features = [
-  { icon: AudioLines, title: "Music, together", text: "Bring your community together with a smooth, easy-to-use listening experience." },
-  { icon: ShieldCheck, title: "Server protection", text: "Practical moderation and safety tools to help keep conversations healthy." },
-  { icon: Gauge, title: "Community tools", text: "Give your members more ways to participate, discover and have fun." }
+  {
+    icon: AudioLines,
+    title: "Music, together",
+    description:
+      "Bring your community together with a smooth, easy-to-use listening experience.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Server protection",
+    description:
+      "Practical moderation and safety tools to help keep conversations healthy.",
+  },
+  {
+    icon: Gauge,
+    title: "Community tools",
+    description:
+      "Give your members more ways to participate, discover and have fun.",
+  },
 ];
 
-export default function App() {
+function Brand() {
+  return (
+    <a className="brand" href="#home" aria-label="NikaBot home">
+      <span className="brand-mark">
+        <Bot size={21} strokeWidth={2.1} />
+      </span>
+      <span>
+        Nika<span className="brand-light">Bot</span>
+      </span>
+    </a>
+  );
+}
+
+function FeatureCard({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: typeof AudioLines;
+  title: string;
+  description: string;
+}) {
+  return (
+    <article className="feature-card">
+      <span className="feature-icon">
+        <Icon size={20} />
+      </span>
+      <h3>{title}</h3>
+      <p>{description}</p>
+      <span className="card-arrow" aria-hidden="true">
+        <ArrowUpRight size={17} />
+      </span>
+    </article>
+  );
+}
+
+function ProductPreview() {
+  return (
+    <div className="hero-visual" aria-label="NikaBot product preview">
+      <div className="orb orb-one" aria-hidden="true" />
+      <div className="orb orb-two" aria-hidden="true" />
+
+      <div className="preview-window">
+        <div className="preview-head">
+          <span className="window-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>nikabot / overview</span>
+          <span className="preview-live">PREVIEW</span>
+        </div>
+
+        <div className="preview-body">
+          <div className="preview-greeting">
+            <div className="preview-avatar">
+              <Bot size={25} />
+            </div>
+            <div>
+              <small>YOUR COMMUNITY ASSISTANT</small>
+              <strong>NikaBot</strong>
+            </div>
+          </div>
+
+          <div className="preview-status">
+            <span className="status-indicator" />
+            Product interface preview
+            <span className="status-label">CONCEPT</span>
+          </div>
+
+          <div className="preview-cards">
+            <div>
+              <AudioLines />
+              <small>LISTEN</small>
+              <b>Music</b>
+            </div>
+            <div>
+              <ShieldCheck />
+              <small>PROTECT</small>
+              <b>Safety</b>
+            </div>
+            <div>
+              <Gauge />
+              <small>GROW</small>
+              <b>Community</b>
+            </div>
+          </div>
+
+          <div className="preview-bottom">
+            <span>Built around your community</span>
+            <span aria-hidden="true">↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="float-note">
+        <span className="float-icon">
+          <Sparkles size={16} />
+        </span>
+        <span>
+          <b>One bot.</b>
+          <small>More ways to connect.</small>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
+    <header className="topbar">
+      <Brand />
+
+      <button
+        className="menu-toggle"
+        type="button"
+        onClick={() => setMenuOpen((open) => !open)}
+        aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+        aria-expanded={menuOpen}
+        aria-controls="site-navigation"
+      >
+        {menuOpen ? <X /> : <Menu />}
+      </button>
+
+      <nav
+        className={menuOpen ? "nav nav-open" : "nav"}
+        id="site-navigation"
+        aria-label="Main navigation"
+      >
+        {navigation.map((item) => (
+          <a
+            key={item.label}
+            href={item.href}
+            onClick={() => setMenuOpen(false)}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <a className="nav-cta" href="#dashboard">
+        Dashboard preview <ArrowUpRight size={15} />
+      </a>
+    </header>
+  );
+}
+
+export default function App() {
+  return (
     <div className="site-shell" id="home">
-      <header className="topbar">
-        <a className="brand" href="#home" aria-label="NikaBot home">
-          <span className="brand-mark"><Bot size={21} strokeWidth={2.1} /></span>
-          <span>Nika<span className="brand-light">Bot</span></span>
-        </a>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">
-          {menuOpen ? <X /> : <Menu />}
-        </button>
-        <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {links.map(link => <a key={link.label} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</a>)}
-        </nav>
-        <a className="nav-cta" href="#dashboard">Open dashboard <ArrowUpRight size={15} /></a>
-      </header>
+      <Header />
 
       <main>
         <section className="hero">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot" /> MADE FOR YOUR COMMUNITY</div>
-            <h1>Your Discord,<br /><span>better together.</span></h1>
-            <p className="hero-description">One thoughtful bot for the moments, conversations and communities that make your server yours.</p>
-            <div className="hero-actions">
-              <a className="button button-primary" href="#invite">Add to Discord <ArrowUpRight size={17} /></a>
-              <a className="button button-secondary" href="#commands"><Command size={16} /> Explore commands</a>
+            <div className="eyebrow">
+              <span className="eyebrow-dot" />
+              MADE FOR YOUR COMMUNITY
             </div>
-            <div className="hero-footnote"><Sparkles size={14} /> Music, moderation and community tools in one place.</div>
+
+            <h1>
+              Your Discord,
+              <br />
+              <span>better together.</span>
+            </h1>
+
+            <p className="hero-description">
+              One thoughtful bot for the moments, conversations and
+              communities that make your server yours.
+            </p>
+
+            <div className="hero-actions">
+              <button className="button button-primary" type="button" disabled>
+                Invite link coming soon
+              </button>
+              <a className="button button-secondary" href="#commands">
+                <Command size={16} />
+                Explore commands
+              </a>
+            </div>
+
+            <div className="hero-footnote">
+              <Sparkles size={14} />
+              Music, moderation and community tools in one place.
+            </div>
           </div>
 
-          <div className="hero-visual" aria-label="NikaBot product preview">
-            <div className="orb orb-one" />
-            <div className="orb orb-two" />
-            <div className="preview-window">
-              <div className="preview-head"><span className="window-dots"><i /><i /><i /></span><span>nikabot / overview</span><span className="preview-live"><i /> READY</span></div>
-              <div className="preview-body">
-                <div className="preview-greeting"><div className="preview-avatar"><Bot size={25} /></div><div><small>YOUR COMMUNITY ASSISTANT</small><strong>NikaBot</strong></div></div>
-                <div className="preview-status"><span className="status-indicator" /> Designed for your server <span className="status-label">ONLINE</span></div>
-                <div className="preview-cards">
-                  <div><AudioLines /><small>LISTEN</small><b>Music</b></div>
-                  <div><ShieldCheck /><small>PROTECT</small><b>Safety</b></div>
-                  <div><Gauge /><small>GROW</small><b>Community</b></div>
-                </div>
-                <div className="preview-bottom"><span>Built around your community</span><span>↗</span></div>
-              </div>
-            </div>
-            <div className="float-note"><span className="float-icon"><Sparkles size={16} /></span><span><b>One bot.</b><small>More ways to connect.</small></span></div>
-          </div>
+          <ProductPreview />
         </section>
 
         <section className="feature-section" id="features">
-          <div className="section-heading"><span className="section-kicker">THE ESSENTIALS</span><h2>Everything your server needs.<br /><span>Nothing it doesn't.</span></h2><p>Useful tools, brought together in one calm and capable experience.</p></div>
+          <div className="section-heading">
+            <span className="section-kicker">THE ESSENTIALS</span>
+            <h2>
+              Everything your server needs.
+              <br />
+              <span>Nothing it doesn't.</span>
+            </h2>
+            <p>
+              Useful tools, brought together in one calm and capable
+              experience.
+            </p>
+          </div>
+
           <div className="feature-grid">
-            {features.map(({ icon: Icon, title, text }) => <article className="feature-card" key={title}><span className="feature-icon"><Icon size={20} /></span><h3>{title}</h3><p>{text}</p><span className="card-arrow"><ArrowUpRight size={17} /></span></article>)}
+            {features.map((feature) => (
+              <FeatureCard key={feature.title} {...feature} />
+            ))}
           </div>
         </section>
 
         <section className="command-strip" id="commands">
-          <div><span className="section-kicker">GET TO KNOW NIKA</span><h2>Simple to use.<br /><span>Ready when you are.</span></h2><p>Explore the command directory to see what NikaBot can do in your server.</p></div>
-          <a className="button button-secondary" href="/commands">Browse commands <ArrowUpRight size={16} /></a>
+          <div>
+            <span className="section-kicker">GET TO KNOW NIKA</span>
+            <h2>
+              Simple to use.
+              <br />
+              <span>Ready when you are.</span>
+            </h2>
+            <p>
+              The command directory is being put together. It will show
+              available commands, descriptions and usage examples.
+            </p>
+          </div>
+          <span className="coming-soon">Command directory — coming next</span>
         </section>
 
         <section className="dashboard-callout" id="dashboard">
-          <div className="dashboard-art"><div className="dash-card"><div className="dash-top"><span /> SERVER SETTINGS <span className="dash-tag">PREVIEW</span></div><div className="dash-line wide" /><div className="dash-line" /><div className="dash-toggle-row"><span>Welcome messages</span><i /></div><div className="dash-toggle-row"><span>Community safety</span><i /></div></div></div>
-          <div className="dashboard-copy"><span className="section-kicker">YOUR SERVER, YOUR SETTINGS</span><h2>A dashboard that<br /><span>puts you in control.</span></h2><p>Manage your NikaBot experience from one place. Sign in with Discord and configure the features your server uses.</p><a className="button button-primary" href="/dashboard">Open dashboard <ArrowUpRight size={16} /></a><small>Dashboard access and settings will roll out in stages.</small></div>
+          <div className="dashboard-art" aria-hidden="true">
+            <div className="dash-card">
+              <div className="dash-top">
+                <span />
+                SERVER SETTINGS
+                <span className="dash-tag">PREVIEW</span>
+              </div>
+              <div className="dash-line wide" />
+              <div className="dash-line" />
+              <div className="dash-toggle-row">
+                <span>Welcome messages</span>
+                <i />
+              </div>
+              <div className="dash-toggle-row">
+                <span>Community safety</span>
+                <i />
+              </div>
+            </div>
+          </div>
+
+          <div className="dashboard-copy">
+            <span className="section-kicker">YOUR SERVER, YOUR SETTINGS</span>
+            <h2>
+              A dashboard that
+              <br />
+              <span>puts you in control.</span>
+            </h2>
+            <p>
+              Manage your NikaBot experience from one place. Sign in with
+              Discord and configure the features your server uses.
+            </p>
+            <span className="coming-soon">Dashboard access is in development</span>
+            <small>
+              Settings will only become available when their server-side
+              controls are ready.
+            </small>
+          </div>
         </section>
 
-        <section className="bottom-cta" id="invite"><div className="cta-mark"><Bot size={25} /></div><span className="section-kicker">LET'S MAKE YOUR SERVER BETTER</span><h2>Make room for <span>more good moments.</span></h2><p>Bring NikaBot into your community.</p><a className="button button-primary" href="https://discord.com/oauth2/authorize" target="_blank" rel="noreferrer">Add to Discord <ArrowUpRight size={16} /></a><small>Invite configuration will be connected before launch.</small></section>
+        <section className="status-preview" id="status">
+          <div>
+            <span className="section-kicker">SERVICE STATUS</span>
+            <h2>Clear updates, <span>when they matter.</span></h2>
+            <p>
+              Live service information will appear here after monitoring is
+              connected. No uptime figures or online indicators are shown
+              until they can be verified.
+            </p>
+          </div>
+          <span className="status-pending">
+            <i />
+            Monitoring not connected
+          </span>
+        </section>
+
+        <section className="bottom-cta" id="invite">
+          <div className="cta-mark">
+            <Bot size={25} />
+          </div>
+          <span className="section-kicker">LET'S MAKE YOUR SERVER BETTER</span>
+          <h2>
+            Make room for <span>more good moments.</span>
+          </h2>
+          <p>Bring NikaBot into your community.</p>
+          <button className="button button-primary" type="button" disabled>
+            Invite link coming soon
+          </button>
+          <small>The official invite will be added before launch.</small>
+        </section>
       </main>
 
-      <footer className="footer"><a className="brand" href="#home"><span className="brand-mark"><Bot size={19} /></span><span>Nika<span className="brand-light">Bot</span></span></a><span>Made for communities, with care.</span><div><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="#support">Support</a></div><small>© {new Date().getFullYear()} NikaBot</small></footer>
+      <footer className="footer">
+        <Brand />
+        <span>Made for communities, with care.</span>
+        <div>
+          <a href="#features">Features</a>
+          <a href="#commands">Commands</a>
+          <a href="#status">Status</a>
+        </div>
+        <small>© {new Date().getFullYear()} NikaBot</small>
+      </footer>
     </div>
   );
 }
