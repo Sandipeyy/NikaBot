@@ -1073,7 +1073,7 @@ export const commands: BotCommand[] = [
   },
   {
     "name": "honeypot",
-    "description": "Use this command to honeypot.",
+    "description": "Configure the server’s honeypot protection.",
     "category": "Protection",
     "slash": false,
     "prefix": true,

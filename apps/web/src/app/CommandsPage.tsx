@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
 import { commandCategories, commands, type CommandCategory } from "./commands";
 
@@ -8,6 +8,21 @@ export default function CommandsPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"All" | CommandCategory>("All");
   const [mode, setMode] = useState<CommandMode>("all");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const isTyping = target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName || "");
+      if (event.key === "/" && !isTyping) {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
 
   const filteredCommands = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -54,6 +69,7 @@ export default function CommandsPage() {
           <div className="command-search">
             <Search size={18} />
             <input
+              ref={searchRef}
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
