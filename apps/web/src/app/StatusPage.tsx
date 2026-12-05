@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 type ServiceState = "operational" | "degraded" | "outage" | "unknown";
 
