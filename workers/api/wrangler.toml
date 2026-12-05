@@ -1,0 +1,7 @@
+name = "nikabot-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-30"
+workers_dev = true
+
+[vars]
+APP_NAME = "NikaBot"

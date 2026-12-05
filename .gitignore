@@ -1,19 +1,8 @@
-# Secrets and local environment
+node_modules/
+dist/
 .env
 .env.*
 !.env.example
-
-# Dependencies and generated runtime files
-node_modules/
+.wrangler/
+.DS_Store
 *.log
-.cmdhash
-
-# SQLite database files (keep data/changelog.json tracked)
-*.db
-*.db-*
-*.sqlite
-*.sqlite-*
-
-# Downloaded music binaries / runtime cache
-bin/
-.cache/
