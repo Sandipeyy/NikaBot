@@ -987,3 +987,6 @@ h1 span,h2 span {
   .dashboard-account { align-items:flex-start; }
   .dashboard-logout { flex-shrink:0; }
 }
+
+.dashboard-guild:disabled { opacity:.48; cursor:not-allowed; }
+.dashboard-guild:disabled:hover { border-color:var(--line); background:rgba(255,255,255,.018); }

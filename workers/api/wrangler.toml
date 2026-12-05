@@ -13,6 +13,7 @@ DISCORD_REDIRECT_URI = "https://your-worker.workers.dev/auth/callback"
 binding = "DB"
 database_name = "nikabot"
 database_id = "REPLACE_WITH_CLOUDFLARE_D1_ID"
+migrations_dir = "migrations"
 
 [[kv_namespaces]]
 binding = "STATUS_KV"
