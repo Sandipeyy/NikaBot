@@ -938,3 +938,52 @@ h1 span,h2 span {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+
+.dashboard-page { min-height:100vh; display:flex; flex-direction:column; }
+.dashboard-header,.dashboard-footer { width:min(100% - 48px,1120px); margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+.dashboard-header { height:82px; border-bottom:1px solid var(--line); }
+.dashboard-main { width:min(100% - 48px,820px); margin:0 auto; padding:70px 0 90px; flex:1; }
+.dashboard-heading { margin-bottom:32px; }
+.dashboard-heading h1 { margin:17px 0 9px; font-size:clamp(40px,6vw,58px); }
+.dashboard-heading p { color:var(--muted); font-size:14px; }
+.dashboard-signin { display:flex; flex-direction:column; align-items:flex-start; padding:30px; border:1px solid var(--line); border-radius:14px; background:#17171d; }
+.dashboard-signin-icon { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; background:rgba(169,154,232,.12); color:var(--purple2); }
+.dashboard-signin h2 { margin:22px 0 8px; font:700 19px Manrope,sans-serif; letter-spacing:-.5px; }
+.dashboard-signin p { color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:20px; }
+.dashboard-message { padding:22px; border:1px solid var(--line); border-radius:12px; background:#17171d; color:var(--muted); font-size:13px; }
+.dashboard-error { color:#dfa1a1; }
+.dashboard-account { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:16px 18px; border:1px solid var(--line); border-radius:12px; background:#17171d; }
+.dashboard-user { display:flex; align-items:center; gap:12px; min-width:0; }
+.dashboard-user img,.dashboard-user>span { width:40px; height:40px; border-radius:50%; object-fit:cover; background:#373143; display:grid; place-items:center; }
+.dashboard-user strong,.dashboard-user small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dashboard-user strong { font-size:13px; }
+.dashboard-user small { margin-top:4px; color:var(--muted); font-size:11px; }
+.dashboard-logout,.dashboard-retry { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:8px; padding:9px 11px; background:transparent; color:#c7c2d0; font-size:11px; cursor:pointer; }
+.dashboard-list-heading { margin:32px 0 14px; }
+.dashboard-list-heading h2 { margin:0 0 5px; font:700 17px Manrope,sans-serif; letter-spacing:-.4px; }
+.dashboard-list-heading p { margin:0; color:var(--muted); font-size:11px; }
+.dashboard-guild-list { display:grid; gap:9px; }
+.dashboard-guild { width:100%; display:flex; align-items:center; gap:13px; padding:13px 15px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.018); color:#f2f1f5; text-align:left; cursor:pointer; transition:border-color .18s,background .18s; }
+.dashboard-guild:hover,.dashboard-guild.selected { border-color:rgba(190,174,246,.4); background:rgba(169,154,232,.07); }
+.guild-avatar { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; overflow:hidden; border-radius:12px; background:#272431; color:#c5b7f5; }
+.guild-avatar img { width:100%; height:100%; object-fit:cover; }
+.guild-details { min-width:0; flex:1; }
+.guild-details strong,.guild-details small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.guild-details strong { font-size:13px; }
+.guild-details small { margin-top:5px; color:var(--muted); font-size:10px; }
+.guild-select { color:#a99ae8; }
+.dashboard-selection { margin-top:16px; padding:16px 18px; border:1px solid rgba(169,154,232,.22); border-radius:11px; background:rgba(169,154,232,.055); }
+.dashboard-selection strong { font-size:12px; }
+.dashboard-selection p { margin:5px 0 0; color:var(--muted); font-size:11px; line-height:1.6; }
+.dashboard-retry { margin-top:14px; }
+.dashboard-footer { min-height:74px; border-top:1px solid var(--line); color:var(--muted); font-size:10px; }
+.dashboard-footer a { color:#f2f1f5; font-weight:700; }
+@media (max-width:560px) {
+  .dashboard-header,.dashboard-footer { width:calc(100% - 34px); }
+  .dashboard-header { height:68px; }
+  .dashboard-main { width:calc(100% - 34px); padding:46px 0 60px; }
+  .dashboard-signin { padding:22px; }
+  .dashboard-account { align-items:flex-start; }
+  .dashboard-logout { flex-shrink:0; }
+}

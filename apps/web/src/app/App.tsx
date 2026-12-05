@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import CommandsPage from "./CommandsPage";
 import StatusPage from "./StatusPage";
+import DashboardPage from "./DashboardPage";
 
 const path = window.location.pathname.replace(/\/+$/, "") || "/";
 
@@ -195,6 +196,7 @@ function Header() {
 export default function App() {
   if (path === "/commands") return <CommandsPage />;
   if (path === "/status") return <StatusPage />;
+  if (path === "/dashboard") return <DashboardPage />;
 
   return (
     <div className="site-shell" id="home">

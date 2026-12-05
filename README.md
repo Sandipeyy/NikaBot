@@ -34,6 +34,8 @@ npm run build
 
 Deploy `apps/web` to Cloudflare Pages and `workers/api` as a Worker. Set `VITE_API_URL` to the deployed Worker URL when building the website.
 
-The status endpoint uses a Cloudflare KV namespace named `STATUS_KV`. Add its namespace ID to the Worker configuration and set `STATUS_INGEST_TOKEN` as a Worker secret. The private bot uses the same token to send its heartbeat.
+The API uses Cloudflare D1 for Discord sign-in sessions and Cloudflare KV for bot status. Apply the migration in `workers/api/migrations`, then set the D1 and KV IDs in `workers/api/wrangler.toml`.
+
+Set `APP_ORIGIN`, `DISCORD_CLIENT_ID` and `DISCORD_REDIRECT_URI` in the Worker configuration. Add `DISCORD_CLIENT_SECRET`, `SESSION_SECRET` and `STATUS_INGEST_TOKEN` as Worker secrets. Set `VITE_API_URL` in the Pages build environment.
 
 Keep bot credentials and integration settings in the private bot environment, not in this repository.
