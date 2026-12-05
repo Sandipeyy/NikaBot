@@ -77,6 +77,48 @@ async function digest(value: string): Promise<string> {
   return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function fromHex(value: string): Uint8Array {
+  const bytes = new Uint8Array(value.length / 2);
+  for (let index = 0; index < bytes.length; index += 1) {
+    bytes[index] = Number.parseInt(value.slice(index * 2, index * 2 + 2), 16);
+  }
+  return bytes;
+}
+
+async function tokenKey(secret: string): Promise<CryptoKey> {
+  const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+
+async function encryptToken(value: string, secret: string): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await tokenKey(secret);
+  const encrypted = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(value),
+  );
+  return toHex(iv) + ":" + toHex(new Uint8Array(encrypted));
+}
+
+async function decryptToken(value: string, secret: string): Promise<string> {
+  const [ivHex, encryptedHex] = value.split(":");
+  if (!ivHex || !encryptedHex) throw new Error("Invalid stored token.");
+  const key = await tokenKey(secret);
+  const decrypted = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: fromHex(ivHex) },
+    key,
+    fromHex(encryptedHex),
+  );
+  return new TextDecoder().decode(decrypted);
+}
+
 async function matchesSecret(received: string, expected: string): Promise<boolean> {
   const [left, right] = await Promise.all([digest(received), digest(expected)]);
   let difference = 0;
@@ -212,9 +254,10 @@ export default {
       const sessionToken = randomToken();
       const expiresAt = Date.now() + Math.min(tokenData.expires_in, 604800) * 1000;
       const sessionHash = await digest(env.SESSION_SECRET + ":" + sessionToken);
+      const encryptedAccessToken = await encryptToken(tokenData.access_token, env.SESSION_SECRET);
       await env.DB.prepare(
         "INSERT INTO sessions (session_hash, user_id, username, global_name, avatar, access_token, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      ).bind(sessionHash, profile.id, profile.username, profile.global_name, profile.avatar, tokenData.access_token, expiresAt).run();
+      ).bind(sessionHash, profile.id, profile.username, profile.global_name, profile.avatar, encryptedAccessToken, expiresAt).run();
 
       const headers = new Headers({ location: env.APP_ORIGIN + "/dashboard", "cache-control": "no-store" });
       headers.append("set-cookie", makeCookie("nika_session", sessionToken, Math.floor((expiresAt - Date.now()) / 1000)));
@@ -237,7 +280,7 @@ export default {
       try {
         const guilds = await discordRequest<Array<{
           id: string; name: string; icon: string | null; owner: boolean; permissions: string;
-        }>>("/users/@me/guilds", session.access_token);
+        }>>("/users/@me/guilds", await decryptToken(session.access_token, env.SESSION_SECRET));
         const manageable = guilds.filter((guild) => {
           const permissions = BigInt(guild.permissions);
           return guild.owner || (permissions & 0x8n) === 0x8n || (permissions & 0x20n) === 0x20n;
