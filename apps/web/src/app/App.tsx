@@ -10,11 +10,12 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import CommandsPage from "./CommandsPage";
 
 const navigation = [
   { label: "Home", href: "#home" },
   { label: "Features", href: "#features" },
-  { label: "Commands", href: "#commands" },
+  { label: "Commands", href: "/commands" },
   { label: "Status", href: "#status" },
 ];
 
@@ -189,6 +190,10 @@ function Header() {
 }
 
 export default function App() {
+  if (window.location.pathname.replace(/\/+$/, "") === "/commands") {
+    return <CommandsPage />;
+  }
+
   return (
     <div className="site-shell" id="home">
       <Header />
@@ -261,11 +266,13 @@ export default function App() {
               <span>Ready when you are.</span>
             </h2>
             <p>
-              The command directory is being put together. It will show
-              available commands, descriptions and usage examples.
+              Search the full command list, browse by category and see the
+              slash or text syntax before you use a command.
             </p>
           </div>
-          <span className="coming-soon">Command directory — coming next</span>
+          <a className="button button-secondary" href="/commands">
+            Browse all commands <ArrowUpRight size={16} />
+          </a>
         </section>
 
         <section className="dashboard-callout" id="dashboard">
@@ -345,7 +352,7 @@ export default function App() {
         <span>Made for communities, with care.</span>
         <div>
           <a href="#features">Features</a>
-          <a href="#commands">Commands</a>
+          <a href="/commands">Commands</a>
           <a href="#status">Status</a>
         </div>
         <small>© {new Date().getFullYear()} NikaBot</small>

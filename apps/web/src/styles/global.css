@@ -747,3 +747,77 @@ h1 span,h2 span {
 .status-indicator {
   background: #8e899a;
 }
+
+
+/* Command directory */
+.commands-page { min-height: 100vh; background: var(--bg); }
+.commands-header, .commands-footer { max-width: 1240px; margin: 0 auto; padding: 0 42px; display: flex; align-items: center; justify-content: space-between; }
+.commands-header { height: 82px; border-bottom: 1px solid var(--line); }
+.commands-header .brand-mark { font: 800 17px Manrope, sans-serif; }
+.commands-back, .commands-footer a { display: inline-flex; align-items: center; gap: 8px; color: #b8b5c0; font-size: 12px; }
+.commands-back:hover, .commands-footer a:hover { color: #fff; }
+.commands-main { max-width: 1120px; margin: 0 auto; padding: 76px 32px 80px; }
+.commands-intro { max-width: 720px; margin-bottom: 42px; }
+.commands-intro h1 { margin: 18px 0 14px; font-size: clamp(42px, 6vw, 66px); }
+.commands-intro p { max-width: 610px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.commands-summary { display: flex; align-items: center; gap: 10px; margin-top: 25px; color: #aaa7b3; font-size: 11px; }
+.commands-summary strong { color: var(--purple2); font-size: 15px; }
+.commands-summary i { width: 4px; height: 4px; border-radius: 50%; background: #777281; margin: 0 4px; }
+.command-browser { border: 1px solid var(--line); border-radius: 16px; padding: 22px; background: rgba(255,255,255,.018); }
+.command-search { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; border: 1px solid rgba(255,255,255,.11); border-radius: 10px; color: #a9a5b4; background: #131319; }
+.command-search input { min-width: 0; flex: 1; height: 100%; border: 0; outline: 0; color: #f2f1f5; background: transparent; font: inherit; font-size: 13px; }
+.command-search input::placeholder { color: #777481; }
+.command-search kbd { border: 1px solid var(--line); border-radius: 5px; padding: 3px 7px; color: #8f8b99; font-size: 10px; }
+.command-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 22px 0 17px; }
+.command-filter-label { display: flex; align-items: center; gap: 8px; color: #aaa7b3; font-size: 11px; }
+.command-mode-tabs, .command-categories { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.filter-tab, .category-chip { border: 1px solid transparent; border-radius: 7px; padding: 8px 11px; color: #a6a3af; background: transparent; cursor: pointer; font: inherit; font-size: 11px; }
+.filter-tab:hover, .category-chip:hover { color: #fff; border-color: var(--line); }
+.filter-tab.active, .category-chip.selected { color: #e8e2ff; border-color: rgba(169,154,232,.28); background: rgba(169,154,232,.10); }
+.command-categories { padding: 15px 0 18px; border-bottom: 1px solid var(--line); }
+.command-results-heading { display: flex; justify-content: space-between; gap: 12px; padding: 19px 0 14px; color: #aaa7b3; font-size: 11px; }
+.command-results-heading span:first-child { color: #e6e3eb; font-weight: 700; }
+.command-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.command-card { min-width: 0; border: 1px solid var(--line); border-radius: 11px; padding: 17px; background: #15151b; }
+.command-card-top, .command-title-wrap, .command-badges { display: flex; align-items: center; }
+.command-card-top { justify-content: space-between; gap: 10px; }
+.command-title-wrap { min-width: 0; flex-wrap: wrap; gap: 9px; }
+.command-title-wrap h2 { margin: 0; color: #f1eff5; font: 700 14px Manrope, sans-serif; letter-spacing: -.25px; overflow-wrap: anywhere; }
+.command-badges { gap: 5px; }
+.command-badge { border-radius: 5px; padding: 4px 6px; font-size: 9px; line-height: 1; }
+.slash-badge { color: #c7bbf5; background: rgba(169,154,232,.13); }
+.prefix-badge { color: #b4c8bd; background: rgba(116,160,133,.12); }
+.command-category { flex-shrink: 0; color: #8f8b99; font-size: 10px; }
+.command-description { min-height: 38px; margin: 12px 0 15px; color: #aaa7b3; font-size: 11px; line-height: 1.7; }
+.command-details { display: grid; gap: 10px; }
+.command-detail { display: grid; gap: 5px; }
+.command-detail > span, .command-aliases > span { color: #777482; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+.command-detail code, .command-aliases code { display: inline-block; width: fit-content; max-width: 100%; overflow-wrap: anywhere; border: 1px solid rgba(255,255,255,.07); border-radius: 6px; padding: 7px 9px; color: #d4cafa; background: #101015; font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.command-access strong { color: #c0bdc8; font-size: 11px; font-weight: 500; }
+.command-aliases { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
+.command-aliases code { padding: 4px 7px; color: #aaa7b3; font-size: 10px; }
+.commands-empty { display: grid; justify-items: center; padding: 58px 20px; color: #9c98a7; text-align: center; }
+.commands-empty h2 { margin: 14px 0 7px; color: #eeeaf4; font-size: 20px; letter-spacing: -.6px; }
+.commands-empty p { color: var(--muted); font-size: 12px; }
+.commands-empty button { border: 1px solid var(--line); border-radius: 8px; padding: 9px 13px; color: #e4def8; background: rgba(169,154,232,.09); cursor: pointer; font: inherit; font-size: 11px; }
+.commands-note { margin-top: 20px; border-left: 2px solid rgba(169,154,232,.55); padding: 3px 0 3px 15px; }
+.commands-note strong { color: #ded9e8; font-size: 11px; }
+.commands-note p { max-width: 760px; margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
+.commands-footer { min-height: 76px; border-top: 1px solid var(--line); color: #888492; font-size: 11px; }
+@media (max-width: 760px) {
+  .commands-main { padding: 55px 22px 60px; }
+  .command-list { grid-template-columns: 1fr; }
+  .command-toolbar { align-items: flex-start; flex-direction: column; }
+  .command-filter-label { display: none; }
+}
+@media (max-width: 520px) {
+  .commands-header, .commands-footer { padding: 0 20px; }
+  .commands-header { height: 70px; }
+  .commands-main { padding: 43px 16px 52px; }
+  .commands-intro h1 { font-size: 39px; letter-spacing: -2px; }
+  .command-browser { padding: 12px; border-radius: 12px; }
+  .command-results-heading { flex-direction: column; gap: 5px; }
+  .command-card { padding: 14px; }
+  .commands-footer { align-items: flex-start; flex-wrap: wrap; gap: 12px; padding-top: 18px; padding-bottom: 18px; }
+  .commands-footer span { width: 100%; order: 3; }
+}
