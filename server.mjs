@@ -39,10 +39,13 @@ async function proxy(request, response, pathname) {
     });
     const responseHeaders = {};
     upstream.headers.forEach((value, key) => {
-      if (key.toLowerCase() !== "content-encoding" && key.toLowerCase() !== "content-length") {
+      const lowerKey = key.toLowerCase();
+      if (lowerKey !== "content-encoding" && lowerKey !== "content-length" && lowerKey !== "set-cookie") {
         responseHeaders[key] = value;
       }
     });
+    const cookies = upstream.headers.getSetCookie?.() || [];
+    if (cookies.length) responseHeaders["set-cookie"] = cookies;
     response.writeHead(upstream.status, responseHeaders);
     if (!upstream.body) {
       response.end();
@@ -61,6 +64,11 @@ createServer(async (request, response) => {
 
   if (url.pathname === "/auth/discord" && request.method === "GET") {
     await proxy(request, response, "/auth/discord");
+    return;
+  }
+
+  if (url.pathname.startsWith("/api/")) {
+    await proxy(request, response, url.pathname);
     return;
   }
 
