@@ -24,9 +24,13 @@ The dashboard currently exposes only settings supported by the existing bot serv
 .
 ├── apps/
 │   └── web/                 # React website
+│       ├── public/      # Logo and favicon
 │       └── src/
 │           ├── app/         # Pages and command catalogue
-│           └── styles/      # Global styles and design tokens
+│           ├── components/  # Router, site header/footer and shared pieces
+│           ├── hooks/       # Shared data hooks (service status)
+│           ├── lib/         # API base URL
+│           └── styles/      # Design tokens, base, layout, components, pages
 ├── packages/
 │   └── shared/              # Shared TypeScript definitions
 ├── workers/
