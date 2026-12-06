@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowUpRight, BookOpen, CircleHelp, FileText, Github, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, CircleHelp, Github, ShieldCheck } from "lucide-react";
+import type { ReactNode } from "react";
 
 type Entry = { date: string; title: string; description: string; details: string[] };
 
@@ -22,7 +23,7 @@ function Brand() {
 }
 
 function InfoLayout({ eyebrow, title, accent, intro, children }: {
-  eyebrow: string; title: string; accent: string; intro: string; children: React.ReactNode;
+  eyebrow: string; title: string; accent: string; intro: string; children: ReactNode;
 }) {
   return (
     <div className="info-page">
