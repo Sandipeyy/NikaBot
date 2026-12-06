@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, ArrowUpRight, Check, ChevronRight, LogOut, Save, Server, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronRight, LayoutDashboard, LogOut, Menu, Save, Server, Settings2, ShieldCheck, X } from "lucide-react";
 
 type User = { id: string; username: string; globalName: string | null; avatar: string | null };
 type Guild = { id: string; name: string; icon: string | null; owner: boolean; botPresent: boolean };
@@ -68,6 +68,7 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
   const [settingsError, setSettingsError] = useState("");
   const [notice, setNotice] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!apiUrl) {
@@ -203,11 +204,20 @@ export default function DashboardPage() {
           <span className="brand-mark">N</span>
           <span>Nika<span className="brand-light">Bot</span></span>
         </a>
-        <a className="commands-back" href="/"><ArrowLeft size={15} /> Back to website</a>
+        <div className="dashboard-header-actions"><a className="commands-back" href="/"><ArrowLeft size={15} /> Back to website</a><button className="dashboard-menu-toggle" type="button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label={mobileMenuOpen ? "Close dashboard navigation" : "Open dashboard navigation"} aria-expanded={mobileMenuOpen}>{mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}</button></div>
       </header>
 
       <main className="dashboard-main">
-        <div className="dashboard-heading">
+        <div className="dashboard-layout">
+          <aside className={mobileMenuOpen ? "dashboard-sidebar is-open" : "dashboard-sidebar"} aria-label="Dashboard navigation">
+            <span className="dashboard-sidebar-label">WORKSPACE</span>
+            <a className="dashboard-nav-link active" href="#overview" onClick={() => setMobileMenuOpen(false)}><LayoutDashboard size={16} /> Overview</a>
+            <a className="dashboard-nav-link" href="#servers" onClick={() => setMobileMenuOpen(false)}><Server size={16} /> Your servers</a>
+            <a className="dashboard-nav-link" href="#configuration" onClick={() => setMobileMenuOpen(false)}><Settings2 size={16} /> Configuration</a>
+            <div className="dashboard-sidebar-note"><span className="dashboard-sidebar-note-dot" /> Your settings are saved to the selected server.</div>
+          </aside>
+          <div className="dashboard-content">
+        <div className="dashboard-heading" id="overview">
           <span className="section-kicker">NIKABOT DASHBOARD</span>
           <h1>Manage your <span>server.</span></h1>
           <p>Choose a server to continue.</p>
@@ -238,7 +248,7 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            <div className="dashboard-list-heading">
+            <div className="dashboard-list-heading" id="servers">
               <div><h2>Your servers</h2><p>{guilds.length} server{guilds.length === 1 ? "" : "s"} you can manage</p></div>
             </div>
 
@@ -268,7 +278,7 @@ export default function DashboardPage() {
             )}
 
             {selected && (
-              <section className="settings-panel">
+              <section className="settings-panel" id="configuration">
                 <div className="settings-panel-heading">
                   <div><span className="section-kicker">SERVER CONFIGURATION</span><h2>{selectedGuild?.name || "Selected server"}</h2><p>Changes are applied to this server's bot configuration.</p></div>
                   <button className="settings-close" type="button" onClick={() => setSelected(null)}>Close</button>
@@ -360,6 +370,8 @@ export default function DashboardPage() {
           </>
         )}
         {error && <button className="dashboard-retry" type="button" onClick={() => window.location.reload()}>Try again</button>}
+          </div>
+        </div>
       </main>
       <footer className="dashboard-footer"><a href="/">NikaBot</a><span>Server management</span></footer>
     </div>
