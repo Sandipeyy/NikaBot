@@ -1,84 +1,139 @@
 # Deployment
 
-The website, API and bot are deployed separately. The website and bot run on Render; the API runs as a Cloudflare Worker.
+NikaBot's website, API and Discord bot are deployed as separate services. The production website runs on the existing Render Web Service, the API runs on Cloudflare Workers, and the private Discord bot runs on Render.
 
-## 1. Prepare the API resources
+Do not create a second website service as part of this setup.
 
-In the Cloudflare dashboard:
+## Service map
 
-1. Create a D1 database named `nikabot`.
-2. Open the database's Console and run the SQL in `workers/api/migrations/0001_auth.sql` from this repository.
-3. Create a KV namespace for bot status.
+| Service | Production address | Host |
+| --- | --- | --- |
+| Website | https://nika.is-a.bot | Render Web Service |
+| API | https://nikabot-api.977senpai.workers.dev | Cloudflare Worker |
+| Discord bot service | https://nikamusicbot.onrender.com | Private Render Web Service |
+| Audio connection service | Managed separately by the bot deployment | Render |
 
-Copy both resource IDs. In GitHub, edit `workers/api/wrangler.toml` and replace:
+The audio connection service is not the bot's dashboard API base URL.
 
-- `REPLACE_WITH_CLOUDFLARE_D1_ID` with the D1 database ID.
-- `REPLACE_WITH_CLOUDFLARE_KV_ID` with the KV namespace ID.
-- `https://your-domain.example` with the website's exact public origin.
-- `SET_IN_CLOUDFLARE_DASHBOARD` with the Discord application ID.
-- `https://your-worker.workers.dev/auth/callback` with the Worker callback URL after its name is reserved.
-- `https://your-bot-service.onrender.com` with the private bot's Render service URL.
+## 1. Website on Render
 
-Keep the bindings named `DB` and `STATUS_KV`.
+Use the existing website Web Service connected to \`Sandipeyy/NikaBot\`.
 
-## 2. Connect the API to GitHub
+**Build command**
 
-In Cloudflare, open **Workers & Pages** and create a Worker from the Git repository:
+\`\`\`sh
+npm install --include=dev && npm run build
+\`\`\`
 
-- Repository: `Sandipeyy/NikaBot`
-- Production branch: `main`
-- Root directory: `workers/api`
-- Worker name: `nikabot-api` (it must match `wrangler.toml`)
-- Deploy command: `npx wrangler deploy`
+**Start command**
 
-Cloudflare's Git integration will deploy the Worker when the connected branch receives a commit. See the [Workers Builds guide](https://developers.cloudflare.com/workers/ci-cd/builds/).
+\`\`\`sh
+npm run preview --workspace @nikabot/web -- --host 0.0.0.0 --port $PORT
+\`\`\`
 
-In the Worker settings, add these secrets:
+Set this environment variable on the website service:
 
-- `DISCORD_CLIENT_SECRET`
-- `SESSION_SECRET` — a long, random value used to protect sessions and stored tokens
-- `STATUS_INGEST_TOKEN` — shared with the private bot for status reports
-- `BOT_SETTINGS_TOKEN` — shared with the private bot for dashboard settings
+| Variable | Value |
+| --- | --- |
+| \`VITE_API_URL\` | \`https://nikabot-api.977senpai.workers.dev\` |
 
-The non-secret values are kept in `wrangler.toml`. Never put secrets in GitHub.
+Vite reads \`VITE_API_URL\` during the build. Rebuild the website after changing it.
 
-## 3. Configure the private bot
+Do not put Discord secrets, session secrets or bot service tokens in the website environment.
 
-In the private bot's Render environment, set:
+## 2. Cloudflare Worker
 
-- `NIKA_DASHBOARD_API_TOKEN` — the same value as `BOT_SETTINGS_TOKEN`
-- `STATUS_API_URL` — `https://YOUR-WORKER.workers.dev/internal/heartbeat`
-- `STATUS_INGEST_TOKEN` — the same value as the Worker secret
+The Worker source and Wrangler configuration are in \`workers/api\`.
 
-Deploy the private bot after adding these values. Its database must use persistent storage.
+The production deployment uses the repository root and this deploy command:
 
-## 4. Deploy the website
+\`\`\`sh
+npx wrangler deploy --config workers/api/wrangler.toml
+\`\`\`
 
-Create or update the Render Static Site from the repository root:
+The Worker requires these environment values:
 
-- Build command: `npm install && npm run build`
-- Publish directory: `apps/web/dist`
-- Environment variable: `VITE_API_URL=https://YOUR-WORKER.workers.dev`
+| Name | Type | Value or purpose |
+| --- | --- | --- |
+| \`APP_ORIGIN\` | Variable | \`https://nika.is-a.bot\` |
+| \`DISCORD_CLIENT_ID\` | Variable | Discord application ID |
+| \`DISCORD_REDIRECT_URI\` | Variable | \`https://nikabot-api.977senpai.workers.dev/auth/callback\` |
+| \`BOT_SETTINGS_URL\` | Variable | \`https://nikamusicbot.onrender.com\` |
+| \`DISCORD_CLIENT_SECRET\` | Secret | Discord OAuth client secret |
+| \`SESSION_SECRET\` | Secret | Long, random session-signing/encryption secret |
+| \`BOT_SETTINGS_TOKEN\` | Secret | Shared with the private bot service |
+| \`STATUS_INGEST_TOKEN\` | Secret | Shared with the private bot service |
 
-`VITE_API_URL` is public and embedded in the website build. Do not put Discord credentials or shared service tokens in the website environment.
+The Worker also needs these bindings:
 
-## 5. Set up Discord sign-in
+- \`DB\`: the NikaBot D1 database.
+- \`STATUS_KV\`: the namespace used to store the latest bot heartbeat.
 
-In the Discord Developer Portal, add this exact OAuth2 redirect URL:
+Keep the binding names and resource IDs in \`workers/api/wrangler.toml\` aligned with the resources attached to the deployed Worker.
 
-`https://YOUR-WORKER.workers.dev/auth/callback`
+## 3. Discord OAuth configuration
 
-The Worker `APP_ORIGIN` must exactly match the website origin. The redirect URL must exactly match `DISCORD_REDIRECT_URI`.
+In the Discord Developer Portal, open the application's OAuth2 settings and register this redirect URL:
 
-For reliable browser sessions, connect the website and API to subdomains of the same custom domain (for example, `www.example.com` and `api.example.com`). The default Render and `workers.dev` addresses are cross-site, and some browser privacy settings may block their session cookie.
+\`\`\`text
+https://nikabot-api.977senpai.workers.dev/auth/callback
+\`\`\`
 
-## 6. Check the deployment
+The following values must match exactly:
 
-1. Open `/health` on the Worker URL. The API should report that it is available.
-2. Open `/status`. The bot remains `unknown` until it sends a valid heartbeat.
-3. Open the website and sign in with Discord.
-4. Confirm your manageable servers load and that NikaBot is detected in the expected servers.
-5. Save a supported setting, reload the dashboard and confirm it persisted.
-6. Confirm the status page reports the bot as operational.
+- Discord Developer Portal redirect URL.
+- Worker \`DISCORD_REDIRECT_URI\`.
+- The redirect URI used in the OAuth token exchange.
 
-A successful API health check does not prove Discord sign-in, bot settings or heartbeat delivery works. Test each separately.
+The Worker \`APP_ORIGIN\` must be the website origin, without a path or trailing slash:
+
+\`\`\`text
+https://nika.is-a.bot
+\`\`\`
+
+The OAuth flow requests the scopes required to identify the user and list their Discord servers. Server-specific operations must still be authorized by the API.
+
+## 4. Private bot service
+
+Set the following environment variables on the private bot's existing Render service:
+
+| Variable | Value |
+| --- | --- |
+| \`NIKA_DASHBOARD_API_TOKEN\` | Same secret value as Worker \`BOT_SETTINGS_TOKEN\` |
+| \`STATUS_API_URL\` | \`https://nikabot-api.977senpai.workers.dev/internal/heartbeat\` |
+| \`STATUS_INGEST_TOKEN\` | Same secret value as Worker \`STATUS_INGEST_TOKEN\` |
+
+Keep all tokens private. The shared values must match on both services.
+
+Deploy the bot after changing its environment. The bot should send authenticated heartbeats to the Worker.
+
+## 5. Verify the deployment
+
+Check each service separately:
+
+1. Open \`https://nikabot-api.977senpai.workers.dev/health\`. The Worker should report that the API is available.
+2. Open \`https://nikabot-api.977senpai.workers.dev/status\`. Confirm the response contains the expected services and a recent heartbeat.
+3. Open \`https://nika.is-a.bot/status\`. Confirm the browser can load the status response.
+4. Open \`https://nika.is-a.bot/dashboard\` and sign in with Discord.
+5. Confirm manageable servers load and the bot is detected where it has been added.
+6. Open a server and save a setting supported by the current dashboard API.
+
+A successful \`/health\` response does not prove OAuth, server settings or heartbeat delivery is working. Verify each path independently.
+
+## Troubleshooting
+
+### Status works at the API URL but not on the website
+
+Check that the website's \`VITE_API_URL\` is correct and that the website was rebuilt after the variable was set. Confirm the Worker \`APP_ORIGIN\` is exactly \`https://nika.is-a.bot\`.
+
+### Discord sign-in is rejected
+
+Check the Discord application ID and client secret in the Worker. Confirm the registered redirect URL and \`DISCORD_REDIRECT_URI\` are identical, then redeploy the Worker.
+
+### Dashboard cannot load server settings
+
+Confirm the private bot service is reachable at \`BOT_SETTINGS_URL\`, and that \`BOT_SETTINGS_TOKEN\` matches \`NIKA_DASHBOARD_API_TOKEN\`. The bot must be online and the Discord account must have the required server permissions.
+
+### Bot status is unknown
+
+Check that the bot service has the correct \`STATUS_API_URL\` and that its \`STATUS_INGEST_TOKEN\` matches the Worker secret. Confirm the Worker has the \`STATUS_KV\` binding and \`STATUS_INGEST_TOKEN\` secret configured.
