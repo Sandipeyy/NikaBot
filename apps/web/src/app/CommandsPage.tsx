@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, Command as CommandIcon, Music2, ShieldCheck, Users, Wrench } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, Command as CommandIcon, Leaf } from "lucide-react";
 import { commandCategories, commands, type CommandCategory } from "./commands";
 
 type CommandMode = "all" | "slash" | "prefix";
@@ -41,7 +41,7 @@ export default function CommandsPage() {
     <div className="commands-page">
       <header className="commands-header">
         <a className="brand" href="/" aria-label="NikaBot home">
-          <span className="brand-mark">N</span>
+          <span className="brand-mark"><Leaf size={20} strokeWidth={1.9} /></span>
           <span>Nika<span className="brand-light">Bot</span></span>
         </a>
         <a className="commands-back" href="/">
