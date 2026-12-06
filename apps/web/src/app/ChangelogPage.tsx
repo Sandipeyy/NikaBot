@@ -10,8 +10,6 @@ const entries: Entry[] = [
       "Connected the bot's status reporting system to the website API.",
       "Added authenticated heartbeat requests and automatic reporting intervals.",
       "Integrated Cloudflare KV for storing live status data.",
-      "Expanded public-page metadata, canonical URLs, and structured website information for search and link previews.",
-      "Improved command-directory guidance and added practical support answers for common setup and troubleshooting questions.",
       "Added heartbeat expiration handling to prevent outdated status from appearing operational.",
       "Expanded the website's live status integration.",
     ],
