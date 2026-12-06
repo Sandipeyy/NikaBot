@@ -147,7 +147,7 @@ async function readHeartbeat(store?: StatusStore): Promise<StoredHeartbeat | nul
     const value = JSON.parse(raw) as StoredHeartbeat;
     const checked = Date.parse(value.checkedAt);
     if (value.state !== "operational" || !Number.isFinite(checked)) return null;
-    if (Date.now() - checked > 90_000 || checked > Date.now() + 30_000) return null;
+    if (Date.now() - checked > 180_000 || checked > Date.now() + 30_000) return null;
     return value;
   } catch {
     return null;
