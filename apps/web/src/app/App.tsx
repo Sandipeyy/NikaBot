@@ -4,6 +4,7 @@ import {
   Bot,
   Command,
   Gauge,
+  Leaf,
   Menu,
   ShieldCheck,
   Sparkles,
@@ -51,7 +52,7 @@ function Brand() {
   return (
     <a className="brand" href="/" aria-label="NikaBot home">
       <span className="brand-mark">
-        <Bot size={21} strokeWidth={2.1} />
+        <Leaf size={21} strokeWidth={1.9} />
       </span>
       <span>
         Nika<span className="brand-light">Bot</span>
@@ -103,7 +104,7 @@ function ProductPreview() {
         <div className="preview-body">
           <div className="preview-greeting">
             <div className="preview-avatar">
-              <Bot size={25} />
+              <Leaf size={25} strokeWidth={1.8} />
             </div>
             <div>
               <small>YOUR COMMUNITY ASSISTANT</small>
@@ -214,18 +215,18 @@ export default function App() {
           <div className="hero-copy">
             <div className="eyebrow">
               <span className="eyebrow-dot" />
-              MADE FOR YOUR COMMUNITY
+              A LITTLE MORE HARMONY
             </div>
 
             <h1>
-              Your Discord,
+              A calmer way
               <br />
-              <span>better together.</span>
+              <span>to run your server.</span>
             </h1>
 
             <p className="hero-description">
-              One thoughtful bot for the moments, conversations and
-              communities that make your server yours.
+              Music, moderation and community tools, thoughtfully brought
+              together for the people who make your server feel like home.
             </p>
 
             <div className="hero-actions">
@@ -240,7 +241,7 @@ export default function App() {
 
             <div className="hero-footnote">
               <Sparkles size={14} />
-              Music, moderation and community tools in one place.
+              Thoughtful tools for the everyday life of your community.
             </div>
           </div>
 
@@ -249,15 +250,14 @@ export default function App() {
 
         <section className="feature-section" id="features">
           <div className="section-heading">
-            <span className="section-kicker">THE ESSENTIALS</span>
+            <span className="section-kicker">THOUGHTFULLY MADE</span>
             <h2>
-              Everything your server needs.
+              A little less busywork.
               <br />
-              <span>Nothing it doesn't.</span>
+              <span>A little more community.</span>
             </h2>
             <p>
-              Useful tools, brought together in one calm and capable
-              experience.
+              The essentials, brought together in a clear and considered experience.
             </p>
           </div>
 
@@ -344,7 +344,7 @@ export default function App() {
           <div className="cta-mark">
             <Bot size={25} />
           </div>
-          <span className="section-kicker">LET'S MAKE YOUR SERVER BETTER</span>
+          <span className="section-kicker">A BETTER RHYTHM FOR YOUR SERVER</span>
           <h2>
             Make room for <span>more good moments.</span>
           </h2>
