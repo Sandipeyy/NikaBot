@@ -1,0 +1,75 @@
+name: Extract uploaded ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.zip"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unzip-upload-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract uploaded ZIP files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BEFORE="${GITHUB_EVENT_BEFORE:-}"
+          if [[ -n "$BEFORE" && "$BEFORE" != "0000000000000000000000000000000000000000" ]]; then
+            mapfile -t archives < <(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- ':(top,glob)*.zip')
+          else
+            mapfile -t archives < <(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" -- ':(top,glob)*.zip')
+          fi
+
+          if (( ${#archives[@]} == 0 )); then
+            echo "No ZIP file was added or changed in the repository root."
+            exit 0
+          fi
+
+          for archive in "${archives[@]}"; do
+            [[ -f "$archive" ]] || continue
+            echo "Checking $archive"
+            unzip -t "$archive"
+
+            while IFS= read -r entry; do
+              case "$entry" in
+                /*|../*|*/../*|*/..|.git|.git/*)
+                  echo "Unsafe path in archive: $entry" >&2
+                  exit 1
+                  ;;
+              esac
+            done < <(unzip -Z1 "$archive")
+
+            echo "Extracting $archive into the repository root"
+            unzip -o "$archive" -x '__MACOSX/*' '.DS_Store' -d .
+            rm "$archive"
+          done
+
+      - name: Commit extracted files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "Extraction produced no repository changes."
+            exit 0
+          fi
+
+          git commit -m "chore: extract uploaded project archive"
+          git push
