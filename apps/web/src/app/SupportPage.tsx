@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, Bug, BookOpen, HeartPulse, MessageCircle, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, ArrowUpRight, Bug, BookOpen, ChevronDown, HeartPulse, MessageCircle, ShieldCheck } from "lucide-react";
 import SiteLayout from "../components/SiteLayout";
 import { Link } from "../components/router";
 
@@ -40,7 +41,32 @@ const options = [
   },
 ];
 
+const faqs = [
+  {
+    question: "How do I get started with NikaBot?",
+    answer: <>Add NikaBot to your Discord server, make sure it has the permissions it needs, then use <code>/help</code> or <code>Nika help</code> to browse commands.</>,
+  },
+  {
+    question: "Why can't I use a command?",
+    answer: <>Check the command's access level in the command directory and confirm that NikaBot can access the channel. Server staff commands require the appropriate server permissions.</>,
+  },
+  {
+    question: "How do I open the dashboard?",
+    answer: <>Choose Open dashboard and sign in with Discord. The server must be one you can manage, and NikaBot must already be in it.</>,
+  },
+  {
+    question: "Why is a bot service showing no recent data?",
+    answer: <>The status page has not received a recent heartbeat. This does not by itself confirm an outage; check again shortly or contact support if it continues.</>,
+  },
+  {
+    question: "What should I include in a bug report?",
+    answer: <>Share the page or command, the steps that caused the issue, the approximate time, and any non-sensitive error message. Never share passwords, tokens, session cookies, or private credentials.</>,
+  },
+];
+
 export default function SupportPage() {
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+
   return (
     <SiteLayout title="Support">
       <section className="page-head">
@@ -79,18 +105,35 @@ export default function SupportPage() {
         </p>
       </aside>
 
-      <section className="notice" aria-labelledby="support-faq-title">
-        <h2 id="support-faq-title">Frequently asked questions</h2>
-        <h3>How do I get started with NikaBot?</h3>
-        <p>Add NikaBot to your Discord server, make sure it has the permissions it needs, then use <code>/help</code> or <code>Nika help</code> to browse commands.</p>
-        <h3>Why can't I use a command?</h3>
-        <p>Check the command's access level in the command directory and confirm that NikaBot can access the channel. Server staff commands require the appropriate server permissions.</p>
-        <h3>How do I open the dashboard?</h3>
-        <p>Choose Open dashboard and sign in with Discord. The server must be one you can manage, and NikaBot must already be in it.</p>
-        <h3>Why is a bot service showing no recent data?</h3>
-        <p>The status page has not received a recent heartbeat. This does not by itself confirm an outage; check again shortly or contact support if it continues.</p>
-        <h3>What should I include in a bug report?</h3>
-        <p>Share the page or command, the steps that caused the issue, the approximate time, and any non-sensitive error message. Never share passwords, tokens, session cookies, or private credentials.</p>
+      <section className="notice support-faq" aria-labelledby="support-faq-title">
+        <h2 id="support-faq-title" className="support-faq__title">Frequently asked questions</h2>
+        <div className="support-faq__list">
+          {faqs.map((faq, index) => {
+            const isOpen = openFaq === index;
+            const answerId = `support-faq-answer-${index}`;
+            return (
+              <article className={isOpen ? "support-faq__item is-open" : "support-faq__item"} key={faq.question}>
+                <h3>
+                  <button
+                    className="support-faq__question"
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={answerId}
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
+                  >
+                    <span>{faq.question}</span>
+                    <ChevronDown size={18} aria-hidden="true" />
+                  </button>
+                </h3>
+                <div className="support-faq__answer" id={answerId} aria-hidden={!isOpen}>
+                  <div className="support-faq__answer-inner">
+                    <p>{faq.answer}</p>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </section>
     </SiteLayout>
   );
