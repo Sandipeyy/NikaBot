@@ -10,28 +10,28 @@ const capabilities = [
     title: "Music, together",
     subtitle: "Voice & queue controls",
     tag: "/play",
-    description: "Bring your community together with a smooth listening experience, shared queues, and quick playback controls.",
+    description: "Play music in voice channels, manage a shared queue, and control playback with NikaBot's music commands.",
   },
   {
     icon: ShieldCheck,
     title: "Server protection",
     subtitle: "Moderation & verification",
     tag: "/verify_setup",
-    description: "Practical moderation, automatic member roles, and channel verification to help keep conversations healthy.",
+    description: "Use moderation commands, automatic member roles, verification, and configurable protection tools to help manage your server.",
   },
   {
     icon: MessagesSquare,
     title: "Community tools",
     subtitle: "Starboard, reminders & ideas",
     tag: "/starboard",
-    description: "Give members ways to highlight great posts, set personal reminders, and share suggestions with server staff.",
+    description: "Help members highlight great posts, keep track of reminders, and send ideas to the people running your community.",
   },
   {
     icon: SlidersHorizontal,
     title: "Web dashboard",
     subtitle: "Discord OAuth2 settings",
     tag: "OAuth2",
-    description: "Configure custom text prefixes, welcome and goodbye embeds, autoroles, and verification roles in one place.",
+    description: "Sign in with Discord to manage supported server settings, including text prefixes, welcome and goodbye messages, autoroles, and verification roles.",
   },
 ];
 
@@ -84,8 +84,8 @@ export default function HomePage() {
           <span className="badge badge--accent">Built for Discord communities</span>
           <h1>Your Discord, better together.</h1>
           <p>
-            One thoughtful bot for the music sessions, moderation workflows, and community tools that keep your
-            server welcoming and organized.
+            Bring music, moderation, server protection, and everyday community tools together with one Discord bot built to help
+            your server stay welcoming, organized, and active.
           </p>
           <div className="hero__actions">
             <Link className="btn btn--primary" href="/dashboard">Configure server <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -99,7 +99,7 @@ export default function HomePage() {
         <div className="page-head">
           <div className="page-head__copy">
             <h2 id="capabilities-title">Everything your server runs on</h2>
-            <p>Practical tools for listening, moderation, and member engagement.</p>
+            <p>Explore music playback, moderation, server protection, and tools that help members take part.</p>
           </div>
           <Link className="text-link" href="/commands">
             View all {commandCategories.length} categories <ArrowRight size={16} aria-hidden="true" />
