@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, ArrowUpRight, Check, ChevronRight, LayoutDashboard, LogOut, Menu, Save, Server, Settings2, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronRight, LayoutDashboard, LogOut, Menu, Save, Server, Settings2, ShieldCheck, X, Leaf } from "lucide-react";
 
 type User = { id: string; username: string; globalName: string | null; avatar: string | null };
 type Guild = { id: string; name: string; icon: string | null; owner: boolean; botPresent: boolean };
@@ -201,7 +201,7 @@ export default function DashboardPage() {
     <div className="dashboard-page">
       <header className="dashboard-header">
         <a className="brand" href="/" aria-label="NikaBot home">
-          <span className="brand-mark">N</span>
+          <span className="brand-mark"><Leaf size={20} strokeWidth={1.9} /></span>
           <span>Nika<span className="brand-light">Bot</span></span>
         </a>
         <div className="dashboard-header-actions"><a className="commands-back" href="/"><ArrowLeft size={15} /> Back to website</a><button className="dashboard-menu-toggle" type="button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label={mobileMenuOpen ? "Close dashboard navigation" : "Open dashboard navigation"} aria-expanded={mobileMenuOpen}>{mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}</button></div>
