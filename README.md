@@ -1,123 +1,161 @@
-# NikaBot Website
+# NikaBot
 
-The public website for **NikaBot**, a Discord bot with music, moderation, community and server-management features.
+NikaBot is a Discord bot with a companion website for its command reference, live service status and server settings.
 
-This repository contains the website and its public-facing backend only. The Discord bot implementation is maintained separately in a private repository.
+The website is built with React, TypeScript and Vite. Its API runs on Cloudflare Workers, while the Discord bot runs as a separate private service.
 
-## Project principles
+**Website:** https://nika.is-a.bot
 
-- Keep the bot's implementation private.
-- Never publish bot tokens, OAuth client secrets, signing keys, database credentials or other private configuration.
-- Keep public documentation provider-neutral. Internal integration and infrastructure names do not belong in this repository or on the website.
-- Treat the dashboard as a real control panel: every setting must be backed by an authenticated, permission-checked backend operation.
-- Prefer accessible, responsive interfaces and restrained motion.
-- Do not display fabricated uptime, service health, server counts or other live metrics.
+## Website
 
-## Repository layout
+- **Home** — an overview of NikaBot and its main features.
+- **Commands** — searchable command reference with categories and usage details.
+- **Status** — live bot and API status based on the latest available heartbeat.
+- **Dashboard** — Discord sign-in and configuration for servers the signed-in user can manage.
+- **Changelog** — notes about website and product updates.
+- **Support** — troubleshooting guidance and issue reporting.
+- **Privacy** and **Terms** — information about data handling and acceptable use.
+
+The dashboard currently exposes only settings supported by the existing bot service: an additional text-command prefix, welcome and goodbye messages, automatic member role, and verification channel and role configuration. The dashboard does not replace the in-server `/verify_setup` command for posting a verification panel.
+
+## Project structure
 
 ```text
-apps/
-  web/                 React + TypeScript website
-    public/
-    src/
-      app/              Application shell and routing
-      components/       Shared interface components
-      layouts/          Page layouts
-      pages/            Public website pages
-      styles/           Global styles and design tokens
-workers/
-  api/                  Server-side API worker
-    src/
-packages/
-  shared/               Shared public types and contracts
-docs/                   Architecture and development notes
+.
+├── apps/
+│   └── web/                 # React website
+│       ├── public/      # Logo and favicon
+│       └── src/
+│           ├── app/         # Pages and command catalogue
+│           ├── components/  # Router, site header/footer and shared pieces
+│           ├── hooks/       # Shared data hooks (service status)
+│           ├── lib/         # API base URL
+│           └── styles/      # Design tokens, base, layout, components, pages
+├── packages/
+│   └── shared/              # Shared TypeScript definitions
+├── workers/
+│   └── api/                 # Cloudflare Worker API and D1 migrations
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── deployment.md
+│   └── qa.md
+├── .github/workflows/       # CI checks
+├── package.json
+└── render.yaml
 ```
-
-## Website sections
-
-The planned public routes are:
-
-| Route | Purpose |
-| --- | --- |
-| `/` | Product homepage |
-| `/dashboard` | Discord sign-in and server dashboard |
-| `/commands` | Searchable command directory |
-| `/status` | Service health and incident history |
-| `/changelog` | Product updates |
-| `/support` | Help and community links |
-| `/privacy` | Privacy policy |
-| `/terms` | Terms of service |
-
-Dashboard configuration will be introduced incrementally. A control must not appear functional until its backend integration and authorization checks exist.
 
 ## Technology
 
-- React and TypeScript for the website.
-- Vite for local development and production builds.
-- Cloudflare Pages for the static website.
-- Cloudflare Workers for authenticated server-side API routes.
-- Cloudflare D1 is the planned persistence layer for sessions, configuration metadata and status history.
+| Area | Technology |
+| --- | --- |
+| Website | React 18, TypeScript, Vite |
+| Icons | Lucide |
+| Website hosting | Render Web Service |
+| API | Cloudflare Workers |
+| Persistent API data | Cloudflare D1 |
+| Latest bot heartbeat | Cloudflare KV |
+| Authentication | Discord OAuth2 |
+| Bot hosting | Separate private service |
 
-The first milestone establishes the application foundation. Authentication, database migrations and live bot integration are intentionally introduced in later milestones.
+## Local development
 
-## Development
+Use Node.js 20 or later and npm.
 
-Requirements: Node.js 20 or newer and npm.
-
-```bash
+```sh
+git clone https://github.com/Sandipeyy/NikaBot.git
+cd NikaBot
 npm install
+cp apps/web/.env.example apps/web/.env
 npm run dev
 ```
 
-The website is served by Vite at the local address printed in the terminal.
+Set `VITE_API_URL` in `apps/web/.env` to the base URL of your development or deployed API. Keep deployment hostnames in your hosting dashboard rather than publishing private service addresses in this repository.
 
-Create a production build:
+Public pages can be explored without a local bot process. Discord sign-in, dashboard data and live status require a reachable API with the required bindings and environment configured.
 
-```bash
+## Build and checks
+
+```sh
+npm run typecheck
 npm run build
-npm run preview
 ```
 
-Build output is written to `apps/web/dist`.
+The root type-check script checks both the website and API workspaces. The website build runs TypeScript project checks before creating the Vite production bundle.
 
-## Environment configuration
-
-The frontend must not contain secrets. Public build-time variables, if added later, must use the `VITE_` prefix only for values that are safe to expose to every visitor.
-
-Private credentials belong in the backend runtime's secret store. Do not commit real `.env` files or credentials. An `.env.example` may document variable names and safe placeholders only.
-
-## Security requirements
-
-- Complete Discord OAuth on the server; never ship the client secret to the browser.
-- Use secure, HTTP-only, same-site session cookies.
-- Verify the signed-in user's permission to manage a server on every dashboard read and write.
-- Validate all request bodies and enforce size limits.
-- Apply CSRF protection to state-changing authenticated requests.
-- Rate-limit authentication and sensitive API routes.
-- Keep operational logs free of tokens, authorization headers and session contents.
-- Treat bot status as unavailable until a trusted heartbeat is received.
-- Never trust a server ID or permission claim supplied only by the browser.
-
-## Public/private boundary
-
-This repository is public and is limited to website code, public documentation, safe shared contracts and the website API. The private bot repository remains the source of truth for command execution and bot internals. Communication between the bot and website backend will use authenticated, narrowly scoped server-to-server requests.
-
-Do not copy bot command implementations, private configuration, provider-specific implementation details or credentials into this repository.
-
-## Roadmap
-
-1. Foundation — project structure, responsive shell, design system and API skeleton.
-2. Homepage — product introduction and feature presentation.
-3. Commands — searchable command reference.
-4. Status — trusted heartbeat, service health and incident history.
-5. Authentication — Discord OAuth and secure server selection.
-6. Dashboard — real server settings connected to the private bot.
-7. Release polish — accessibility, security review, mobile QA and deployment.
+GitHub Actions runs dependency installation, type-checking and the website build for pushes and pull requests targeting `main`.
 
 ## Deployment
 
-Deployment configuration will be finalized after the custom domain and Cloudflare account settings are confirmed. Do not deploy this starter as a production dashboard: authentication and live integrations are not implemented yet.
+The production services are deployed independently. The website uses the existing Render Web Service; do not create a second website service for this repository.
+
+| Service | Hosting | Responsibility |
+| --- | --- | --- |
+| Website | Render Web Service | Serves the built Vite application |
+| API | Cloudflare Worker | OAuth, sessions, dashboard API and public status endpoint |
+| Database | Cloudflare D1 | OAuth state and dashboard sessions |
+| Status storage | Cloudflare KV | Latest authenticated bot heartbeat |
+| Discord bot | Private service | Discord events, commands and bot-side settings |
+
+The Render service uses the repository root, installs workspace dependencies, builds the website and starts the Vite preview server. Its public build-time variable is `VITE_API_URL`.
+
+For environment names, Cloudflare bindings, Discord redirect configuration and deployment checks, see [Deployment](docs/deployment.md). Keep actual hostnames and secret values in private hosting configuration.
+
+## Environment variables
+
+### Website
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `VITE_API_URL` | Yes | Base URL of the Cloudflare Worker API |
+
+Only public configuration belongs in a `VITE_` variable. Never put Discord client secrets, session secrets or bot-to-API tokens in browser-visible configuration.
+
+### Cloudflare Worker
+
+Configure these values in the Worker environment. Secret values belong in Cloudflare secrets, not in source control.
+
+| Name | Purpose |
+| --- | --- |
+| `APP_ORIGIN` | Exact public website origin |
+| `DISCORD_CLIENT_ID` | Discord application ID |
+| `DISCORD_CLIENT_SECRET` | Discord OAuth client secret |
+| `DISCORD_REDIRECT_URI` | Registered Discord OAuth callback URL |
+| `SESSION_SECRET` | Protects dashboard sessions and stored credentials |
+| `BOT_SETTINGS_URL` | Private bot service base URL |
+| `BOT_SETTINGS_TOKEN` | Authenticates API requests to the bot service |
+| `STATUS_INGEST_TOKEN` | Authenticates bot heartbeat requests |
+
+The Worker also requires a D1 binding named `DB` and a KV binding named `STATUS_KV`. Keep binding names aligned with `workers/api/wrangler.toml`.
+
+### Private bot service
+
+The private bot service needs the matching dashboard API token and heartbeat configuration. Keep these values in the private service environment. Never commit or share them in an issue.
+
+## Security
+
+- Never commit `.env`, `.dev.vars`, Discord credentials, session secrets or service tokens.
+- Do not expose private bot credentials to browser code.
+- Treat browser-supplied server IDs and settings as untrusted input.
+- Keep the Discord Developer Portal redirect URL identical to the Worker `DISCORD_REDIRECT_URI`.
+- Server-specific operations must be authorized by the API, not by client-provided permission flags.
+- Rotate credentials immediately if they are accidentally exposed.
+
+## Status reporting
+
+The status page reports the API's health and the most recent trusted bot heartbeat. A missing or stale heartbeat is shown as unknown. Historical uptime percentages, latency graphs and incident timelines are not implemented and are not presented as collected data.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md) — service boundaries and authorization responsibilities.
+- [Deployment](docs/deployment.md) — Render, Cloudflare and Discord configuration.
+- [QA checklist](docs/qa.md) — release checks for the website and connected services.
+
+## Contributing
+
+Check the existing page, API route and shared types before changing a feature. Keep changes focused, preserve service contracts and update the documentation when configuration or behaviour changes.
+
+Do not document a command or dashboard option as available unless it is implemented.
 
 ## License
 
-The website source is intended to be open source. A repository license will be selected and added before the first public release.
+The project is distributed under the MIT License. See [LICENSE](LICENSE).

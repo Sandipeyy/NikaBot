@@ -1,0 +1,72 @@
+:where(a, button, input, select, textarea, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(a, button, .feature-card, .command-card, .status-service, .dashboard-guild) {
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard);
+}
+
+.button:active,
+.nav-cta:active,
+.menu-toggle:active {
+  transform: translateY(1px);
+}
+
+.feature-card:hover,
+.command-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.feature-card:hover .card-arrow {
+  color: var(--purple2);
+  transform: translate(2px, -2px);
+}
+
+.card-arrow {
+  transition: color var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard);
+}
+
+.nav a,
+.footer a,
+.commands-back,
+.status-footer-note a {
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.nav a:focus-visible,
+.footer a:focus-visible,
+.commands-back:focus-visible {
+  border-radius: 4px;
+}
+
+.nav-cta:hover,
+.button:hover {
+  box-shadow: 0 7px 22px rgba(0, 0, 0, 0.18);
+}
+
+.settings-field > input,
+.settings-field > select,
+.settings-field > textarea,
+.command-search {
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

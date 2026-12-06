@@ -1,0 +1,88 @@
+:root {
+  color-scheme: light;
+
+  --primary: #5e3a8c;
+  --on-primary: #ffffff;
+  --primary-container: #704898;
+  --on-primary-container: #e6d8f8;
+  --secondary: #8a4a78;
+  --secondary-container: #f7e6ea;
+  --on-secondary-container: #5c2a4d;
+  --accent: #d9779b;
+
+  --success: #1e7b57;
+  --success-container: #d6f2e4;
+  --on-success-container: #0b462f;
+  --warning: #9a580a;
+  --warning-container: #fcead2;
+  --on-warning-container: #5c3304;
+  --error: #ba1a1a;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+
+  --background: #fbf8fc;
+  --surface-lowest: #ffffff;
+  --surface-low: #f4f0f7;
+  --surface: #ece6f1;
+  --surface-high: #e3dbea;
+  --on-surface: #1a101b;
+  --on-surface-variant: #4a4050;
+  --outline: #7b7083;
+  --outline-variant: #ddd3e4;
+
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --gutter-xs: 4px;
+  --gutter-sm: 8px;
+  --gutter-md: 16px;
+  --gutter-lg: 24px;
+  --gutter-xl: 32px;
+  --section: 48px;
+  --page-margin: 24px;
+  --container: 1200px;
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --duration-state: 140ms;
+  --duration-enter: 220ms;
+  --ease-state: ease-out;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #b79cf0;
+  --on-primary: #1e0f33;
+  --primary-container: #c9b3f5;
+  --on-primary-container: #4a3380;
+  --secondary: #e8a6c8;
+  --secondary-container: #3a1e33;
+  --on-secondary-container: #f6c9df;
+  --accent: #e58ab0;
+
+  --success: #5fd3a0;
+  --success-container: #123a2b;
+  --on-success-container: #a8ebcb;
+  --warning: #f0b45c;
+  --warning-container: #3d2a0c;
+  --on-warning-container: #f7d59b;
+  --error: #ff8a80;
+  --error-container: #4a1512;
+  --on-error-container: #ffc9c4;
+
+  --background: #120b14;
+  --surface-lowest: #1f1524;
+  --surface-low: #181019;
+  --surface: #2a1e30;
+  --surface-high: #36283d;
+  --on-surface: #f1e9f5;
+  --on-surface-variant: #c5b8cc;
+  --outline: #8f8298;
+  --outline-variant: #3a2c42;
+}
