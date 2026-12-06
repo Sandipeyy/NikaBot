@@ -24,10 +24,10 @@ jobs:
 
       - name: Extract uploaded ZIP files
         shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-
-          BEFORE="${GITHUB_EVENT_BEFORE:-}"
           if [[ -n "$BEFORE" && "$BEFORE" != "0000000000000000000000000000000000000000" ]]; then
             mapfile -t archives < <(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- ':(top,glob)*.zip')
           else
