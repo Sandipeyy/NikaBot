@@ -106,7 +106,7 @@ export default function DashboardPage() {
   }, []);
 
   const signIn = () => {
-    if (apiUrl) window.location.assign(apiUrl + "/auth/discord");
+    window.location.assign("/auth/discord");
   };
 
   const signOut = async () => {

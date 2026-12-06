@@ -3,7 +3,7 @@ services:
     name: nikabot-website
     runtime: node
     buildCommand: npm install --include=dev && npm run build
-    startCommand: npm run preview --workspace @nikabot/web -- --host 0.0.0.0 --port $PORT
+    startCommand: node server.mjs
     envVars:
       - key: VITE_API_URL
         sync: false
