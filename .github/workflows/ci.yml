@@ -2,9 +2,9 @@ name: NikaBot checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, nikabot-v2]
   pull_request:
-    branches: [main]
+    branches: [main, nikabot-v2]
 
 permissions:
   contents: read
