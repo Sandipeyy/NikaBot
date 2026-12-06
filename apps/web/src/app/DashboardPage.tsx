@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, ArrowUpRight, Check, ChevronRight, LogOut, Save, Server, ShieldCheck } from "lucide-react";
 
 type User = { id: string; username: string; globalName: string | null; avatar: string | null };
@@ -51,7 +51,7 @@ function guildIcon(guild: Guild): string | null {
   return guild.icon ? `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=96` : null;
 }
 
-function SettingsField({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function SettingsField({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return <label className="settings-field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
 }
 
@@ -135,7 +135,7 @@ export default function DashboardPage() {
       });
       const data = await response.json() as SettingsResponse & { error?: string };
       if (!response.ok) throw new Error(data.error || "Couldn't load this server's settings.");
-      setSettings({ ...emptySettings, ...data.settings });
+      setSettings({ ...emptySettings, ...data.settings, welcome_color: data.settings.welcome_color || "#245B58", goodbye_color: data.settings.goodbye_color || "#245B58" });
       setChannels(data.channels || []);
       setRoles(data.roles || []);
     } catch (err) {
@@ -179,7 +179,7 @@ export default function DashboardPage() {
       });
       const data = await response.json() as { saved?: boolean; settings?: Settings; error?: string };
       if (!response.ok) throw new Error(data.error || "Settings couldn't be saved.");
-      if (data.settings) setSettings({ ...emptySettings, ...data.settings });
+      if (data.settings) setSettings({ ...emptySettings, ...data.settings, welcome_color: data.settings.welcome_color || "#245B58", goodbye_color: data.settings.goodbye_color || "#245B58" });
       setNotice("Your server settings have been saved.");
     } catch (err) {
       setSettingsError(err instanceof Error ? err.message : "Settings couldn't be saved.");

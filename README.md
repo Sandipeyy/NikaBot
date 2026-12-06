@@ -19,7 +19,7 @@ The website is deployed as a Render Static Site. The repository includes a `rend
 
 Set `VITE_API_URL` in Render to the deployed API URL. This is a public build-time setting, not a secret. `.env.example` shows the local equivalent.
 
-The API currently runs separately on Cloudflare Workers and uses D1 for sign-in sessions and KV for bot status. Configure its database, namespace and secrets in the Worker environment. Keep bot credentials in the private bot environment; never add them here.
+The API currently runs separately on Cloudflare Workers and uses D1 for sign-in sessions and KV for bot status. Configure its database, namespace and secrets in the Worker environment. Set `BOT_SETTINGS_URL` to the bot service URL and add `BOT_SETTINGS_TOKEN` as a Worker secret. Set the matching `NIKA_DASHBOARD_API_TOKEN` in the private bot environment. Keep bot credentials in the private bot environment; never add them here.
 
 ## Project layout
 
