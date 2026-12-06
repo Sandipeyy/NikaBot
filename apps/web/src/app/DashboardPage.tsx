@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowUpRight, Check, ChevronRight, LogOut, Save, Server, ShieldCheck } from "lucide-react";
 import SiteLayout from "../components/SiteLayout";
-import { apiUrl } from "../lib/api";
 
 type User = { id: string; username: string; globalName: string | null; avatar: string | null };
 type Guild = { id: string; name: string; icon: string | null; owner: boolean; botPresent: boolean };
@@ -71,14 +70,9 @@ export default function DashboardPage() {
   const configRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!apiUrl) {
-      setError("Dashboard sign-in is not configured yet.");
-      setLoading(false);
-      return;
-    }
     const load = async () => {
       try {
-        const response = await fetch(apiUrl + "/api/me", { credentials: "include", cache: "no-store" });
+        const response = await fetch("/api/me", { credentials: "include", cache: "no-store" });
         if (response.status === 401) {
           setUser(null);
           setLoading(false);
@@ -110,7 +104,6 @@ export default function DashboardPage() {
   };
 
   const signOut = async () => {
-    if (!apiUrl) return;
     await fetch(apiUrl + "/api/logout", { method: "POST", credentials: "include" });
     setUser(null);
     setGuilds([]);
@@ -135,7 +128,7 @@ export default function DashboardPage() {
       requestAnimationFrame(() => configRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     }
     try {
-      const response = await fetch(`${apiUrl}/api/guilds/${guild.id}/settings`, {
+      const response = await fetch(`/api/guilds/${guild.id}/settings`, {
         credentials: "include",
         cache: "no-store",
       });
@@ -158,7 +151,7 @@ export default function DashboardPage() {
 
   const saveSettings = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!apiUrl || !selected) return;
+    if (!selected) return;
     if (Boolean(settings.verify_channel_id) !== Boolean(settings.verify_role_id)) {
       setSettingsError("Choose both a verification channel and role, or disable both.");
       return;
