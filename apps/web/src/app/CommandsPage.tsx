@@ -52,7 +52,7 @@ export default function CommandsPage() {
         <div className="page-head__copy">
           <span className="eyebrow">Command reference</span>
           <h1>Find the right tool for the moment.</h1>
-          <p>Browse NikaBot commands by category, filter by slash or text prefix, or search by keyword.</p>
+          <p>Explore NikaBot's music, moderation, protection, and community commands. Search by name or alias, filter by category, and check each command's supported format and access level.</p>
         </div>
         <div className="card summary-card">
           <span className="icon-tile"><Terminal size={20} /></span>
@@ -94,7 +94,7 @@ export default function CommandsPage() {
       <section aria-label="Command list" className="command-section">
         <div className="results-bar">
           <span aria-live="polite" className="tabular">{filtered.length} {filtered.length === 1 ? "command" : "commands"} shown</span>
-          <span>Discord slash options are the final reference for required inputs.</span>
+          <span>Use the examples as a guide; Discord's slash-command form shows the available options for each command.</span>
         </div>
 
         {filtered.length ? (

@@ -27,7 +27,7 @@ export default function StatusPage() {
         <div className="page-head__copy">
           <span className="eyebrow">Service monitoring</span>
           <h1>System status</h1>
-          <p>Live reporting for NikaBot and the Website API.</p>
+          <p>Live service checks for NikaBot and the website API, based on the latest available API response and authenticated bot heartbeat.</p>
         </div>
         <button className="btn btn--secondary" type="button" onClick={() => void refresh()} disabled={loading || refreshing}>
           <RefreshCw size={16} className={refreshing ? "spin" : undefined} aria-hidden="true" /> Refresh status
@@ -94,8 +94,7 @@ export default function StatusPage() {
           <span className="eyebrow">Uptime history</span>
           <h2>Historical reporting is coming next.</h2>
           <p>
-            NikaBot currently reports live service checks from the latest trusted heartbeat. Historical uptime
-            percentages and incident timelines will appear once persistent monitoring records are enabled.
+            This page currently displays the latest service state only. It does not yet store a historical check series, calculate uptime percentages, or maintain an incident timeline. Those features will be added only when historical monitoring data is available.
           </p>
         </div>
         <span className="icon-tile"><Clock size={20} aria-hidden="true" /></span>

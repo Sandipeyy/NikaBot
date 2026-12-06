@@ -1051,7 +1051,7 @@ export const commands: BotCommand[] = [
   },
   {
     "name": "disable",
-    "description": "Use this command to disable.",
+    "description": "Disable the selected protection feature or configuration.",
     "category": "Protection",
     "slash": false,
     "prefix": true,
@@ -1062,7 +1062,7 @@ export const commands: BotCommand[] = [
   },
   {
     "name": "exempt",
-    "description": "Use this command to exempt.",
+    "description": "Manage an exemption so a selected role or channel is excluded from a protection rule.",
     "category": "Protection",
     "slash": false,
     "prefix": true,
@@ -1150,7 +1150,7 @@ export const commands: BotCommand[] = [
   },
   {
     "name": "mode",
-    "description": "Use this command to mode.",
+    "description": "Choose the operating mode for the related protection feature.",
     "category": "Protection",
     "slash": false,
     "prefix": true,
@@ -1161,7 +1161,7 @@ export const commands: BotCommand[] = [
   },
   {
     "name": "setup",
-    "description": "Use this command to setup.",
+    "description": "Open the setup flow for the related protection feature.",
     "category": "Protection",
     "slash": false,
     "prefix": true,
@@ -1172,7 +1172,7 @@ export const commands: BotCommand[] = [
   },
   {
     "name": "status",
-    "description": "Use this command to status.",
+    "description": "Show the current configuration and state of the related protection feature.",
     "category": "Protection",
     "slash": false,
     "prefix": true,

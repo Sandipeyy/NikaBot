@@ -13,14 +13,14 @@ const options = [
   {
     icon: HeartPulse,
     title: "Check service status",
-    description: "See the latest heartbeat information for NikaBot and the website API.",
+    description: "Check the latest reported state of the bot and website API. A missing or stale bot heartbeat is shown as unknown, not assumed to be an outage.",
     label: "View live status",
     href: "/status",
   },
   {
     icon: Bug,
     title: "Report a website issue",
-    description: "For reproducible website bugs, share the page, what you expected, and what happened.",
+    description: "For website bugs, include the affected page, steps to reproduce the issue, what you expected, and what happened. Never include credentials or private account data.",
     label: "Open GitHub issues",
     href: "https://github.com/Sandipeyy/NikaBot/issues",
   },
@@ -34,7 +34,7 @@ const options = [
   {
     icon: ShieldCheck,
     title: "Dashboard sign-in",
-    description: "Make sure the Discord account has permission to manage the server and that NikaBot is added to it.",
+    description: "Sign in with the Discord account that can manage the server, and make sure NikaBot has already been added to that server.",
     label: "Open dashboard",
     href: "/dashboard",
   },
@@ -47,7 +47,7 @@ export default function SupportPage() {
         <div className="page-head__copy">
           <span className="eyebrow">Help &amp; troubleshooting</span>
           <h1>Here when you need us.</h1>
-          <p>Find the right place to get help with the website, dashboard, or a NikaBot issue.</p>
+          <p>Find command guidance, check live service information, troubleshoot dashboard access, or report a NikaBot website issue.</p>
         </div>
       </section>
 
@@ -78,6 +78,20 @@ export default function SupportPage() {
           Discord access tokens, passwords, session cookies, or bot credentials.
         </p>
       </aside>
+
+      <section className="notice" aria-labelledby="support-faq-title">
+        <h2 id="support-faq-title">Frequently asked questions</h2>
+        <h3>How do I get started with NikaBot?</h3>
+        <p>Add NikaBot to your Discord server, make sure it has the permissions it needs, then use <code>/help</code> or <code>Nika help</code> to browse commands.</p>
+        <h3>Why can't I use a command?</h3>
+        <p>Check the command's access level in the command directory and confirm that NikaBot can access the channel. Server staff commands require the appropriate server permissions.</p>
+        <h3>How do I open the dashboard?</h3>
+        <p>Choose Open dashboard and sign in with Discord. The server must be one you can manage, and NikaBot must already be in it.</p>
+        <h3>Why is a bot service showing no recent data?</h3>
+        <p>The status page has not received a recent heartbeat. This does not by itself confirm an outage; check again shortly or contact support if it continues.</p>
+        <h3>What should I include in a bug report?</h3>
+        <p>Share the page or command, the steps that caused the issue, the approximate time, and any non-sensitive error message. Never share passwords, tokens, session cookies, or private credentials.</p>
+      </section>
     </SiteLayout>
   );
 }
