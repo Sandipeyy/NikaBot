@@ -1005,7 +1005,7 @@ h1 span,h2 span {
 .settings-section-title p { margin: 0; color: #888492; font-size: 11px; line-height: 1.6; }
 .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .settings-field { display: grid; min-width: 0; gap: 7px; color: #c9c5d0; font-size: 11px; font-weight: 600; }
-.settings-field > input, .settings-field > select, .settings-field > textarea { width: 100%; min-width: 0; border: 1px solid rgba(255,255,255,.11); border-radius: 8px; padding: 11px 12px; outline: none; color: #f0edf5; background: #101015; font: 12px/1.5 inherit; }
+.settings-field > input, .settings-field > select, .settings-field > textarea { width: 100%; min-width: 0; border: 1px solid rgba(255,255,255,.11); border-radius: 8px; padding: 11px 12px; outline: none; color: #f0edf5; background: #101015; font: inherit; font-size: 12px; line-height: 1.5; }
 .settings-field > textarea { resize: vertical; min-height: 84px; }
 .settings-field > input:focus, .settings-field > select:focus, .settings-field > textarea:focus { border-color: rgba(169,154,232,.65); }
 .settings-field > input::placeholder, .settings-field > textarea::placeholder { color: #706c7a; }
