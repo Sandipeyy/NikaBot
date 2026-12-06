@@ -7,6 +7,7 @@ import {
   Clock3,
   RefreshCw,
   ShieldCheck,
+  Leaf,
 } from "lucide-react";
 
 type ServiceState = "operational" | "degraded" | "outage" | "unknown";
@@ -80,7 +81,7 @@ function overallState(services: Service[]): {
 function Brand() {
   return (
     <a className="brand" href="/" aria-label="NikaBot home">
-      <span className="brand-mark">N</span>
+      <span className="brand-mark"><Leaf size={20} strokeWidth={1.9} /></span>
       <span>Nika<span className="brand-light">Bot</span></span>
     </a>
   );
