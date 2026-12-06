@@ -1,0 +1,21 @@
+name = "nikabot-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-30"
+workers_dev = true
+
+[vars]
+APP_NAME = "NikaBot"
+APP_ORIGIN = "https://your-domain.example"
+DISCORD_CLIENT_ID = "SET_IN_CLOUDFLARE_DASHBOARD"
+DISCORD_REDIRECT_URI = "https://your-worker.workers.dev/auth/callback"
+BOT_SETTINGS_URL = "https://your-bot-service.onrender.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nikabot"
+database_id = "26090304-d6c8-4bd9-b52a-d20799053ac4"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "STATUS_KV"
+id = "ab1df97fe9894743b6c9165ef30e0c78"
