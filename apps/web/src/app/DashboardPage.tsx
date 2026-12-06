@@ -1,11 +1,47 @@
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Check, ChevronRight, LogOut, Server, ShieldCheck } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronRight, LogOut, Save, Server, ShieldCheck } from "lucide-react";
 
 type User = { id: string; username: string; globalName: string | null; avatar: string | null };
 type Guild = { id: string; name: string; icon: string | null; owner: boolean; botPresent: boolean };
 type MeResponse = { authenticated: boolean; user?: User };
+type Channel = { id: string; name: string; type: "text" };
+type Role = { id: string; name: string; managed: boolean; assignable: boolean };
+type Settings = {
+  prefix: string;
+  welcome_channel_id: string | null;
+  welcome_message: string | null;
+  welcome_image_url: string | null;
+  welcome_title: string | null;
+  welcome_color: string;
+  goodbye_channel_id: string | null;
+  goodbye_message: string | null;
+  goodbye_image_url: string | null;
+  goodbye_title: string | null;
+  goodbye_color: string;
+  autorole_id: string | null;
+  verify_channel_id: string | null;
+  verify_role_id: string | null;
+};
+type SettingsResponse = { guild: { id: string; name: string }; settings: Settings; channels: Channel[]; roles: Role[] };
 
-const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
+const apiUrl = import.meta.env.VITE_API_URL?.replace(/\\/+$/, "");
+
+const emptySettings: Settings = {
+  prefix: "!",
+  welcome_channel_id: null,
+  welcome_message: null,
+  welcome_image_url: null,
+  welcome_title: null,
+  welcome_color: "#245B58",
+  goodbye_channel_id: null,
+  goodbye_message: null,
+  goodbye_image_url: null,
+  goodbye_title: null,
+  goodbye_color: "#245B58",
+  autorole_id: null,
+  verify_channel_id: null,
+  verify_role_id: null,
+};
 
 function avatarUrl(user: User): string | null {
   return user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96` : null;
@@ -15,12 +51,23 @@ function guildIcon(guild: Guild): string | null {
   return guild.icon ? `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=96` : null;
 }
 
+function SettingsField({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return <label className="settings-field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
+}
+
 export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null);
   const [guilds, setGuilds] = useState<Guild[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
+  const [settings, setSettings] = useState<Settings>(emptySettings);
+  const [channels, setChannels] = useState<Channel[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
+  const [settingsLoading, setSettingsLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [settingsError, setSettingsError] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     if (!apiUrl) {
@@ -28,7 +75,6 @@ export default function DashboardPage() {
       setLoading(false);
       return;
     }
-
     const load = async () => {
       try {
         const response = await fetch(apiUrl + "/api/me", { credentials: "include", cache: "no-store" });
@@ -55,7 +101,6 @@ export default function DashboardPage() {
         setLoading(false);
       }
     };
-
     void load();
   }, []);
 
@@ -69,7 +114,81 @@ export default function DashboardPage() {
     setUser(null);
     setGuilds([]);
     setSelected(null);
+    setSettings(emptySettings);
   };
+
+  const selectGuild = async (guild: Guild) => {
+    if (selected === guild.id) {
+      setSelected(null);
+      setSettingsError("");
+      return;
+    }
+    setSelected(guild.id);
+    setSettingsLoading(true);
+    setSettingsError("");
+    setNotice("");
+    setSettings(emptySettings);
+    try {
+      const response = await fetch(`${apiUrl}/api/guilds/${guild.id}/settings`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const data = await response.json() as SettingsResponse & { error?: string };
+      if (!response.ok) throw new Error(data.error || "Couldn't load this server's settings.");
+      setSettings({ ...emptySettings, ...data.settings });
+      setChannels(data.channels || []);
+      setRoles(data.roles || []);
+    } catch (err) {
+      setSettingsError(err instanceof Error ? err.message : "Couldn't load this server's settings.");
+    } finally {
+      setSettingsLoading(false);
+    }
+  };
+
+  const update = (key: keyof Settings, value: string) => {
+    setSettings((current) => ({ ...current, [key]: value }));
+    setNotice("");
+  };
+
+  const saveSettings = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!apiUrl || !selected) return;
+    if (Boolean(settings.verify_channel_id) !== Boolean(settings.verify_role_id)) {
+      setSettingsError("Choose both a verification channel and role, or disable both.");
+      return;
+    }
+    setSaving(true);
+    setSettingsError("");
+    setNotice("");
+    const payload = {
+      ...settings,
+      welcome_channel_id: settings.welcome_channel_id || null,
+      welcome_message: settings.welcome_channel_id ? (settings.welcome_message?.trim() || "Welcome {user} to **{server}**!") : null,
+      goodbye_channel_id: settings.goodbye_channel_id || null,
+      goodbye_message: settings.goodbye_channel_id ? (settings.goodbye_message?.trim() || "{user} has left **{server}**.") : null,
+      autorole_id: settings.autorole_id || null,
+      verify_channel_id: settings.verify_channel_id || null,
+      verify_role_id: settings.verify_role_id || null,
+    };
+    try {
+      const response = await fetch(`${apiUrl}/api/guilds/${selected}/settings`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json() as { saved?: boolean; settings?: Settings; error?: string };
+      if (!response.ok) throw new Error(data.error || "Settings couldn't be saved.");
+      if (data.settings) setSettings({ ...emptySettings, ...data.settings });
+      setNotice("Your server settings have been saved.");
+    } catch (err) {
+      setSettingsError(err instanceof Error ? err.message : "Settings couldn't be saved.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const selectedGuild = guilds.find((guild) => guild.id === selected);
 
   return (
     <div className="dashboard-page">
@@ -129,7 +248,7 @@ export default function DashboardPage() {
                       type="button"
                       key={guild.id}
                       disabled={!guild.botPresent}
-                      onClick={() => setSelected(active ? null : guild.id)}
+                      onClick={() => void selectGuild(guild)}
                     >
                       <span className="guild-avatar">
                         {guildIcon(guild) ? <img src={guildIcon(guild)!} alt="" /> : <Server size={19} />}
@@ -143,10 +262,94 @@ export default function DashboardPage() {
             )}
 
             {selected && (
-              <div className="dashboard-selection">
-                <strong>Server selected</strong>
-                <p>Server settings are being connected in the next update.</p>
-              </div>
+              <section className="settings-panel">
+                <div className="settings-panel-heading">
+                  <div><span className="section-kicker">SERVER CONFIGURATION</span><h2>{selectedGuild?.name || "Selected server"}</h2><p>Changes are applied to this server's bot configuration.</p></div>
+                  <button className="settings-close" type="button" onClick={() => setSelected(null)}>Close</button>
+                </div>
+                {settingsLoading ? (
+                  <div className="dashboard-message">Loading server settings…</div>
+                ) : settingsError && channels.length === 0 && roles.length === 0 ? (
+                  <div className="dashboard-message dashboard-error">{settingsError}</div>
+                ) : (
+                  <form className="settings-form" onSubmit={(event) => void saveSettings(event)}>
+                    <section className="settings-section">
+                      <div className="settings-section-title"><h3>General</h3><p>Text commands and server defaults.</p></div>
+                      <div className="settings-grid">
+                        <SettingsField label="Additional prefix" hint="1–5 characters. Nika's built-in aliases remain available.">
+                          <input value={settings.prefix} maxLength={5} onChange={(e) => update("prefix", e.target.value)} />
+                        </SettingsField>
+                      </div>
+                    </section>
+
+                    <section className="settings-section">
+                      <div className="settings-section-title"><h3>Welcome messages</h3><p>Send a message when someone joins.</p></div>
+                      <div className="settings-grid">
+                        <SettingsField label="Channel">
+                          <select value={settings.welcome_channel_id || ""} onChange={(e) => update("welcome_channel_id", e.target.value)}>
+                            <option value="">Disabled</option>{channels.map((channel) => <option key={channel.id} value={channel.id}>#{channel.name}</option>)}
+                          </select>
+                        </SettingsField>
+                        <SettingsField label="Embed title"><input value={settings.welcome_title || ""} maxLength={256} onChange={(e) => update("welcome_title", e.target.value)} placeholder="Welcome to {server}" /></SettingsField>
+                        <SettingsField label="Message" hint="Available placeholders: {user}, {mention}, {server}, {count}, {avatar}, {created_at}, {joined_at}, {server_icon}.">
+                          <textarea rows={3} maxLength={1000} value={settings.welcome_message || ""} onChange={(e) => update("welcome_message", e.target.value)} placeholder="Welcome {user} to **{server}**!" />
+                        </SettingsField>
+                        <SettingsField label="Embed color"><input value={settings.welcome_color} maxLength={7} onChange={(e) => update("welcome_color", e.target.value)} placeholder="#245B58" /></SettingsField>
+                        <SettingsField label="Image URL"><input type="url" value={settings.welcome_image_url || ""} onChange={(e) => update("welcome_image_url", e.target.value)} placeholder="https://…" /></SettingsField>
+                      </div>
+                    </section>
+
+                    <section className="settings-section">
+                      <div className="settings-section-title"><h3>Goodbye messages</h3><p>Send a message when someone leaves.</p></div>
+                      <div className="settings-grid">
+                        <SettingsField label="Channel">
+                          <select value={settings.goodbye_channel_id || ""} onChange={(e) => update("goodbye_channel_id", e.target.value)}>
+                            <option value="">Disabled</option>{channels.map((channel) => <option key={channel.id} value={channel.id}>#{channel.name}</option>)}
+                          </select>
+                        </SettingsField>
+                        <SettingsField label="Embed title"><input value={settings.goodbye_title || ""} maxLength={256} onChange={(e) => update("goodbye_title", e.target.value)} placeholder="Goodbye from {server}" /></SettingsField>
+                        <SettingsField label="Message" hint="Uses the same placeholders as welcome messages.">
+                          <textarea rows={3} maxLength={1000} value={settings.goodbye_message || ""} onChange={(e) => update("goodbye_message", e.target.value)} placeholder="{user} has left **{server}**." />
+                        </SettingsField>
+                        <SettingsField label="Embed color"><input value={settings.goodbye_color} maxLength={7} onChange={(e) => update("goodbye_color", e.target.value)} placeholder="#245B58" /></SettingsField>
+                        <SettingsField label="Image URL"><input type="url" value={settings.goodbye_image_url || ""} onChange={(e) => update("goodbye_image_url", e.target.value)} placeholder="https://…" /></SettingsField>
+                      </div>
+                    </section>
+
+                    <section className="settings-section">
+                      <div className="settings-section-title"><h3>Member roles</h3><p>Choose roles that NikaBot can safely assign.</p></div>
+                      <div className="settings-grid">
+                        <SettingsField label="Autorole" hint="Automatically assigned to new members.">
+                          <select value={settings.autorole_id || ""} onChange={(e) => update("autorole_id", e.target.value)}>
+                            <option value="">Disabled</option>{roles.filter((role) => role.assignable).map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}
+                          </select>
+                        </SettingsField>
+                      </div>
+                    </section>
+
+                    <section className="settings-section">
+                      <div className="settings-section-title"><h3>Verification</h3><p>Post a verification button and assign a role when members verify.</p></div>
+                      <div className="settings-grid">
+                        <SettingsField label="Verification channel">
+                          <select value={settings.verify_channel_id || ""} onChange={(e) => update("verify_channel_id", e.target.value)}>
+                            <option value="">Disabled</option>{channels.map((channel) => <option key={channel.id} value={channel.id}>#{channel.name}</option>)}
+                          </select>
+                        </SettingsField>
+                        <SettingsField label="Verification role">
+                          <select value={settings.verify_role_id || ""} onChange={(e) => update("verify_role_id", e.target.value)}>
+                            <option value="">Disabled</option>{roles.filter((role) => role.assignable).map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}
+                          </select>
+                        </SettingsField>
+                      </div>
+                      <p className="settings-help">The dashboard saves the verification configuration. The existing in-server /verify_setup command is still responsible for posting a new verification panel message.</p>
+                    </section>
+
+                    {settingsError && <p className="settings-feedback settings-feedback-error" role="alert">{settingsError}</p>}
+                    {notice && <p className="settings-feedback" role="status">{notice}</p>}
+                    <div className="settings-actions"><span>Only server owners and members with Manage Server can save.</span><button className="button button-primary" type="submit" disabled={saving || settingsLoading}><Save size={16} />{saving ? "Saving…" : "Save changes"}</button></div>
+                  </form>
+                )}
+              </section>
             )}
           </>
         )}
