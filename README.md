@@ -51,7 +51,7 @@ The dashboard currently exposes only settings supported by the existing bot serv
 | Persistent API data | Cloudflare D1 |
 | Latest bot heartbeat | Cloudflare KV |
 | Authentication | Discord OAuth2 |
-| Bot hosting | Separate private Render service |
+| Bot hosting | Separate private service |
 
 ## Local development
 
@@ -65,11 +65,7 @@ cp apps/web/.env.example apps/web/.env
 npm run dev
 ```
 
-Set `VITE_API_URL` in `apps/web/.env` to the base URL of your development or deployed API. For the current production API:
-
-```env
-VITE_API_URL=https://nikabot-api.977senpai.workers.dev
-```
+Set `VITE_API_URL` in `apps/web/.env` to the base URL of your development or deployed API. Keep deployment hostnames in your hosting dashboard rather than publishing private service addresses in this repository.
 
 Public pages can be explored without a local bot process. Discord sign-in, dashboard data and live status require a reachable API with the required bindings and environment configured.
 
@@ -94,11 +90,11 @@ The production services are deployed independently. The website uses the existin
 | API | Cloudflare Worker | OAuth, sessions, dashboard API and public status endpoint |
 | Database | Cloudflare D1 | OAuth state and dashboard sessions |
 | Status storage | Cloudflare KV | Latest authenticated bot heartbeat |
-| Discord bot | Private Render service | Discord events, commands and bot-side settings |
+| Discord bot | Private service | Discord events, commands and bot-side settings |
 
 The Render service uses the repository root, installs workspace dependencies, builds the website and starts the Vite preview server. Its public build-time variable is `VITE_API_URL`.
 
-For exact commands, environment variables, Cloudflare bindings, Discord redirect configuration and deployment checks, see [Deployment](docs/deployment.md).
+For environment names, Cloudflare bindings, Discord redirect configuration and deployment checks, see [Deployment](docs/deployment.md). Keep actual hostnames and secret values in private hosting configuration.
 
 ## Environment variables
 
@@ -106,7 +102,7 @@ For exact commands, environment variables, Cloudflare bindings, Discord redirect
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `VITE_API_URL` | Yes | Public base URL of the Cloudflare Worker API |
+| `VITE_API_URL` | Yes | Base URL of the Cloudflare Worker API |
 
 Only public configuration belongs in a `VITE_` variable. Never put Discord client secrets, session secrets or bot-to-API tokens in browser-visible configuration.
 
