@@ -83,6 +83,25 @@
 .page > aside.notice { display: flex; flex-direction: column; gap: var(--gutter-xs); }
 .page > aside.notice strong { color: var(--on-surface); }
 
+.support-faq { margin-top: var(--gutter-xl); }
+.support-faq__title { display: inline-block; margin-bottom: var(--gutter-md); text-decoration: underline; text-decoration-color: var(--outline); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.support-faq__list { display: flex; flex-direction: column; }
+.support-faq__item { border-top: 1px solid var(--outline-variant); }
+.support-faq__item:last-child { border-bottom: 1px solid var(--outline-variant); }
+.support-faq__item h3 { margin: 0; }
+.support-faq__question { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--gutter-md); padding: 16px 2px; border: 0; background: transparent; color: var(--on-surface); text-align: left; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.support-faq__question svg { flex: none; color: var(--on-surface-variant); transition: transform 220ms ease, color 220ms ease; }
+.support-faq__question:hover { color: var(--primary); }
+.support-faq__question:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+.support-faq__item.is-open .support-faq__question svg { transform: rotate(180deg); color: var(--primary); }
+.support-faq__answer { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 260ms ease, opacity 220ms ease; }
+.support-faq__answer-inner { min-height: 0; overflow: hidden; }
+.support-faq__answer p { padding: 0 30px 16px 2px; color: var(--on-surface-variant); }
+.support-faq__item.is-open .support-faq__answer { grid-template-rows: 1fr; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .support-faq__question svg, .support-faq__answer { transition: none; }
+}
+
 /* Legal */
 .legal { display: flex; flex-direction: column; max-width: 760px; }
 .legal-section { display: flex; flex-direction: column; gap: var(--gutter-md); padding-block: var(--gutter-lg); border-top: 1px solid var(--outline-variant); }
