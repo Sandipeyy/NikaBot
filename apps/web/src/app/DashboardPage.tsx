@@ -24,7 +24,7 @@ type Settings = {
 };
 type SettingsResponse = { guild: { id: string; name: string }; settings: Settings; channels: Channel[]; roles: Role[] };
 
-const apiUrl = import.meta.env.VITE_API_URL?.replace(/\\/+$/, "");
+const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
 
 const emptySettings: Settings = {
   prefix: "!",

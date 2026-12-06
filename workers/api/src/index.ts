@@ -335,7 +335,7 @@ export default {
           }
         }
 
-        const endpoint = env.BOT_SETTINGS_URL.replace(/\\/+$/, "") +
+        const endpoint = env.BOT_SETTINGS_URL.replace(/\/+$/, "") +
           "/internal/guilds/" + guildId + "/settings";
         const botResponse = await fetch(endpoint, {
           method: request.method,
