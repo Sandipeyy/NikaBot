@@ -377,13 +377,6 @@ export default {
       if (!supplied || !(await matchesSecret(supplied, env.STATUS_INGEST_TOKEN))) {
         return apiResponse({ error: "Unauthorized" }, env, 401);
       }
-      let body: { state?: string };
-      try {
-        body = await request.json() as { state?: string };
-      } catch {
-        return apiResponse({ error: "Invalid JSON" }, env, 400);
-      }
-      if (body.state !== "operational") return apiResponse({ error: "Invalid heartbeat" }, env, 400);
       let body: { state?: string; guild_ids?: string[] };
       try {
         body = await request.json() as { state?: string; guild_ids?: string[] };
