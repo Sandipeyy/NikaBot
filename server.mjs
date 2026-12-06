@@ -73,6 +73,11 @@ createServer(async (request, response) => {
     return;
   }
 
+  if (url.pathname === "/auth/callback" && request.method === "GET") {
+    await proxy(request, response, "/auth/callback");
+    return;
+  }
+
   if (url.pathname.startsWith("/api/")) {
     await proxy(request, response, url.pathname);
     return;
