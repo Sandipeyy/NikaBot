@@ -21,6 +21,7 @@ const navigation = [
   { label: "Features", href: "/#features" },
   { label: "Commands", href: "/commands" },
   { label: "Status", href: "/status" },
+  { label: "Dashboard", href: "/dashboard" },
 ];
 
 const features = [
@@ -186,8 +187,8 @@ function Header() {
         ))}
       </nav>
 
-      <a className="nav-cta" href="/status">
-        Service status <ArrowUpRight size={15} />
+      <a className="nav-cta" href="/dashboard">
+        Open dashboard <ArrowUpRight size={15} />
       </a>
     </header>
   );
@@ -311,9 +312,11 @@ export default function App() {
               Manage your NikaBot experience from one place. Sign in with
               Discord and configure the features your server uses.
             </p>
-            <span className="coming-soon">Dashboard access is in development</span>
+            <a className="button button-secondary" href="/dashboard">
+              Open dashboard <ArrowUpRight size={16} />
+            </a>
             <small>
-              Server settings will appear here as they become available.
+              Sign in with Discord to manage the settings currently supported by NikaBot.
             </small>
           </div>
         </section>
