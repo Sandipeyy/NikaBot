@@ -1,7 +1,6 @@
 import {
   ArrowUpRight,
   AudioLines,
-  Bot,
   Command,
   Gauge,
   Leaf,
@@ -342,7 +341,7 @@ export default function App() {
 
         <section className="bottom-cta" id="invite">
           <div className="cta-mark">
-            <Bot size={25} />
+            <Leaf size={25} strokeWidth={1.8} />
           </div>
           <span className="section-kicker">A BETTER RHYTHM FOR YOUR SERVER</span>
           <h2>
