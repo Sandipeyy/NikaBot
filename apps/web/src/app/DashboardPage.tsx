@@ -86,7 +86,7 @@ export default function DashboardPage() {
           return;
         }
         setUser(data.user);
-        const guildResponse = await fetch(apiUrl + "/api/guilds", { credentials: "include", cache: "no-store" });
+        const guildResponse = await fetch("/api/guilds", { credentials: "include", cache: "no-store" });
         if (!guildResponse.ok) throw new Error("Could not load your servers.");
         const guildData = await guildResponse.json() as { guilds: Guild[] };
         setGuilds(guildData.guilds);
@@ -104,7 +104,7 @@ export default function DashboardPage() {
   };
 
   const signOut = async () => {
-    await fetch(apiUrl + "/api/logout", { method: "POST", credentials: "include" });
+    await fetch("/api/logout", { method: "POST", credentials: "include" });
     setUser(null);
     setGuilds([]);
     setSelected(null);
@@ -176,7 +176,7 @@ export default function DashboardPage() {
       verify_role_id: settings.verify_role_id || null,
     };
     try {
-      const response = await fetch(`${apiUrl}/api/guilds/${selected}/settings`, {
+      const response = await fetch(`/api/guilds/${selected}/settings`, {
         method: "PUT",
         credentials: "include",
         headers: { "content-type": "application/json" },
