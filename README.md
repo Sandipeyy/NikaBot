@@ -1,48 +1,55 @@
 # NikaBot
 
-NikaBot is a Discord bot with a companion website for its command reference, live service status and server settings.
+NikaBot is a multi-purpose Discord bot with a companion website for exploring commands, checking service status, and configuring supported server settings.
 
-The website is built with React, TypeScript and Vite. Its API runs on Cloudflare Workers, while the Discord bot runs as a separate private service.
+**Website:** https://nika.is-a.bot  
+**Discord invite:** [Add NikaBot to a server](https://discord.com/oauth2/authorize?client_id=1441359634634899599)  
+**Source code:** [Sandipeyy/NikaBot](https://github.com/Sandipeyy/NikaBot)
 
-**Website:** https://nika.is-a.bot
+The website is built with React, TypeScript, and Vite. Its API runs independently on Cloudflare Workers, while the Discord bot runs as a separate private service.
 
-## Website
+## What you can do
 
-- **Home** — an overview of NikaBot and its main features.
-- **Commands** — searchable command reference with categories and usage details.
-- **Status** — live bot and API status based on the latest available heartbeat.
-- **Dashboard** — Discord sign-in and configuration for servers the signed-in user can manage.
-- **Changelog** — notes about website and product updates.
-- **Support** — troubleshooting guidance and issue reporting.
-- **Privacy** and **Terms** — information about data handling and acceptable use.
+- **Explore commands** — browse the command catalogue, categories, usage details, and descriptions.
+- **Check service status** — view the API state and the latest available bot heartbeat.
+- **Configure a server** — sign in with Discord and manage the settings currently supported by the dashboard and bot service.
+- **Read project updates** — follow website and product changes in the changelog.
+- **Get help** — use the support guidance and contact options.
+- **Review policies** — read the privacy policy and terms of use.
 
-The dashboard currently exposes only settings supported by the existing bot service: an additional text-command prefix, welcome and goodbye messages, automatic member role, and verification channel and role configuration. The dashboard does not replace the in-server `/verify_setup` command for posting a verification panel.
+Dashboard settings are limited to capabilities implemented by the connected bot service. The dashboard does not replace in-server commands for setup flows that are not exposed as dashboard controls.
 
 ## Project structure
 
 ```text
 .
 ├── apps/
-│   └── web/                 # React website
-│       ├── public/      # Logo and favicon
+│   └── web/
+│       ├── public/              # Public assets, icons, and robots.txt
 │       └── src/
-│           ├── app/         # Pages and command catalogue
-│           ├── components/  # Router, site header/footer and shared pieces
-│           ├── hooks/       # Shared data hooks (service status)
-│           ├── lib/         # API base URL
-│           └── styles/      # Design tokens, base, layout, components, pages
+│           ├── app/             # Website pages and command catalogue
+│           ├── components/      # Shared layout and routing components
+│           ├── hooks/           # Shared client-side hooks
+│           ├── lib/             # API client and application utilities
+│           └── styles/          # Design tokens and page styles
 ├── packages/
-│   └── shared/              # Shared TypeScript definitions
+│   └── shared/                  # Shared TypeScript definitions
 ├── workers/
-│   └── api/                 # Cloudflare Worker API and D1 migrations
+│   └── api/
+│       ├── migrations/          # Cloudflare D1 migrations
+│       ├── src/                 # Worker routes and API logic
+│       └── wrangler.toml        # Worker configuration
 ├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── deployment.md
-│   └── qa.md
-├── .github/workflows/       # CI checks
-├── package.json
-└── render.yaml
+│   ├── ARCHITECTURE.md          # Service boundaries and data flow
+│   ├── deployment.md            # Hosting and environment configuration
+│   └── qa.md                    # Release verification checklist
+├── .github/workflows/           # Continuous integration
+├── server.mjs                   # Website server and API/OAuth proxy
+├── render.yaml                  # Render service configuration
+└── package.json                 # Workspace scripts and dependencies
 ```
+
+The Discord bot implementation is maintained separately from this public website repository.
 
 ## Technology
 
@@ -50,112 +57,153 @@ The dashboard currently exposes only settings supported by the existing bot serv
 | --- | --- |
 | Website | React 18, TypeScript, Vite |
 | Icons | Lucide |
+| Package management | npm workspaces |
 | Website hosting | Render Web Service |
-| API | Cloudflare Workers |
-| Persistent API data | Cloudflare D1 |
+| Website server | Node.js |
+| API and OAuth | Cloudflare Workers |
+| Database | Cloudflare D1 |
 | Latest bot heartbeat | Cloudflare KV |
 | Authentication | Discord OAuth2 |
-| Bot hosting | Separate private service |
+| Automation | GitHub Actions |
 
 ## Local development
 
-Use Node.js 20 or later and npm.
+### Requirements
+
+- Node.js 22 or later
+- npm
+
+### Install and run
 
 ```sh
 git clone https://github.com/Sandipeyy/NikaBot.git
 cd NikaBot
 npm install
-cp apps/web/.env.example apps/web/.env
 npm run dev
 ```
 
-Set `VITE_API_URL` in `apps/web/.env` to the base URL of your development or deployed API. Keep deployment hostnames in your hosting dashboard rather than publishing private service addresses in this repository.
+The development command starts the website workspace. Set `VITE_API_URL` in the web app's local environment file to the base URL of the API you intend to use.
 
-Public pages can be explored without a local bot process. Discord sign-in, dashboard data and live status require a reachable API with the required bindings and environment configured.
+### Available scripts
 
-## Build and checks
+Run these commands from the repository root:
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the website development server |
+| `npm run typecheck` | Type-check the website and API workspaces |
+| `npm run build` | Build the production website |
+| `npm run preview` | Run Vite's local preview server |
+
+To test the same Node server used by the hosted website after building:
 
 ```sh
-npm run typecheck
 npm run build
+node server.mjs
 ```
 
-The root type-check script checks both the website and API workspaces. The website build runs TypeScript project checks before creating the Vite production bundle.
+The server listens on the port supplied by the hosting environment, or port `3000` when run locally.
 
-GitHub Actions runs dependency installation, type-checking and the website build for pushes and pull requests targeting `main`.
+## Services and configuration
 
-## Deployment
+NikaBot is split into independently deployed services:
 
-The production services are deployed independently. The website uses the existing Render Web Service; do not create a second website service for this repository.
+| Service | Responsibility |
+| --- | --- |
+| Website | Public pages, command directory, dashboard interface |
+| Cloudflare Worker | Discord OAuth, sessions, authorization, dashboard API, and status endpoint |
+| Cloudflare D1 | OAuth state and dashboard session records |
+| Cloudflare KV | Latest authenticated bot heartbeat |
+| Private Discord bot | Discord events, commands, and bot-side settings |
 
-| Service | Hosting | Responsibility |
-| --- | --- | --- |
-| Website | Render Web Service | Serves the built Vite application |
-| API | Cloudflare Worker | OAuth, sessions, dashboard API and public status endpoint |
-| Database | Cloudflare D1 | OAuth state and dashboard sessions |
-| Status storage | Cloudflare KV | Latest authenticated bot heartbeat |
-| Discord bot | Private service | Discord events, commands and bot-side settings |
+### Website environment
 
-The Render service uses the repository root, installs workspace dependencies, builds the website and starts the Vite preview server. Its public build-time variable is `VITE_API_URL`.
+Configure this public build-time variable for the website:
 
-For environment names, Cloudflare bindings, Discord redirect configuration and deployment checks, see [Deployment](docs/deployment.md). Keep actual hostnames and secret values in private hosting configuration.
+| Variable | Description |
+| --- | --- |
+| `VITE_API_URL` | Base URL of the Cloudflare Worker API |
 
-## Environment variables
+The website server proxies API and Discord authentication requests. Keep the API base URL in the hosting environment; do not hard-code private service addresses in source files.
 
-### Website
+### Cloudflare Worker environment
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `VITE_API_URL` | Yes | Base URL of the Cloudflare Worker API |
-
-Only public configuration belongs in a `VITE_` variable. Never put Discord client secrets, session secrets or bot-to-API tokens in browser-visible configuration.
-
-### Cloudflare Worker
-
-Configure these values in the Worker environment. Secret values belong in Cloudflare secrets, not in source control.
+Configure these values in the Worker environment:
 
 | Name | Purpose |
 | --- | --- |
-| `APP_ORIGIN` | Exact public website origin |
+| `APP_ORIGIN` | Public website origin |
 | `DISCORD_CLIENT_ID` | Discord application ID |
-| `DISCORD_CLIENT_SECRET` | Discord OAuth client secret |
 | `DISCORD_REDIRECT_URI` | Registered Discord OAuth callback URL |
-| `SESSION_SECRET` | Protects dashboard sessions and stored credentials |
 | `BOT_SETTINGS_URL` | Private bot service base URL |
-| `BOT_SETTINGS_TOKEN` | Authenticates API requests to the bot service |
+
+Configure the following as Worker secrets:
+
+| Secret | Purpose |
+| --- | --- |
+| `DISCORD_CLIENT_SECRET` | Discord OAuth client secret |
+| `SESSION_SECRET` | Protects session and token data |
+| `BOT_SETTINGS_TOKEN` | Authenticates Worker-to-bot settings requests |
 | `STATUS_INGEST_TOKEN` | Authenticates bot heartbeat requests |
 
-The Worker also requires a D1 binding named `DB` and a KV binding named `STATUS_KV`. Keep binding names aligned with `workers/api/wrangler.toml`.
+The Worker also requires a D1 binding named `DB` and a KV binding named `STATUS_KV`. Keep the binding names aligned with the Worker configuration.
 
-### Private bot service
+### Private bot service environment
 
-The private bot service needs the matching dashboard API token and heartbeat configuration. Keep these values in the private service environment. Never commit or share them in an issue.
+The private bot service uses the matching settings and heartbeat credentials:
 
-## Security
+| Variable | Purpose |
+| --- | --- |
+| `NIKA_DASHBOARD_API_TOKEN` | Must match the Worker `BOT_SETTINGS_TOKEN` |
+| `STATUS_API_URL` | Worker heartbeat-ingest endpoint |
+| `STATUS_INGEST_TOKEN` | Must match the Worker heartbeat secret |
 
-- Never commit `.env`, `.dev.vars`, Discord credentials, session secrets or service tokens.
-- Do not expose private bot credentials to browser code.
-- Treat browser-supplied server IDs and settings as untrusted input.
-- Keep the Discord Developer Portal redirect URL identical to the Worker `DISCORD_REDIRECT_URI`.
-- Server-specific operations must be authorized by the API, not by client-provided permission flags.
-- Rotate credentials immediately if they are accidentally exposed.
+Keep all secret values and private service hostnames in the relevant hosting dashboards. Never commit them to this repository or expose them through browser-side `VITE_` variables.
+
+## Deployment
+
+The website is deployed as the existing Render Web Service. The repository's Render configuration builds the Vite application and starts `server.mjs`:
+
+```sh
+npm install --include=dev && npm run build
+node server.mjs
+```
+
+The API is deployed separately as a Cloudflare Worker. The private Discord bot is also deployed independently.
+
+Do not create a second website service for this repository. For deployment variables, Cloudflare bindings, Discord OAuth configuration, and verification steps, see [docs/deployment.md](docs/deployment.md). Keep actual production hostnames and secret values in private hosting configuration.
 
 ## Status reporting
 
-The status page reports the API's health and the most recent trusted bot heartbeat. A missing or stale heartbeat is shown as unknown. Historical uptime percentages, latency graphs and incident timelines are not implemented and are not presented as collected data.
+The status page distinguishes API availability from the latest bot heartbeat. A missing, invalid, or stale heartbeat is shown as unknown rather than being treated as proof that the bot is online.
+
+The current implementation reports the latest available state. It does not provide historical uptime percentages, latency graphs, or an incident timeline.
+
+## Search engine information
+
+The website includes page metadata, canonical URLs, social sharing metadata, structured data, a `robots.txt` file, and an XML sitemap. Search engines decide independently when and how pages are indexed; these files do not guarantee rankings or immediate indexing.
+
+## Security
+
+- Never commit `.env`, `.dev.vars`, API tokens, Discord credentials, or session secrets.
+- Do not put private credentials in browser-visible variables or frontend source.
+- Treat browser input and server identifiers as untrusted.
+- Enforce Discord membership and permission checks in the API for server-specific operations.
+- Keep private bot service endpoints and credentials out of public documentation.
+- If a credential is exposed, replace it in the relevant service configuration.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) — service boundaries and authorization responsibilities.
-- [Deployment](docs/deployment.md) — Render, Cloudflare and Discord configuration.
-- [QA checklist](docs/qa.md) — release checks for the website and connected services.
+- [Architecture](docs/ARCHITECTURE.md) — service responsibilities, authentication, and authorization.
+- [Deployment](docs/deployment.md) — hosting configuration and deployment checks.
+- [QA checklist](docs/qa.md) — checks to perform before a release.
 
 ## Contributing
 
-Check the existing page, API route and shared types before changing a feature. Keep changes focused, preserve service contracts and update the documentation when configuration or behaviour changes.
+Before changing a feature, inspect its existing page, API route, shared types, and connected bot capability. Keep changes focused, preserve service contracts, and update documentation when behaviour or configuration changes.
 
-Do not document a command or dashboard option as available unless it is implemented.
+Only document commands and settings that are implemented.
 
 ## License
 
-The project is distributed under the MIT License. See [LICENSE](LICENSE).
+NikaBot is distributed under the [MIT License](LICENSE).
