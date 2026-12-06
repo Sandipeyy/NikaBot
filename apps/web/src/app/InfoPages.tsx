@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, BookOpen, CircleHelp, Github, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, CircleHelp, Github, ShieldCheck, Leaf } from "lucide-react";
 import type { ReactNode } from "react";
 
 type Entry = { date: string; title: string; description: string; details: string[] };
@@ -19,7 +19,7 @@ const updates: Entry[] = [
 ];
 
 function Brand() {
-  return <a className="brand" href="/" aria-label="NikaBot home"><span className="brand-mark">N</span><span>Nika<span className="brand-light">Bot</span></span></a>;
+  return <a className="brand" href="/" aria-label="NikaBot home"><span className="brand-mark"><Leaf size={20} strokeWidth={1.9} /></span><span>Nika<span className="brand-light">Bot</span></span></a>;
 }
 
 function InfoLayout({ eyebrow, title, accent, intro, children }: {
