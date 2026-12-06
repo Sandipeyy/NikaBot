@@ -22,6 +22,8 @@ interface Env {
   DB: Database;
   STATUS_INGEST_TOKEN?: string;
   STATUS_KV?: StatusStore;
+  BOT_SETTINGS_URL?: string;
+  BOT_SETTINGS_TOKEN?: string;
 }
 
 type Session = {
@@ -171,7 +173,7 @@ export default {
         headers: {
           "access-control-allow-origin": env.APP_ORIGIN,
           "access-control-allow-credentials": "true",
-          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-methods": "GET, POST, PUT, OPTIONS",
           "access-control-allow-headers": "content-type",
           vary: "Origin",
         },
@@ -295,6 +297,58 @@ export default {
         }, env);
       } catch {
         return apiResponse({ error: "Couldn't load your Discord servers. Please sign in again." }, env, 502);
+      }
+    }
+
+    const settingsRoute = url.pathname.match(/^\/api\/guilds\/(\d{17,20})\/settings$/);
+    if (settingsRoute && (request.method === "GET" || request.method === "PUT")) {
+      const session = await sessionFor(request, env);
+      if (!session) return apiResponse({ error: "Sign in to continue." }, env, 401);
+      if (!env.BOT_SETTINGS_URL || !env.BOT_SETTINGS_TOKEN) {
+        return apiResponse({ error: "Server settings are not connected yet." }, env, 503);
+      }
+      if (request.method === "PUT" && request.headers.get("origin") !== env.APP_ORIGIN) {
+        return apiResponse({ error: "Forbidden" }, env, 403);
+      }
+
+      const guildId = settingsRoute[1];
+      try {
+        const accessToken = await decryptToken(session.access_token, env.SESSION_SECRET);
+        const guilds = await discordRequest<Array<{ id: string; owner: boolean; permissions: string }>>(
+          "/users/@me/guilds", accessToken,
+        );
+        const guild = guilds.find((item) => item.id === guildId);
+        if (!guild) return apiResponse({ error: "You don't have access to this server." }, env, 403);
+        const permissions = BigInt(guild.permissions);
+        const canManage = guild.owner || (permissions & 0x8n) === 0x8n || (permissions & 0x20n) === 0x20n;
+        if (!canManage) return apiResponse({ error: "Manage Server permission is required." }, env, 403);
+
+        let payload: string | undefined;
+        if (request.method === "PUT") {
+          let body: unknown;
+          try { body = await request.json(); } catch {
+            return apiResponse({ error: "Invalid JSON." }, env, 400);
+          }
+          payload = JSON.stringify(body);
+          if (payload.length > 12000 || !body || typeof body !== "object" || Array.isArray(body)) {
+            return apiResponse({ error: "Invalid settings payload." }, env, 400);
+          }
+        }
+
+        const endpoint = env.BOT_SETTINGS_URL.replace(/\\/+$/, "") +
+          "/internal/guilds/" + guildId + "/settings";
+        const botResponse = await fetch(endpoint, {
+          method: request.method,
+          headers: {
+            authorization: "Bearer " + env.BOT_SETTINGS_TOKEN,
+            ...(payload ? { "content-type": "application/json" } : {}),
+          },
+          body: payload,
+        });
+        const responseBody = await botResponse.json().catch(() => ({ error: "Bot settings service returned an invalid response." }));
+        return apiResponse(responseBody, env, botResponse.status);
+      } catch {
+        return apiResponse({ error: "Couldn't reach the bot or verify your Discord permissions." }, env, 502);
       }
     }
 
