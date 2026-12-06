@@ -28,6 +28,8 @@ async function proxy(request, response, pathname) {
   const target = new URL(pathname + (request.url.includes("?") ? request.url.slice(request.url.indexOf("?")) : ""), apiOrigin);
   const headers = { ...request.headers, host: new URL(apiOrigin).host };
   delete headers["content-length"];
+  const incomingCookies = request.headers.cookie || "";
+  console.info(`[auth-proxy] ${pathname} incoming session=${incomingCookies.includes("nika_session=")} oauthState=${incomingCookies.includes("nika_oauth_state=")}`);
 
   try {
     const upstream = await fetch(target, {
@@ -44,8 +46,12 @@ async function proxy(request, response, pathname) {
         responseHeaders[key] = value;
       }
     });
-    const cookies = upstream.headers.getSetCookie?.() || [];
+    const cookies = typeof upstream.headers.getSetCookie === "function"
+      ? upstream.headers.getSetCookie()
+      : (upstream.headers.get("set-cookie") ? [upstream.headers.get("set-cookie")] : []);
     if (cookies.length) responseHeaders["set-cookie"] = cookies;
+    const cookieNames = cookies.map((cookie) => cookie.split("=", 1)[0]).join(",") || "none";
+    console.info(`[auth-proxy] ${pathname} upstream=${upstream.status} setCookies=${cookieNames}`);
     response.writeHead(upstream.status, responseHeaders);
     if (!upstream.body) {
       response.end();
