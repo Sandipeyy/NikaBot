@@ -1411,3 +1411,126 @@ h1 span,h2 span {
   .status-bottom-line { flex-direction: column; }
   .status-page-footer-modern { align-items: flex-start; flex-wrap: wrap; padding: 18px 0; }
 }
+
+
+/* Command directory refresh */
+.commands-page { background: #0d0e12; }
+.commands-header {
+  width: min(1180px, calc(100% - 64px)); height: 76px; margin: 0 auto;
+  border-bottom: 1px solid var(--line);
+}
+.commands-main { width: min(1080px, calc(100% - 64px)); padding: 66px 0 76px; }
+.commands-intro-refresh {
+  display: flex; align-items: center; justify-content: space-between; gap: 35px;
+  margin-bottom: 43px;
+}
+.commands-intro-copy { max-width: 670px; }
+.commands-intro-refresh h1 {
+  margin: 16px 0 13px; font: 750 clamp(39px,5.2vw,58px)/1.08 var(--font-heading);
+  letter-spacing: -2.7px;
+}
+.commands-intro-refresh h1 span { color: #b8addf; }
+.commands-intro-refresh p {
+  max-width: 560px; margin: 0; color: #a19eaa; font-size: 13px; line-height: 1.85;
+}
+.commands-intro-refresh .commands-summary {
+  display: flex; align-items: center; gap: 9px; margin-top: 24px;
+  color: #898592; font-size: 10px;
+}
+.commands-intro-refresh .commands-summary strong {
+  color: #e8e5ef; font: 700 18px var(--font-heading);
+}
+.commands-intro-refresh .commands-summary i {
+  width: 3px; height: 3px; margin: 0 5px; border-radius: 50%; background: #777482;
+}
+.commands-intro-aside {
+  width: 225px; flex: 0 0 225px; min-height: 180px; display: flex;
+  flex-direction: column; align-items: flex-start; justify-content: flex-end;
+  padding: 19px; border: 1px solid var(--line); border-radius: 12px;
+  background: linear-gradient(145deg, rgba(169,155,221,.10), #15161c 65%);
+}
+.commands-intro-icon {
+  width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: auto;
+  border: 1px solid rgba(184,173,223,.2); border-radius: 10px;
+  color: #c1b5e6; background: rgba(169,155,221,.09);
+}
+.commands-intro-aside b { color: #e8e5ef; font: 650 14px/1.45 var(--font-heading); }
+.commands-intro-aside small { margin-top: 8px; color: #888592; font-size: 9px; }
+.command-browser-refresh {
+  padding: 22px; border: 1px solid var(--line); border-radius: 13px; background: #121319;
+}
+.command-browser-refresh .command-search {
+  min-height: 52px; padding: 0 15px; border: 1px solid rgba(255,255,255,.10);
+  border-radius: 9px; background: #0e0f14;
+}
+.command-browser-refresh .command-search input { font-size: 12px; }
+.command-browser-refresh .command-toolbar {
+  margin: 19px 0 12px; padding-bottom: 15px; border-bottom: 1px solid var(--line);
+}
+.command-browser-refresh .command-filter-label {
+  color: #aaa6b4; font: 600 9px var(--font-mono); letter-spacing: .5px;
+}
+.command-browser-refresh .filter-tab,.command-browser-refresh .category-chip {
+  padding: 8px 11px; border: 1px solid var(--line); border-radius: 7px;
+  color: #a6a3af; background: #171820; font-size: 10px; transition: background .18s,border-color .18s,color .18s;
+}
+.command-browser-refresh .filter-tab.active,.command-browser-refresh .category-chip.selected {
+  color: #e5def7; border-color: rgba(169,154,232,.38); background: rgba(169,154,232,.12);
+}
+.command-browser-refresh .command-categories { gap: 7px; padding: 3px 0 17px; }
+.command-browser-refresh .command-results-heading {
+  padding: 16px 0 13px; color: #85818e; font-size: 10px;
+}
+.command-browser-refresh .command-results-heading span:first-child {
+  color: #e7e4ed; font: 650 11px var(--font-heading);
+}
+.command-browser-refresh .command-list { gap: 10px; }
+.command-browser-refresh .command-card {
+  padding: 19px; border-color: rgba(255,255,255,.075); border-radius: 10px;
+  background: #171820; transition: border-color .18s,transform .18s;
+}
+.command-browser-refresh .command-card:hover {
+  border-color: rgba(184,173,223,.27); transform: translateY(-2px);
+}
+.command-browser-refresh .command-title-wrap h2 { font-size: 13px; }
+.command-browser-refresh .command-description { min-height: 36px; font-size: 10px; }
+.command-browser-refresh .command-detail > span,
+.command-browser-refresh .command-aliases > span { font: 600 8px var(--font-mono); letter-spacing: .8px; }
+.command-browser-refresh .command-detail code {
+  border-color: rgba(255,255,255,.07); background: #101116; color: #d0c6e9;
+}
+.commands-note-refresh {
+  margin-top: 20px; padding: 17px 19px; border: 1px solid var(--line);
+  border-left: 2px solid #897cae; border-radius: 0 9px 9px 0; background: #13141a;
+}
+.commands-note-refresh strong { color: #dedbe5; font: 650 11px var(--font-heading); }
+.commands-note-refresh p { max-width: 850px; font-size: 10px; }
+.commands-footer {
+  width: min(1180px, calc(100% - 64px)); min-height: 76px; margin: 0 auto;
+  padding: 0; border-top: 1px solid var(--line);
+}
+.commands-footer a { display: inline-flex; align-items: center; gap: 5px; }
+.commands-footer a:first-child { color: #e8e5ef; font-weight: 700; }
+@media (max-width: 760px) {
+  .commands-main { width: calc(100% - 40px); padding: 49px 0 58px; }
+  .commands-intro-refresh { align-items: flex-start; }
+  .commands-intro-aside { width: 180px; flex-basis: 180px; min-height: 160px; }
+  .command-browser-refresh { padding: 16px; }
+  .commands-header,.commands-footer { width: calc(100% - 40px); }
+}
+@media (max-width: 560px) {
+  .commands-main { width: calc(100% - 32px); padding: 42px 0 52px; }
+  .commands-intro-refresh { display: block; margin-bottom: 30px; }
+  .commands-intro-refresh h1 { font-size: clamp(37px,10vw,48px); letter-spacing: -2px; }
+  .commands-intro-aside { display: none; }
+  .commands-intro-refresh .commands-summary { flex-wrap: wrap; }
+  .command-browser-refresh { padding: 12px; }
+  .command-browser-refresh .command-toolbar { gap: 11px; }
+  .command-browser-refresh .command-mode-tabs { width: 100%; }
+  .command-browser-refresh .filter-tab { flex: 1; }
+  .command-browser-refresh .command-categories { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 13px; scrollbar-width: thin; }
+  .command-browser-refresh .category-chip { flex: 0 0 auto; }
+  .commands-header,.commands-footer { width: calc(100% - 32px); }
+  .commands-footer { align-items: flex-start; flex-wrap: wrap; gap: 12px; padding: 17px 0; }
+  .commands-footer span { width: 100%; order: 3; }
+}

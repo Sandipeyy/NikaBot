@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, Command as CommandIcon, Music2, ShieldCheck, Users, Wrench } from "lucide-react";
 import { commandCategories, commands, type CommandCategory } from "./commands";
 
 type CommandMode = "all" | "slash" | "prefix";
@@ -50,22 +50,23 @@ export default function CommandsPage() {
       </header>
 
       <main className="commands-main">
-        <section className="commands-intro">
-          <span className="section-kicker">THE COMMAND GUIDE</span>
-          <h1>Everything Nika can <span>do.</span></h1>
-          <p>
-            Browse the commands available to your server. Search by name or
-            what you want to do, then choose the format you prefer.
-          </p>
-          <div className="commands-summary">
-            <strong>{commands.length}</strong>
-            <span>listed commands</span>
-            <i />
-            <span>Slash and text commands</span>
+        <section className="commands-intro commands-intro-refresh">
+          <div className="commands-intro-copy">
+            <span className="section-kicker">NIKABOT / COMMAND REFERENCE</span>
+            <h1>Find the right tool<br /><span>for the moment.</span></h1>
+            <p>Explore the commands available in NikaBot. Search by name, browse a category or check how each command is used.</p>
+            <div className="commands-summary">
+              <strong>{commands.length}</strong><span>documented commands</span><i /><span>Slash and text formats</span>
+            </div>
+          </div>
+          <div className="commands-intro-aside" aria-hidden="true">
+            <span className="commands-intro-icon"><CommandIcon size={25} /></span>
+            <b>One reference.<br />Everyday answers.</b>
+            <small>Search · Filter · Explore</small>
           </div>
         </section>
 
-        <section className="command-browser" aria-label="Command directory">
+        <section className="command-browser command-browser-refresh" aria-label="Command directory">
           <div className="command-search">
             <Search size={18} />
             <input
@@ -81,7 +82,7 @@ export default function CommandsPage() {
 
           <div className="command-toolbar">
             <div className="command-filter-label">
-              <SlidersHorizontal size={15} /> Filter by
+              <SlidersHorizontal size={15} /> Command format
             </div>
             <div className="command-mode-tabs" aria-label="Command type">
               {([
@@ -126,7 +127,7 @@ export default function CommandsPage() {
 
           <div className="command-results-heading">
             <span>{filteredCommands.length} {filteredCommands.length === 1 ? "command" : "commands"}</span>
-            <span>Examples use the default Nika prefix.</span>
+            <span>Use the format supported by each command.</span>
           </div>
 
           {filteredCommands.length ? (
