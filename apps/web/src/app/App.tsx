@@ -13,6 +13,7 @@ import { useState } from "react";
 import CommandsPage from "./CommandsPage";
 import StatusPage from "./StatusPage";
 import DashboardPage from "./DashboardPage";
+import { ChangelogPage, PrivacyPage, SupportPage, TermsPage } from "./InfoPages";
 
 const path = window.location.pathname.replace(/\/+$/, "") || "/";
 
@@ -21,6 +22,7 @@ const navigation = [
   { label: "Features", href: "/#features" },
   { label: "Commands", href: "/commands" },
   { label: "Status", href: "/status" },
+  { label: "Changelog", href: "/changelog" },
   { label: "Dashboard", href: "/dashboard" },
 ];
 
@@ -198,6 +200,10 @@ export default function App() {
   if (path === "/commands") return <CommandsPage />;
   if (path === "/status") return <StatusPage />;
   if (path === "/dashboard") return <DashboardPage />;
+  if (path === "/changelog") return <ChangelogPage />;
+  if (path === "/support") return <SupportPage />;
+  if (path === "/privacy") return <PrivacyPage />;
+  if (path === "/terms") return <TermsPage />;
 
   return (
     <div className="site-shell" id="home">
@@ -356,6 +362,10 @@ export default function App() {
           <a href="/#features">Features</a>
           <a href="/commands">Commands</a>
           <a href="/status">Status</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/support">Support</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
         </div>
         <small>© {new Date().getFullYear()} NikaBot</small>
       </footer>

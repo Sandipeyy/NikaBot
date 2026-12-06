@@ -1601,3 +1601,63 @@ h1 span,h2 span {
 @media (prefers-reduced-motion: reduce) {
   .dashboard-nav-link,.dashboard-guild { transition:none; }
 }
+
+
+/* Public information pages */
+.info-page { min-height:100vh; display:flex; flex-direction:column; background:#101014; color:#f3f1f7; }
+.info-header,.info-footer { width:min(100% - 64px,1180px); margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+.info-header { height:78px; border-bottom:1px solid var(--line); }
+.info-header nav,.info-footer>div { display:flex; align-items:center; gap:23px; }
+.info-header nav a,.info-back,.info-footer>div a { color:#a8a5b1; font-size:12px; transition:color .18s; }
+.info-header nav a:hover,.info-back:hover,.info-footer a:hover { color:#f3f1f7; }
+.info-back { display:flex; align-items:center; gap:7px; }
+.info-main { width:min(100% - 64px,900px); margin:0 auto; padding:78px 0 100px; flex:1; }
+.info-eyebrow { color:#a99ae8; font-size:10px; font-weight:800; letter-spacing:1.6px; }
+.info-main>h1 { margin:18px 0 13px; font:750 clamp(38px,6vw,58px)/1.08 Manrope,sans-serif; letter-spacing:-2.5px; }
+.info-main>h1 span { color:#b7abdF; }
+.info-intro { max-width:650px; color:var(--muted); font-size:15px; line-height:1.8; }
+.info-content { margin-top:54px; }
+.info-section-head { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:20px; }
+.info-section-head h2 { margin:9px 0 0; font:700 23px Manrope,sans-serif; letter-spacing:-.8px; }
+.info-count,.info-effective { color:#85818e; font-size:11px; }
+.changelog-list { border-top:1px solid var(--line); }
+.changelog-entry { display:grid; grid-template-columns:170px minmax(0,1fr); gap:25px; padding:27px 0; border-bottom:1px solid var(--line); }
+.changelog-date { color:#96929f; font-size:11px; padding-top:5px; }
+.changelog-entry h3 { margin:0 0 8px; font:700 18px Manrope,sans-serif; letter-spacing:-.4px; }
+.changelog-entry p,.changelog-entry li,.legal-section p,.info-card p,.info-callout p { color:#a7a3af; font-size:13px; line-height:1.8; }
+.changelog-entry p { margin:0 0 12px; }
+.changelog-entry ul { margin:0; padding-left:18px; }
+.changelog-entry li { padding:2px 0; }
+.info-footnote { margin-top:20px; color:#777481; font-size:11px; line-height:1.7; }
+.info-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.info-card { min-width:0; padding:23px; border:1px solid var(--line); border-radius:13px; background:#16161c; }
+.info-card>span { width:39px; height:39px; display:grid; place-items:center; border-radius:10px; color:#c4b8f0; background:rgba(169,154,232,.1); }
+.info-card h2 { margin:17px 0 7px; font:700 16px Manrope,sans-serif; }
+.info-card p { min-height:70px; margin:0 0 17px; }
+.info-card a { display:inline-flex; align-items:center; gap:6px; color:#c5b8f2; font-size:12px; font-weight:700; }
+.info-callout { margin-top:18px; padding:20px 22px; border:1px solid var(--line); border-radius:12px; background:#15151b; }
+.info-callout strong { font:700 13px Manrope,sans-serif; }
+.info-callout p { margin:7px 0 0; }
+.info-effective { margin:0 0 30px; }
+.legal-section { padding:21px 0; border-bottom:1px solid var(--line); }
+.legal-section h2 { margin:0 0 9px; font:700 17px Manrope,sans-serif; letter-spacing:-.4px; }
+.legal-section p { margin:7px 0; }
+.info-footer { min-height:88px; gap:18px; border-top:1px solid var(--line); color:#85818e; font-size:10px; }
+.info-footer>span { flex:1; }
+.info-footer>div { gap:16px; }
+.info-footer>div a { font-size:10px; }
+@media(max-width:700px) {
+  .info-header,.info-footer { width:calc(100% - 34px); }
+  .info-header { height:68px; }
+  .info-header nav { display:none; }
+  .info-main { width:calc(100% - 34px); padding:52px 0 68px; }
+  .info-content { margin-top:38px; }
+  .changelog-entry { grid-template-columns:1fr; gap:10px; padding:22px 0; }
+  .info-card-grid { grid-template-columns:minmax(0,1fr); }
+  .info-card p { min-height:0; }
+  .info-footer { align-items:flex-start; flex-wrap:wrap; padding:20px 0; }
+  .info-footer>span { flex-basis:calc(100% - 130px); text-align:right; }
+  .info-footer>div { order:3; width:100%; flex-wrap:wrap; }
+  .info-footer>small { margin-left:auto; }
+}
+@media(prefers-reduced-motion:reduce) { .info-header a,.info-footer a { transition:none; } }
