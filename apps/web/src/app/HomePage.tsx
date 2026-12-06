@@ -88,7 +88,15 @@ export default function HomePage() {
             your server stay welcoming, organized, and active.
           </p>
           <div className="hero__actions">
-            <Link className="btn btn--primary" href="/dashboard">Configure server <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link
+              className="btn btn--primary"
+              href="https://discord.com/oauth2/authorize?client_id=1441359634634899599"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Bot size={16} aria-hidden="true" /> Add to Discord
+            </Link>
+            <Link className="btn btn--secondary" href="/dashboard">Configure server <ArrowRight size={16} aria-hidden="true" /></Link>
             <Link className="btn btn--secondary" href="/commands"><Terminal size={16} aria-hidden="true" /> Explore commands</Link>
           </div>
         </div>
