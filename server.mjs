@@ -53,7 +53,9 @@ function withRouteMetadata(html, pathname) {
     '<meta property="og:description" content="' + description + '">',
     '<meta property="og:url" content="' + canonical + '">',
     '<meta property="og:image" content="' + image + '">',
+    '<meta property="og:image:alt" content="NikaBot logo">',
     '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:image" content="' + image + '">',
     '<meta name="twitter:title" content="' + title + '">',
     '<meta name="twitter:description" content="' + description + '">',
     '<script type="application/ld+json" id="nika-page-schema">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>'
@@ -78,6 +80,8 @@ const mimeTypes = {
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
   ".webp": "image/webp",
   ".woff2": "font/woff2",
 };
