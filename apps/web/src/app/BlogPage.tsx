@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import SiteLayout from "../components/SiteLayout";
 import { Link } from "../components/router";
 import { posts, topics } from "./blogPosts";
+import BlogAuthor from "../components/BlogAuthor";
 import "../styles/blog-credits.css";
 
 export default function BlogPage() {
@@ -37,7 +38,7 @@ export default function BlogPage() {
             <h2>{featured.title}</h2>
             <p>{featured.summary}</p>
             <div className="post-foot">
-              <span className="post-author"><span aria-hidden="true">{featured.author.slice(0, 1)}</span>{featured.author}</span>
+              <BlogAuthor name={featured.author} />
               <Link className="text-link" href={"/blog/" + featured.slug}>Read article <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
           </div>
