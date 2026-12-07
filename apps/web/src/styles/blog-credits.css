@@ -1,0 +1,58 @@
+/* Blog and Credits. Imported from the page components, so card overrides use .card.x to beat the shared .card rule regardless of load order. */
+.page-head--ruled { padding-bottom: var(--gutter-xl); border-bottom: 1px solid var(--outline-variant); }
+
+.card.blog-featured { display: grid; grid-template-columns: 8fr 4fr; gap: var(--gutter-xl); align-items: center; padding: var(--gutter-xl); }
+.blog-featured__copy { display: flex; flex-direction: column; gap: var(--gutter-md); min-width: 0; }
+.blog-featured__copy > p { max-width: 60ch; font-size: 17px; line-height: 26px; color: var(--on-surface-variant); }
+.blog-featured__emblem { display: flex; flex-direction: column; align-items: center; gap: var(--gutter-md); padding: var(--gutter-lg); border: 1px solid var(--outline-variant); border-radius: var(--radius-md); background: var(--surface-low); text-align: center; }
+.blog-featured__emblem img { width: 112px; height: 112px; border-radius: var(--radius-md); border: 1px solid var(--outline-variant); object-fit: cover; }
+.blog-featured__emblem p { font-size: 13px; line-height: 19px; color: var(--on-surface-variant); }
+
+.post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gutter-sm); }
+.post-meta__topic { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.4px; color: var(--primary); }
+.post-meta__date { font-family: var(--font-mono); font-size: 12px; color: var(--on-surface-variant); }
+
+.post-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter-md); padding-top: var(--gutter-md); border-top: 1px solid var(--outline-variant); font-size: 13px; color: var(--on-surface-variant); }
+.post-author { display: flex; align-items: center; gap: var(--gutter-sm); font-size: 14px; font-weight: 600; color: var(--on-surface); }
+.post-author span:first-child, .person__avatar { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-family: var(--font-display); font-weight: 600; }
+.blog-featured .post-foot { border-top: 0; padding-top: var(--gutter-sm); }
+
+.blog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter-lg); }
+.blog-card { display: flex; flex-direction: column; justify-content: space-between; gap: var(--gutter-md); }
+.blog-card__body { display: flex; flex-direction: column; gap: var(--gutter-sm); }
+.blog-card__body .post-meta { justify-content: space-between; }
+.blog-card h2 { font-size: 18px; line-height: 24px; }
+.blog-card__body > p { color: var(--on-surface-variant); }
+
+.credits-section { display: flex; flex-direction: column; gap: var(--gutter-md); }
+.credits-section > h2 { font-size: 20px; line-height: 26px; }
+.credit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter-md); }
+.credit-card { display: flex; flex-direction: column; gap: var(--gutter-sm); }
+.credit-card header { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter-md); }
+.credit-card h3 { font-size: 18px; line-height: 24px; }
+.credit-card header span { font-family: var(--font-mono); font-size: 12px; color: var(--primary); white-space: nowrap; }
+.credit-card p { color: var(--on-surface-variant); }
+
+.person { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter-lg); }
+.person__main { display: flex; align-items: center; gap: var(--gutter-md); min-width: 0; }
+.person__avatar { width: 48px; height: 48px; font-size: 22px; }
+.person__main > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.person__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gutter-sm); }
+.person__title h3 { font-size: 18px; line-height: 24px; }
+.person p { color: var(--on-surface-variant); }
+
+.card.credit-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter-lg); background: var(--surface-low); }
+.credit-notes > div { display: flex; flex-direction: column; gap: 4px; }
+.credit-notes h3 { font-family: var(--font-body); font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: 0; }
+.credit-notes p { font-size: 13px; line-height: 19px; color: var(--on-surface-variant); }
+
+@media (max-width: 1023px) {
+  .card.blog-featured { grid-template-columns: 1fr; }
+  .blog-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .card.blog-featured { padding: var(--gutter-lg); }
+  .blog-grid, .credit-grid, .card.credit-notes { grid-template-columns: 1fr; }
+  .person { flex-direction: column; align-items: flex-start; }
+}
