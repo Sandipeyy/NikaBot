@@ -8,13 +8,16 @@ const navigation = [
   { label: "Home", href: "/" },
   { label: "Commands", href: "/commands" },
   { label: "Status", href: "/status" },
+  { label: "Blog", href: "/blog" },
   { label: "Changelog", href: "/changelog" },
   { label: "Support", href: "/support" },
 ];
 
 const footerLinks = [
+  { label: "Blog", href: "/blog" },
   { label: "Changelog", href: "/changelog" },
   { label: "Support", href: "/support" },
+  { label: "Credits", href: "/credits" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
 ];
