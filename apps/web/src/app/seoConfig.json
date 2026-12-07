@@ -1,0 +1,59 @@
+{
+  "/": {
+    "title": "NikaBot — Your Discord, better together",
+    "description": "NikaBot brings music, moderation, verification and community tools together for your Discord server. Explore commands, check live status and manage server settings."
+  },
+  "/commands": {
+    "title": "NikaBot Commands — Music, Moderation & Server Tools",
+    "description": "Browse the NikaBot Discord command list, including music playback, moderation, verification, reminders and community tools."
+  },
+  "/status": {
+    "title": "NikaBot Status — Live Bot & API Health",
+    "description": "Check the latest reported health of NikaBot's Discord bot and website API. See current service state and heartbeat freshness."
+  },
+  "/blog": {
+    "title": "NikaBot Blog — Guides, Updates & Engineering",
+    "description": "Practical Discord guides, account security advice and engineering notes from the people building NikaBot."
+  },
+  "/credits": {
+    "title": "NikaBot Credits — Maintainer & Infrastructure",
+    "description": "Meet the NikaBot maintainer and learn about the open-source tools and infrastructure behind the Discord bot."
+  },
+  "/support": {
+    "title": "NikaBot Support — Help & Troubleshooting",
+    "description": "Get help with NikaBot commands, dashboard sign-in, service status and reporting a website issue."
+  },
+  "/privacy": {
+    "title": "NikaBot Privacy Policy",
+    "description": "Read how NikaBot handles Discord sign-in, dashboard sessions, operational status data and website cookies."
+  },
+  "/terms": {
+    "title": "NikaBot Terms of Use",
+    "description": "Read the terms for using the NikaBot website, Discord bot and server dashboard."
+  },
+  "/dashboard": {
+    "title": "NikaBot Dashboard",
+    "description": "Sign in with Discord to manage supported NikaBot settings for servers you have permission to manage.",
+    "robots": "noindex,nofollow"
+  },
+  "/blog/how-nikabot-is-put-together": {
+    "title": "A website, an API, and a bot: how NikaBot is put together",
+    "description": "Understand how NikaBot separates its React website, Cloudflare Worker API and private Discord bot service."
+  },
+  "/blog/discord-sign-in-and-dashboard": {
+    "title": "What actually happens when you sign in to NikaBot",
+    "description": "A practical look at Discord OAuth2, PKCE, dashboard sessions and server permission checks in NikaBot."
+  },
+  "/blog/how-live-status-works": {
+    "title": "How NikaBot knows whether the bot is online",
+    "description": "Learn how NikaBot uses authenticated heartbeats to report bot and API status without inventing uptime history."
+  },
+  "/blog/what-you-can-manage-from-dashboard": {
+    "title": "What you can manage from the NikaBot dashboard today",
+    "description": "See which NikaBot server settings are currently available in the website dashboard and which still need an in-server command."
+  },
+  "/blog/discord-account-hacked-recovery": {
+    "title": "My Discord Account Got Hacked: How to Recover It and Lock It Down for Good",
+    "description": "A step-by-step Discord hacked-account recovery guide: secure your email, use official recovery, remove unknown app access and enable MFA."
+  }
+}
