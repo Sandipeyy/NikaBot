@@ -12,7 +12,6 @@ The website is built with React, TypeScript and Vite. Its API runs on Cloudflare
 - **Commands** — searchable command reference with categories and usage details.
 - **Status** — live bot and API status based on the latest available heartbeat.
 - **Dashboard** — Discord sign-in and configuration for servers the signed-in user can manage.
-- **Changelog** — notes about website and product updates.
 - **Support** — troubleshooting guidance and issue reporting.
 - **Privacy** and **Terms** — information about data handling and acceptable use.
 
