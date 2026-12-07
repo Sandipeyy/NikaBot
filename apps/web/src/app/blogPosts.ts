@@ -1,11 +1,11 @@
-export type BlogTopic = "Engineering" | "Guides" | "Community";
+export type BlogTopic = "Engineering" | "Guides";
 export type BlogSection = { heading?: string; paragraphs?: string[]; bullets?: string[]; note?: string };
 export type BlogPost = {
   slug: string; topic: BlogTopic; title: string; summary: string; date: string;
   readTime: string; author: string; featured?: boolean; sections: BlogSection[];
 };
 
-export const topics: Array<"All" | BlogTopic> = ["All", "Engineering", "Guides", "Community"];
+export const topics: Array<"All" | BlogTopic> = ["All", "Engineering", "Guides"];
 
 export const posts: BlogPost[] = [
   {
