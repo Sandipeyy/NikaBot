@@ -21,6 +21,18 @@ function withRouteMetadata(html, pathname) {
   const canonical = siteOrigin + (route === "/" ? "/" : route);
   const image = siteOrigin + "/logo.png";
   const type = route.startsWith("/blog/") ? "article" : "website";
+  const organization = {
+    "@type": "Organization",
+    name: "NikaBot",
+    url: siteOrigin,
+    logo: { "@type": "ImageObject", url: image }
+  };
+  const website = {
+    "@type": "WebSite",
+    name: "NikaBot",
+    url: siteOrigin,
+    publisher: organization
+  };
   const schema = route.startsWith("/blog/")
     ? {
         "@context": "https://schema.org",
@@ -28,20 +40,23 @@ function withRouteMetadata(html, pathname) {
         headline: entry.title,
         description: entry.description,
         author: { "@type": "Person", name: "Sandipeyy", url: "https://sandipgg.is-a.dev/" },
-        publisher: { "@type": "Organization", name: "NikaBot", url: siteOrigin },
+        publisher: organization,
         mainEntityOfPage: canonical,
         image,
         datePublished: "2026-12-07",
         dateModified: "2026-12-07"
       }
-    : {
-        "@context": "https://schema.org",
-        "@type": route === "/blog" ? "Blog" : "WebPage",
-        name: entry.title,
-        description: entry.description,
-        url: canonical,
-        isPartOf: { "@type": "WebSite", name: "NikaBot", url: siteOrigin }
-      };
+    : route === "/"
+      ? { "@context": "https://schema.org", "@graph": [organization, website, { "@type": "WebPage", name: entry.title, description: entry.description, url: canonical, isPartOf: website }] }
+      : {
+          "@context": "https://schema.org",
+          "@type": route === "/blog" ? "Blog" : "WebPage",
+          name: entry.title,
+          description: entry.description,
+          url: canonical,
+          isPartOf: website,
+          publisher: organization
+        };
   const tags = [
     "<title>" + title + "</title>",
     '<meta name="description" content="' + description + '">',
