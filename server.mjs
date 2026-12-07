@@ -9,7 +9,7 @@ const seoConfig = JSON.parse(readFileSync(join(process.cwd(), "apps/web/src/app/
 const siteOrigin = "https://nika.is-a.bot";
 
 function withRouteMetadata(html, pathname) {
-  const route = pathname.replace(/\\/+$/, "") || "/";
+  const route = pathname.replace(/\/+$/, "") || "/";
   const entry = seoConfig[route] || {
     title: "Page not found — NikaBot",
     description: "This NikaBot page could not be found.",
@@ -43,30 +43,30 @@ function withRouteMetadata(html, pathname) {
         isPartOf: { "@type": "WebSite", name: "NikaBot", url: siteOrigin }
       };
   const tags = [
-    `<title>${title}</title>`,
-    `<meta name="description" content="${description}">`,
-    `<meta name="robots" content="${entry.robots || "index,follow,max-image-preview:large"}">`,
-    `<link rel="canonical" href="${canonical}">`,
-    `<meta property="og:type" content="${type}">`,
+    "<title>" + title + "</title>",
+    '<meta name="description" content="' + description + '">',
+    '<meta name="robots" content="' + (entry.robots || "index,follow,max-image-preview:large") + '">',
+    '<link rel="canonical" href="' + canonical + '">',
+    '<meta property="og:type" content="' + type + '">',
     '<meta property="og:site_name" content="NikaBot">',
-    `<meta property="og:title" content="${title}">`,
-    `<meta property="og:description" content="${description}">`,
-    `<meta property="og:url" content="${canonical}">`,
-    `<meta property="og:image" content="${image}">`,
+    '<meta property="og:title" content="' + title + '">',
+    '<meta property="og:description" content="' + description + '">',
+    '<meta property="og:url" content="' + canonical + '">',
+    '<meta property="og:image" content="' + image + '">',
     '<meta name="twitter:card" content="summary_large_image">',
-    `<meta name="twitter:title" content="${title}">`,
-    `<meta name="twitter:description" content="${description}">`,
-    `<script type="application/ld+json" id="nika-page-schema">${JSON.stringify(schema).replace(/</g, "\\\\u003c")}</script>`
-  ].join("\\n    ");
+    '<meta name="twitter:title" content="' + title + '">',
+    '<meta name="twitter:description" content="' + description + '">',
+    '<script type="application/ld+json" id="nika-page-schema">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>'
+  ].join("\n    ");
   const cleaned = html
-    .replace(/<title>[\\s\\S]*?<\\/title>/i, "")
+    .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(/<meta[^>]+name="description"[^>]*>/i, "")
     .replace(/<meta[^>]+name="robots"[^>]*>/i, "")
     .replace(/<link[^>]+rel="canonical"[^>]*>/i, "")
     .replace(/<meta[^>]+property="og:[^"]+"[^>]*>/gi, "")
     .replace(/<meta[^>]+name="twitter:[^"]+"[^>]*>/gi, "")
-    .replace(/<script[^>]+id="nika-page-schema"[^>]*>[\\s\\S]*?<\\/script>/i, "");
-  return cleaned.replace("</head>", tags + "\\n  </head>");
+    .replace(/<script[^>]+id="nika-page-schema"[^>]*>[\s\S]*?<\/script>/i, "");
+  return cleaned.replace("</head>", tags + "\n  </head>");
 }
 
 
