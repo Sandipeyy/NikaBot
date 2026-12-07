@@ -61,6 +61,7 @@ export default function BlogPage() {
               <p>{post.summary}</p>
             </div>
             <div className="post-foot">
+              <BlogAuthor name={post.author} />
               <span className="tabular">{post.readTime}</span>
               <Link className="text-link" href={"/blog/" + post.slug}>Read article <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
