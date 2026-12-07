@@ -118,7 +118,7 @@ export const posts: BlogPost[] = [
       { heading: "If a setting is unavailable", paragraphs: ["First check that NikaBot is in the server and that your Discord account owns the server or has Administrator or Manage Server permission. If the setting still cannot be loaded, the private bot settings service may be unreachable or that setting may not be supported by the current bot service."] },
       { note: "The dashboard's controls reflect the current website and bot-service contract. A new control needs a matching bot-side implementation and API support; adding a frontend switch alone would not make it work." }
     ]
-  }
+  },
   {
     slug: "discord-account-hacked-recovery",
     topic: "Guides",
