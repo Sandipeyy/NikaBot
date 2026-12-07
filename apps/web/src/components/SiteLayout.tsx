@@ -122,6 +122,18 @@ export default function SiteLayout({ title, children }: { title?: string; childr
     }
     canonicalLink.href = canonical;
 
+    const organization = {
+      "@type": "Organization",
+      name: "NikaBot",
+      url: "https://nika.is-a.bot",
+      logo: { "@type": "ImageObject", url: image }
+    };
+    const website = {
+      "@type": "WebSite",
+      name: "NikaBot",
+      url: "https://nika.is-a.bot",
+      publisher: organization
+    };
     const schema = path.startsWith("/blog/")
       ? {
           "@context": "https://schema.org",
@@ -129,20 +141,23 @@ export default function SiteLayout({ title, children }: { title?: string; childr
           headline: pageTitle,
           description,
           author: { "@type": "Person", name: "Sandipeyy", url: "https://sandipgg.is-a.dev/" },
-          publisher: { "@type": "Organization", name: "NikaBot", url: "https://nika.is-a.bot" },
+          publisher: organization,
           mainEntityOfPage: canonical,
           image,
           datePublished: "2026-12-07",
           dateModified: "2026-12-07"
         }
-      : {
-          "@context": "https://schema.org",
-          "@type": path === "/blog" ? "Blog" : "WebPage",
-          name: pageTitle,
-          description,
-          url: canonical,
-          isPartOf: { "@type": "WebSite", name: "NikaBot", url: "https://nika.is-a.bot" }
-        };
+      : path === "/"
+        ? { "@context": "https://schema.org", "@graph": [organization, website, { "@type": "WebPage", name: pageTitle, description, url: canonical, isPartOf: website }] }
+        : {
+            "@context": "https://schema.org",
+            "@type": path === "/blog" ? "Blog" : "WebPage",
+            name: pageTitle,
+            description,
+            url: canonical,
+            isPartOf: website,
+            publisher: organization
+          };
     let schemaScript = document.getElementById("nika-page-schema") as HTMLScriptElement | null;
     if (!schemaScript) {
       schemaScript = document.createElement("script");
