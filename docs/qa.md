@@ -13,9 +13,12 @@ Use this checklist before treating a website release as complete. Automated CI c
 - [ ] Homepage loads and its navigation links resolve.
 - [ ] Mobile navigation opens, closes and follows its links.
 - [ ] Command directory search and category filters work with the existing command catalogue.
+- [ ] Blog index filters articles by topic.
+- [ ] Every blog article opens directly and its back links work.
+- [ ] Credits page shows the maintainer links and current infrastructure details.
 - [ ] Status page loads the Worker `/status` response.
 - [ ] Unknown status is shown when the bot heartbeat is missing or stale.
-- [ ] Changelog, Support, Privacy and Terms routes load directly.
+- [ ] Support, Privacy and Terms routes load directly.
 - [ ] Footer and cross-page links resolve.
 - [ ] Pages remain usable at narrow mobile widths and desktop widths.
 - [ ] Reduced-motion preferences are respected.
