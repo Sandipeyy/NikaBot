@@ -1,23 +1,6 @@
 import { ArrowLeft, ArrowUpRight, BookOpen, CircleHelp, Github, ShieldCheck, Leaf } from "lucide-react";
 import type { ReactNode } from "react";
 
-type Entry = { date: string; title: string; description: string; details: string[] };
-
-const updates: Entry[] = [
-  {
-    date: "6 December 2026",
-    title: "A clearer way to manage your server",
-    description: "The NikaBot website received a refreshed dashboard and public service pages.",
-    details: ["Reworked the dashboard workspace and server navigation.", "Improved the command directory search and filtering experience.", "Introduced a live service status page with automatic refresh."],
-  },
-  {
-    date: "6 December 2026",
-    title: "A new home for NikaBot",
-    description: "The public website was rebuilt around a consistent design system.",
-    details: ["Introduced a responsive homepage and shared visual foundations.", "Updated typography, navigation and accessibility states.", "Documented the website, API and deployment layout."],
-  },
-];
-
 function Brand() {
   return <a className="brand" href="/" aria-label="NikaBot home"><span className="brand-mark"><Leaf size={20} strokeWidth={1.9} /></span><span>Nika<span className="brand-light">Bot</span></span></a>;
 }
@@ -34,17 +17,9 @@ function InfoLayout({ eyebrow, title, accent, intro, children }: {
         <p className="info-intro">{intro}</p>
         <div className="info-content">{children}</div>
       </main>
-      <footer className="info-footer"><Brand /><span>Made for communities, with care.</span><div><a href="/changelog">Changelog</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div><small>© {new Date().getFullYear()} NikaBot</small></footer>
+      <footer className="info-footer"><Brand /><span>Made for communities, with love.</span><div><a href="/blog">Blog</a><a href="/credits">Credits</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div><small>© {new Date().getFullYear()} NikaBot</small></footer>
     </div>
   );
-}
-
-export function ChangelogPage() {
-  return <InfoLayout eyebrow="NIKABOT / WHAT'S NEW" title="Product" accent="updates." intro="A record of changes to the NikaBot website and the tools around it.">
-    <div className="info-section-head"><div><span className="section-kicker">RELEASE NOTES</span><h2>Recent updates</h2></div><span className="info-count">{updates.length} entries</span></div>
-    <div className="changelog-list">{updates.map((entry) => <article className="changelog-entry" key={entry.title}><div className="changelog-date">{entry.date}</div><div><h3>{entry.title}</h3><p>{entry.description}</p><ul>{entry.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></div></article>)}</div>
-    <p className="info-footnote">These notes describe website changes. They do not imply that every planned bot feature or dashboard control is available.</p>
-  </InfoLayout>;
 }
 
 export function SupportPage() {
