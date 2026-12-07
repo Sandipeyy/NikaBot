@@ -66,14 +66,6 @@
 .empty-state h1, .empty-state h2 { font-size: 24px; line-height: 30px; letter-spacing: -0.25px; color: var(--on-surface); }
 .empty-state .btn { margin-top: var(--gutter-sm); }
 
-/* Changelog */
-.releases { display: flex; flex-direction: column; gap: var(--gutter-md); }
-.release { display: grid; grid-template-columns: 200px 1fr; gap: var(--gutter-lg); }
-.release__date { font-family: var(--font-display); font-size: 18px; line-height: 24px; font-weight: 600; }
-.release__body { min-width: 0; }
-.release__body ul { display: flex; flex-direction: column; gap: 8px; padding-left: 20px; list-style: disc; color: var(--on-surface-variant); }
-.release__body li::marker { color: var(--primary); }
-
 /* Support */
 .support-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter-lg); }
 .support-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gutter-sm); }
