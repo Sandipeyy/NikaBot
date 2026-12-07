@@ -23,6 +23,16 @@ Use this checklist before treating a website release as complete. Automated CI c
 - [ ] Pages remain usable at narrow mobile widths and desktop widths.
 - [ ] Reduced-motion preferences are respected.
 
+## Search and social metadata
+
+- [ ] `/robots.txt` returns plain text and points to the production sitemap.
+- [ ] `/sitemap.xml` returns valid XML and lists only public canonical routes.
+- [ ] Homepage, command, status, blog, credits, support and legal pages return route-specific titles and descriptions in the initial HTML response.
+- [ ] Each blog article returns its own canonical URL, Open Graph/Twitter metadata and BlogPosting JSON-LD.
+- [ ] The dashboard returns a `noindex,nofollow` directive and is not listed in the sitemap.
+- [ ] Social preview cards show the expected title, description and image.
+- [ ] Submit the sitemap in Google Search Console and inspect important URLs after production deployment.
+
 ## Discord dashboard
 
 - [ ] Signed-out users are offered Discord sign-in.
