@@ -1,5 +1,5 @@
 export type BlogTopic = "Engineering" | "Guides";
-export type BlogSection = { heading?: string; paragraphs?: string[]; bullets?: string[]; note?: string };
+export type BlogSection = { heading?: string; paragraphs?: string[]; bullets?: string[]; links?: Array<{ label: string; url: string }>; note?: string };
 export type BlogPost = {
   slug: string; topic: BlogTopic; title: string; summary: string; date: string;
   readTime: string; author: string; featured?: boolean; sections: BlogSection[];
