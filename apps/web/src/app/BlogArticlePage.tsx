@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import SiteLayout from "../components/SiteLayout";
 import { Link, usePath } from "../components/router";
 import { posts } from "./blogPosts";
+import BlogAuthor from "../components/BlogAuthor";
 import "../styles/blog-credits.css";
 
 export default function BlogArticlePage() {
@@ -32,7 +33,7 @@ export default function BlogArticlePage() {
           </div>
           <h1>{post.title}</h1>
           <p>{post.summary}</p>
-          <div className="post-author"><span aria-hidden="true">{post.author.slice(0, 1)}</span>{post.author}</div>
+          <BlogAuthor name={post.author} />
         </header>
         <div className="card blog-article__content">
           {post.sections.map((section, index) => (
@@ -40,6 +41,7 @@ export default function BlogArticlePage() {
               {section.heading && <h2>{section.heading}</h2>}
               {section.paragraphs?.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}
               {section.bullets && <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul>}
+              {section.links && <ul className="blog-article__links">{section.links.map((link) => <li key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>}
               {section.note && <aside className="blog-article__note">{section.note}</aside>}
             </section>
           ))}
