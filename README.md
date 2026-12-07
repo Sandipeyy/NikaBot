@@ -11,8 +11,10 @@ The website is built with React, TypeScript and Vite. Its API runs on Cloudflare
 - **Home** — an overview of NikaBot and its main features.
 - **Commands** — searchable command reference with categories and usage details.
 - **Status** — live bot and API status based on the latest available heartbeat.
+- **Blog** — development notes, technical explanations and practical dashboard guides.
 - **Dashboard** — Discord sign-in and configuration for servers the signed-in user can manage.
 - **Support** — troubleshooting guidance and issue reporting.
+- **Credits** — project maintainer, infrastructure and open-source tools.
 - **Privacy** and **Terms** — information about data handling and acceptable use.
 
 The dashboard currently exposes only settings supported by the existing bot service: an additional text-command prefix, welcome and goodbye messages, automatic member role, and verification channel and role configuration. The dashboard does not replace the in-server `/verify_setup` command for posting a verification panel.
@@ -54,7 +56,7 @@ The dashboard currently exposes only settings supported by the existing bot serv
 | Persistent API data | Cloudflare D1 |
 | Latest bot heartbeat | Cloudflare KV |
 | Authentication | Discord OAuth2 |
-| Bot hosting | Separate private service |
+| Bot hosting | Private Render service |
 
 ## Local development
 
