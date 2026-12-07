@@ -103,8 +103,12 @@ export default function SiteLayout({ title, children }: { title?: string; childr
     setMeta('meta[property="og:url"]', "content", canonical);
     setMeta('meta[property="og:image"]', "property", "og:image");
     setMeta('meta[property="og:image"]', "content", image);
+    setMeta('meta[property="og:image:alt"]', "property", "og:image:alt");
+    setMeta('meta[property="og:image:alt"]', "content", "NikaBot logo");
     setMeta('meta[name="twitter:card"]', "name", "twitter:card");
     setMeta('meta[name="twitter:card"]', "content", "summary_large_image");
+    setMeta('meta[name="twitter:image"]', "name", "twitter:image");
+    setMeta('meta[name="twitter:image"]', "content", image);
     setMeta('meta[name="twitter:title"]', "name", "twitter:title");
     setMeta('meta[name="twitter:title"]', "content", pageTitle);
     setMeta('meta[name="twitter:description"]', "name", "twitter:description");
