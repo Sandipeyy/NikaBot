@@ -1,10 +1,74 @@
 import { createServer } from "node:http";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 
 const port = Number(process.env.PORT || 3000);
 const apiOrigin = (process.env.VITE_API_URL || "").replace(/\/+$/, "");
 const distDir = join(process.cwd(), "apps/web/dist");
+const seoConfig = JSON.parse(readFileSync(join(process.cwd(), "apps/web/src/app/seoConfig.json"), "utf8"));
+const siteOrigin = "https://nika.is-a.bot";
+
+function withRouteMetadata(html, pathname) {
+  const route = pathname.replace(/\\/+$/, "") || "/";
+  const entry = seoConfig[route] || {
+    title: "Page not found — NikaBot",
+    description: "This NikaBot page could not be found.",
+    robots: "noindex,follow"
+  };
+  const escapeHtml = (value) => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const title = escapeHtml(entry.title);
+  const description = escapeHtml(entry.description);
+  const canonical = siteOrigin + (route === "/" ? "/" : route);
+  const image = siteOrigin + "/logo.png";
+  const type = route.startsWith("/blog/") ? "article" : "website";
+  const schema = route.startsWith("/blog/")
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: entry.title,
+        description: entry.description,
+        author: { "@type": "Person", name: "Sandipeyy", url: "https://sandipgg.is-a.dev/" },
+        publisher: { "@type": "Organization", name: "NikaBot", url: siteOrigin },
+        mainEntityOfPage: canonical,
+        image,
+        datePublished: "2026-12-07",
+        dateModified: "2026-12-07"
+      }
+    : {
+        "@context": "https://schema.org",
+        "@type": route === "/blog" ? "Blog" : "WebPage",
+        name: entry.title,
+        description: entry.description,
+        url: canonical,
+        isPartOf: { "@type": "WebSite", name: "NikaBot", url: siteOrigin }
+      };
+  const tags = [
+    `<title>${title}</title>`,
+    `<meta name="description" content="${description}">`,
+    `<meta name="robots" content="${entry.robots || "index,follow,max-image-preview:large"}">`,
+    `<link rel="canonical" href="${canonical}">`,
+    `<meta property="og:type" content="${type}">`,
+    '<meta property="og:site_name" content="NikaBot">',
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    `<meta property="og:url" content="${canonical}">`,
+    `<meta property="og:image" content="${image}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:title" content="${title}">`,
+    `<meta name="twitter:description" content="${description}">`,
+    `<script type="application/ld+json" id="nika-page-schema">${JSON.stringify(schema).replace(/</g, "\\\\u003c")}</script>`
+  ].join("\\n    ");
+  const cleaned = html
+    .replace(/<title>[\\s\\S]*?<\\/title>/i, "")
+    .replace(/<meta[^>]+name="description"[^>]*>/i, "")
+    .replace(/<meta[^>]+name="robots"[^>]*>/i, "")
+    .replace(/<link[^>]+rel="canonical"[^>]*>/i, "")
+    .replace(/<meta[^>]+property="og:[^"]+"[^>]*>/gi, "")
+    .replace(/<meta[^>]+name="twitter:[^"]+"[^>]*>/gi, "")
+    .replace(/<script[^>]+id="nika-page-schema"[^>]*>[\\s\\S]*?<\\/script>/i, "");
+  return cleaned.replace("</head>", tags + "\\n  </head>");
+}
+
 
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
@@ -106,6 +170,10 @@ createServer(async (request, response) => {
     "content-type": mimeTypes[extname(resolvedPath)] || "application/octet-stream",
     "cache-control": resolvedPath.endsWith("index.html") ? "no-cache" : "public, max-age=3600",
   });
+  if (resolvedPath.endsWith("index.html")) {
+    response.end(withRouteMetadata(readFileSync(resolvedPath, "utf8"), url.pathname));
+    return;
+  }
   createReadStream(resolvedPath).pipe(response);
 }).listen(port, "0.0.0.0", () => {
   console.log("NikaBot website listening on port " + port);
