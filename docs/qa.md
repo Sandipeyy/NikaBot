@@ -32,6 +32,7 @@ Use this checklist before treating a website release as complete. Automated CI c
 - [ ] The dashboard returns a `noindex,nofollow` directive and is not listed in the sitemap.
 - [ ] Social preview cards show the expected title, description and image.
 - [ ] Submit the sitemap in Google Search Console and inspect important URLs after production deployment.
+- [ ] The Google Search Console verification meta tag is present in the initial HTML response on the production domain; complete HTML-tag verification after deployment.
 
 ## Discord dashboard
 
