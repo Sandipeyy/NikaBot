@@ -10,7 +10,7 @@ A Discord bot built to make communities more welcoming, organised and fun.
 - **Music** — listen together in voice channels.
 - **Welcome and goodbye** — greet new members and say goodbye when someone leaves.
 - **Server tools** — configure prefixes, automatic roles and member verification.
-- **Moderation and safety** — tools that help staff keep conversations organised.
+- **Moderation and safety** — moderation tools, AutoMod filters and configurable audit logs.
 - **Community features** — leveling, games and interactive features.
 - **Web dashboard** — manage supported server settings after signing in with Discord.
 - **Service status** — check the current availability of NikaBot's public services.
