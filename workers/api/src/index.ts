@@ -345,7 +345,20 @@ export default {
           },
           body: payload,
         });
-        const responseBody = await botResponse.json().catch(() => ({ error: "Bot settings service returned an invalid response." }));
+        const responseText = await botResponse.text();
+        let responseBody: unknown;
+        try {
+          responseBody = JSON.parse(responseText);
+        } catch {
+          return apiResponse(
+            { error: "The bot settings service returned an unreadable response. Check that the bot service is running the dashboard API update." },
+            env,
+            502,
+          );
+        }
+        if (!responseBody || typeof responseBody !== "object" || Array.isArray(responseBody)) {
+          return apiResponse({ error: "The bot settings service returned an invalid response." }, env, 502);
+        }
         return apiResponse(responseBody, env, botResponse.status);
       } catch {
         return apiResponse({ error: "Couldn't reach the bot or verify your Discord permissions." }, env, 502);

@@ -7,8 +7,14 @@ type Guild = { id: string; name: string; icon: string | null; owner: boolean; bo
 type MeResponse = { authenticated: boolean; user?: User };
 type Channel = { id: string; name: string; type: "text" };
 type Role = { id: string; name: string; managed: boolean; assignable: boolean };
+type FeatureSettings = {
+  automod: { log_channel_id: string | null; enabled_filters: string[] };
+  auditlog: { log_channel_id: string | null; enabled_events: string[] };
+  leveling: { enabled: boolean; announce_channel_id: string | null };
+};
 type Settings = {
   prefix: string;
+  features: FeatureSettings;
   welcome_channel_id: string | null;
   welcome_message: string | null;
   welcome_image_url: string | null;
@@ -23,20 +29,25 @@ type Settings = {
   verify_channel_id: string | null;
   verify_role_id: string | null;
 };
-type SettingsResponse = { guild: { id: string; name: string }; settings: Settings; channels: Channel[]; roles: Role[] };
+type SettingsResponse = { guild: { id: string; name: string }; settings: Settings; features: FeatureSettings; channels: Channel[]; roles: Role[] };
 
 const emptySettings: Settings = {
   prefix: "!",
+  features: {
+    automod: { log_channel_id: null, enabled_filters: [] },
+    auditlog: { log_channel_id: null, enabled_events: [] },
+    leveling: { enabled: true, announce_channel_id: null },
+  },
   welcome_channel_id: null,
   welcome_message: null,
   welcome_image_url: null,
   welcome_title: null,
-  welcome_color: "#245B58",
+  welcome_color: "#704898",
   goodbye_channel_id: null,
   goodbye_message: null,
   goodbye_image_url: null,
   goodbye_title: null,
-  goodbye_color: "#245B58",
+  goodbye_color: "#704898",
   autorole_id: null,
   verify_channel_id: null,
   verify_role_id: null,
@@ -134,7 +145,7 @@ export default function DashboardPage() {
       });
       const data = await response.json() as SettingsResponse & { error?: string };
       if (!response.ok) throw new Error(data.error || "Couldn't load this server's settings.");
-      setSettings({ ...emptySettings, ...data.settings, welcome_color: data.settings.welcome_color || "#245B58", goodbye_color: data.settings.goodbye_color || "#245B58" });
+      setSettings({ ...emptySettings, ...data.settings, features: data.features || emptySettings.features, welcome_color: data.settings.welcome_color || "#704898", goodbye_color: data.settings.goodbye_color || "#704898" });
       setChannels(data.channels || []);
       setRoles(data.roles || []);
     } catch (err) {
@@ -147,6 +158,27 @@ export default function DashboardPage() {
   const update = (key: keyof Settings, value: string) => {
     setSettings((current) => ({ ...current, [key]: value }));
     setNotice("");
+  };
+
+  const updateFeature = (feature: keyof FeatureSettings, key: string, value: string | boolean | string[]) => {
+    setSettings((current) => ({
+      ...current,
+      features: {
+        ...current.features,
+        [feature]: { ...current.features[feature], [key]: value },
+      },
+    }));
+    setNotice("");
+  };
+
+  const updateFeatureList = (feature: "automod" | "auditlog", key: "enabled_filters" | "enabled_events", value: string, checked: boolean) => {
+    const currentList = feature === "automod"
+      ? settings.features.automod.enabled_filters
+      : settings.features.auditlog.enabled_events;
+    const next = checked
+      ? [...currentList, value]
+      : currentList.filter((item) => item !== value);
+    updateFeature(feature, key, next);
   };
 
   const saveSettings = async (event: FormEvent<HTMLFormElement>) => {
@@ -165,12 +197,12 @@ export default function DashboardPage() {
       welcome_message: settings.welcome_channel_id ? (settings.welcome_message?.trim() || "Welcome {user} to **{server}**!") : null,
       welcome_image_url: settings.welcome_image_url?.trim() || null,
       welcome_title: settings.welcome_title?.trim() || null,
-      welcome_color: settings.welcome_color?.trim() || "#245B58",
+      welcome_color: settings.welcome_color?.trim() || "#704898",
       goodbye_channel_id: settings.goodbye_channel_id || null,
       goodbye_message: settings.goodbye_channel_id ? (settings.goodbye_message?.trim() || "{user} has left **{server}**.") : null,
       goodbye_image_url: settings.goodbye_image_url?.trim() || null,
       goodbye_title: settings.goodbye_title?.trim() || null,
-      goodbye_color: settings.goodbye_color?.trim() || "#245B58",
+      goodbye_color: settings.goodbye_color?.trim() || "#704898",
       autorole_id: settings.autorole_id || null,
       verify_channel_id: settings.verify_channel_id || null,
       verify_role_id: settings.verify_role_id || null,
@@ -182,9 +214,9 @@ export default function DashboardPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await response.json() as { saved?: boolean; settings?: Settings; error?: string };
+      const data = await response.json() as { saved?: boolean; settings?: Settings; features?: FeatureSettings; error?: string };
       if (!response.ok) throw new Error(data.error || "Settings couldn't be saved.");
-      if (data.settings) setSettings({ ...emptySettings, ...data.settings, welcome_color: data.settings.welcome_color || "#245B58", goodbye_color: data.settings.goodbye_color || "#245B58" });
+      if (data.settings) setSettings({ ...emptySettings, ...data.settings, features: data.features || settings.features, welcome_color: data.settings.welcome_color || "#704898", goodbye_color: data.settings.goodbye_color || "#704898" });
       setNotice("Your server settings have been saved.");
     } catch (err) {
       setSettingsError(err instanceof Error ? err.message : "Settings couldn't be saved.");
@@ -329,7 +361,7 @@ export default function DashboardPage() {
                           <textarea rows={3} maxLength={1000} value={settings.welcome_message || ""} onChange={(e) => update("welcome_message", e.target.value)} placeholder="Welcome {user} to **{server}**!" />
                         </SettingsField>
                       </div>
-                      <SettingsField label="Embed color"><input value={settings.welcome_color} maxLength={7} onChange={(e) => update("welcome_color", e.target.value)} placeholder="#245B58" /></SettingsField>
+                      <SettingsField label="Embed color"><input value={settings.welcome_color} maxLength={7} onChange={(e) => update("welcome_color", e.target.value)} placeholder="#704898" /></SettingsField>
                       <SettingsField label="Image URL"><input type="url" value={settings.welcome_image_url || ""} onChange={(e) => update("welcome_image_url", e.target.value)} placeholder="https://…" /></SettingsField>
                     </div>
                   </section>
@@ -349,7 +381,7 @@ export default function DashboardPage() {
                           <textarea rows={3} maxLength={1000} value={settings.goodbye_message || ""} onChange={(e) => update("goodbye_message", e.target.value)} placeholder="{user} has left **{server}**." />
                         </SettingsField>
                       </div>
-                      <SettingsField label="Embed color"><input value={settings.goodbye_color} maxLength={7} onChange={(e) => update("goodbye_color", e.target.value)} placeholder="#245B58" /></SettingsField>
+                      <SettingsField label="Embed color"><input value={settings.goodbye_color} maxLength={7} onChange={(e) => update("goodbye_color", e.target.value)} placeholder="#704898" /></SettingsField>
                       <SettingsField label="Image URL"><input type="url" value={settings.goodbye_image_url || ""} onChange={(e) => update("goodbye_image_url", e.target.value)} placeholder="https://…" /></SettingsField>
                     </div>
                   </section>
@@ -372,6 +404,68 @@ export default function DashboardPage() {
                       </SettingsField>
                     </div>
                     <p className="settings__help">The dashboard saves the verification configuration. The in-server /verify_setup command is still responsible for posting a new verification panel message.</p>
+                  </section>
+
+                  <section className="card settings__section">
+                    <h2>AutoMod</h2>
+                    <p>Choose a log channel and enable the protections you want. Filters remain off until selected.</p>
+                    <SettingsField label="AutoMod log channel">
+                      <select value={settings.features.automod.log_channel_id || ""} onChange={(e) => updateFeature("automod", "log_channel_id", e.target.value)}>
+                        <option value="">Disabled</option>{channelOptions}
+                      </select>
+                    </SettingsField>
+                    <div className="settings__checks">
+                      {[
+                        ["invites", "Discord invite links"],
+                        ["links", "External links"],
+                        ["spam", "Message bursts"],
+                        ["mentions", "Mention spam"],
+                      ].map(([value, label]) => (
+                        <label className="settings-check" key={value}>
+                          <input type="checkbox" checked={settings.features.automod.enabled_filters.includes(value)} disabled={!settings.features.automod.log_channel_id} onChange={(e) => updateFeatureList("automod", "enabled_filters", value, e.target.checked)} />
+                          <span>{label}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <p className="settings__help">Disabling the log channel turns off AutoMod configuration. Existing exemption lists are preserved while it is enabled.</p>
+                  </section>
+
+                  <section className="card settings__section">
+                    <h2>Audit logging</h2>
+                    <p>Send selected server activity to a dedicated log channel.</p>
+                    <SettingsField label="Audit log channel">
+                      <select value={settings.features.auditlog.log_channel_id || ""} onChange={(e) => updateFeature("auditlog", "log_channel_id", e.target.value)}>
+                        <option value="">Disabled</option>{channelOptions}
+                      </select>
+                    </SettingsField>
+                    <div className="settings__checks">
+                      {[
+                        ["members", "Member activity"],
+                        ["roles", "Role changes"],
+                        ["channels", "Channel changes"],
+                        ["messages", "Message edits and deletions"],
+                        ["voice", "Voice activity"],
+                      ].map(([value, label]) => (
+                        <label className="settings-check" key={value}>
+                          <input type="checkbox" checked={settings.features.auditlog.enabled_events.includes(value)} disabled={!settings.features.auditlog.log_channel_id} onChange={(e) => updateFeatureList("auditlog", "enabled_events", value, e.target.checked)} />
+                          <span>{label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="card settings__section">
+                    <h2>Leveling</h2>
+                    <p>Control XP and choose where level-up messages are announced.</p>
+                    <label className="settings-check">
+                      <input type="checkbox" checked={settings.features.leveling.enabled} onChange={(e) => updateFeature("leveling", "enabled", e.target.checked)} />
+                      <span>Enable server leveling</span>
+                    </label>
+                    <SettingsField label="Level-up announcement channel">
+                      <select value={settings.features.leveling.announce_channel_id || ""} onChange={(e) => updateFeature("leveling", "announce_channel_id", e.target.value)}>
+                        <option value="">Use the channel where XP was earned</option>{channelOptions}
+                      </select>
+                    </SettingsField>
                   </section>
 
                   {settingsError && <p className="notice notice--error" role="alert">{settingsError}</p>}
