@@ -31,12 +31,12 @@ const emptySettings: Settings = {
   welcome_message: null,
   welcome_image_url: null,
   welcome_title: null,
-  welcome_color: "#245B58",
+  welcome_color: "#704898",
   goodbye_channel_id: null,
   goodbye_message: null,
   goodbye_image_url: null,
   goodbye_title: null,
-  goodbye_color: "#245B58",
+  goodbye_color: "#704898",
   autorole_id: null,
   verify_channel_id: null,
   verify_role_id: null,
@@ -134,7 +134,7 @@ export default function DashboardPage() {
       });
       const data = await response.json() as SettingsResponse & { error?: string };
       if (!response.ok) throw new Error(data.error || "Couldn't load this server's settings.");
-      setSettings({ ...emptySettings, ...data.settings, welcome_color: data.settings.welcome_color || "#245B58", goodbye_color: data.settings.goodbye_color || "#245B58" });
+      setSettings({ ...emptySettings, ...data.settings, welcome_color: data.settings.welcome_color || "#704898", goodbye_color: data.settings.goodbye_color || "#704898" });
       setChannels(data.channels || []);
       setRoles(data.roles || []);
     } catch (err) {
@@ -165,12 +165,12 @@ export default function DashboardPage() {
       welcome_message: settings.welcome_channel_id ? (settings.welcome_message?.trim() || "Welcome {user} to **{server}**!") : null,
       welcome_image_url: settings.welcome_image_url?.trim() || null,
       welcome_title: settings.welcome_title?.trim() || null,
-      welcome_color: settings.welcome_color?.trim() || "#245B58",
+      welcome_color: settings.welcome_color?.trim() || "#704898",
       goodbye_channel_id: settings.goodbye_channel_id || null,
       goodbye_message: settings.goodbye_channel_id ? (settings.goodbye_message?.trim() || "{user} has left **{server}**.") : null,
       goodbye_image_url: settings.goodbye_image_url?.trim() || null,
       goodbye_title: settings.goodbye_title?.trim() || null,
-      goodbye_color: settings.goodbye_color?.trim() || "#245B58",
+      goodbye_color: settings.goodbye_color?.trim() || "#704898",
       autorole_id: settings.autorole_id || null,
       verify_channel_id: settings.verify_channel_id || null,
       verify_role_id: settings.verify_role_id || null,
@@ -184,7 +184,7 @@ export default function DashboardPage() {
       });
       const data = await response.json() as { saved?: boolean; settings?: Settings; error?: string };
       if (!response.ok) throw new Error(data.error || "Settings couldn't be saved.");
-      if (data.settings) setSettings({ ...emptySettings, ...data.settings, welcome_color: data.settings.welcome_color || "#245B58", goodbye_color: data.settings.goodbye_color || "#245B58" });
+      if (data.settings) setSettings({ ...emptySettings, ...data.settings, welcome_color: data.settings.welcome_color || "#704898", goodbye_color: data.settings.goodbye_color || "#704898" });
       setNotice("Your server settings have been saved.");
     } catch (err) {
       setSettingsError(err instanceof Error ? err.message : "Settings couldn't be saved.");
@@ -329,7 +329,7 @@ export default function DashboardPage() {
                           <textarea rows={3} maxLength={1000} value={settings.welcome_message || ""} onChange={(e) => update("welcome_message", e.target.value)} placeholder="Welcome {user} to **{server}**!" />
                         </SettingsField>
                       </div>
-                      <SettingsField label="Embed color"><input value={settings.welcome_color} maxLength={7} onChange={(e) => update("welcome_color", e.target.value)} placeholder="#245B58" /></SettingsField>
+                      <SettingsField label="Embed color"><input value={settings.welcome_color} maxLength={7} onChange={(e) => update("welcome_color", e.target.value)} placeholder="#704898" /></SettingsField>
                       <SettingsField label="Image URL"><input type="url" value={settings.welcome_image_url || ""} onChange={(e) => update("welcome_image_url", e.target.value)} placeholder="https://…" /></SettingsField>
                     </div>
                   </section>
@@ -349,7 +349,7 @@ export default function DashboardPage() {
                           <textarea rows={3} maxLength={1000} value={settings.goodbye_message || ""} onChange={(e) => update("goodbye_message", e.target.value)} placeholder="{user} has left **{server}**." />
                         </SettingsField>
                       </div>
-                      <SettingsField label="Embed color"><input value={settings.goodbye_color} maxLength={7} onChange={(e) => update("goodbye_color", e.target.value)} placeholder="#245B58" /></SettingsField>
+                      <SettingsField label="Embed color"><input value={settings.goodbye_color} maxLength={7} onChange={(e) => update("goodbye_color", e.target.value)} placeholder="#704898" /></SettingsField>
                       <SettingsField label="Image URL"><input type="url" value={settings.goodbye_image_url || ""} onChange={(e) => update("goodbye_image_url", e.target.value)} placeholder="https://…" /></SettingsField>
                     </div>
                   </section>
