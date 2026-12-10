@@ -3,7 +3,7 @@
 A Discord bot built to make communities more welcoming, organised and fun.
 
 **Website:** https://nika.is-a.bot  
-**Invite NikaBot:** https://discord.com/oauth2/authorize?client_id=1220875708068560916&permissions=8&integration_type=0&scope=bot+applications.commands
+**Invite NikaBot:** [Add NikaBot to Discord](https://discord.com/oauth2/authorize?client_id=1441359634634899599)
 
 ## What NikaBot offers
 
