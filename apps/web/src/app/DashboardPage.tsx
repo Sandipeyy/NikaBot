@@ -160,7 +160,7 @@ export default function DashboardPage() {
     setNotice("");
   };
 
-  const updateFeature = (feature: keyof FeatureSettings, key: string, value: string | boolean) => {
+  const updateFeature = (feature: keyof FeatureSettings, key: string, value: string | boolean | string[]) => {
     setSettings((current) => ({
       ...current,
       features: {
