@@ -178,7 +178,7 @@ export default function DashboardPage() {
     const next = checked
       ? [...currentList, value]
       : currentList.filter((item) => item !== value);
-    updateFeature(feature, key, next as unknown as string[]);
+    updateFeature(feature, key, next);
   };
 
   const saveSettings = async (event: FormEvent<HTMLFormElement>) => {
