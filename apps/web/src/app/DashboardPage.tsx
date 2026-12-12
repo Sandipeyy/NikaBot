@@ -382,9 +382,17 @@ export default function DashboardPage() {
 
                   <section className="card settings__section">
                     <h2>Welcome messages</h2>
-                    <p>Send a message when someone joins.</p>
+                    <p>Enable welcome messages for new members and customize the embed.</p>
+                    <label className="settings-check">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(settings.welcome_channel_id)}
+                        onChange={(e) => update("welcome_channel_id", e.target.checked ? (settings.welcome_channel_id || channels[0]?.id || "") : "")}
+                      />
+                      <span>Enable welcome messages</span>
+                    </label>
                     <div className="settings__grid">
-                      <SettingsField label="Channel">
+                      <SettingsField label="Channel" hint="Choose a channel to enable welcome messages; choose Disabled to turn them off.">
                         <select value={settings.welcome_channel_id || ""} onChange={(e) => update("welcome_channel_id", e.target.value)}>
                           <option value="">Disabled</option>{channelOptions}
                         </select>
@@ -402,9 +410,17 @@ export default function DashboardPage() {
 
                   <section className="card settings__section">
                     <h2>Goodbye messages</h2>
-                    <p>Send a message when someone leaves.</p>
+                    <p>Enable goodbye messages when members leave and customize the embed.</p>
+                    <label className="settings-check">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(settings.goodbye_channel_id)}
+                        onChange={(e) => update("goodbye_channel_id", e.target.checked ? (settings.goodbye_channel_id || channels[0]?.id || "") : "")}
+                      />
+                      <span>Enable goodbye messages</span>
+                    </label>
                     <div className="settings__grid">
-                      <SettingsField label="Channel">
+                      <SettingsField label="Channel" hint="Choose a channel to enable goodbye messages; choose Disabled to turn them off.">
                         <select value={settings.goodbye_channel_id || ""} onChange={(e) => update("goodbye_channel_id", e.target.value)}>
                           <option value="">Disabled</option>{channelOptions}
                         </select>
