@@ -10,7 +10,12 @@ type Role = { id: string; name: string; managed: boolean; assignable: boolean };
 type FeatureSettings = {
   automod: { log_channel_id: string | null; enabled_filters: string[] };
   auditlog: { log_channel_id: string | null; enabled_events: string[] };
-  leveling: { enabled: boolean; announce_channel_id: string | null };
+  leveling: {
+    enabled: boolean;
+    announce_channel_id: string | null;
+    image_url: string | null;
+    message: string | null;
+  };
 };
 type Settings = {
   prefix: string;
@@ -36,7 +41,7 @@ const emptySettings: Settings = {
   features: {
     automod: { log_channel_id: null, enabled_filters: [] },
     auditlog: { log_channel_id: null, enabled_events: [] },
-    leveling: { enabled: true, announce_channel_id: null },
+    leveling: { enabled: true, announce_channel_id: null, image_url: null, message: null },
   },
   welcome_channel_id: null,
   welcome_message: null,
@@ -145,7 +150,17 @@ export default function DashboardPage() {
       });
       const data = await response.json() as SettingsResponse & { error?: string };
       if (!response.ok) throw new Error(data.error || "Couldn't load this server's settings.");
-      setSettings({ ...emptySettings, ...data.settings, features: data.features || emptySettings.features, welcome_color: data.settings.welcome_color || "#704898", goodbye_color: data.settings.goodbye_color || "#704898" });
+      setSettings({
+        ...emptySettings,
+        ...data.settings,
+        features: {
+          ...emptySettings.features,
+          ...(data.features || {}),
+          leveling: { ...emptySettings.features.leveling, ...(data.features?.leveling || {}) },
+        },
+        welcome_color: data.settings.welcome_color || "#704898",
+        goodbye_color: data.settings.goodbye_color || "#704898",
+      });
       setChannels(data.channels || []);
       setRoles(data.roles || []);
     } catch (err) {
@@ -203,6 +218,15 @@ export default function DashboardPage() {
       goodbye_image_url: settings.goodbye_image_url?.trim() || null,
       goodbye_title: settings.goodbye_title?.trim() || null,
       goodbye_color: settings.goodbye_color?.trim() || "#704898",
+      features: {
+        ...settings.features,
+        leveling: {
+          ...settings.features.leveling,
+          announce_channel_id: settings.features.leveling.announce_channel_id || null,
+          image_url: settings.features.leveling.image_url?.trim() || null,
+          message: settings.features.leveling.message?.trim() || null,
+        },
+      },
       autorole_id: settings.autorole_id || null,
       verify_channel_id: settings.verify_channel_id || null,
       verify_role_id: settings.verify_role_id || null,
@@ -216,7 +240,17 @@ export default function DashboardPage() {
       });
       const data = await response.json() as { saved?: boolean; settings?: Settings; features?: FeatureSettings; error?: string };
       if (!response.ok) throw new Error(data.error || "Settings couldn't be saved.");
-      if (data.settings) setSettings({ ...emptySettings, ...data.settings, features: data.features || settings.features, welcome_color: data.settings.welcome_color || "#704898", goodbye_color: data.settings.goodbye_color || "#704898" });
+      if (data.settings) setSettings({
+        ...emptySettings,
+        ...data.settings,
+        features: {
+          ...emptySettings.features,
+          ...(data.features || settings.features),
+          leveling: { ...emptySettings.features.leveling, ...((data.features || settings.features).leveling || {}) },
+        },
+        welcome_color: data.settings.welcome_color || "#704898",
+        goodbye_color: data.settings.goodbye_color || "#704898",
+      });
       setNotice("Your server settings have been saved.");
     } catch (err) {
       setSettingsError(err instanceof Error ? err.message : "Settings couldn't be saved.");
@@ -466,6 +500,25 @@ export default function DashboardPage() {
                         <option value="">Use the channel where XP was earned</option>{channelOptions}
                       </select>
                     </SettingsField>
+                    <SettingsField label="Level-up image URL" hint="Optional image displayed in the level-up embed.">
+                      <input
+                        type="url"
+                        value={settings.features.leveling.image_url || ""}
+                        onChange={(e) => updateFeature("leveling", "image_url", e.target.value)}
+                        placeholder="https://…"
+                      />
+                    </SettingsField>
+                    <div className="settings__wide">
+                      <SettingsField label="Level-up message" hint="Placeholders: {mention}, {user}, {level}, {server}.">
+                        <textarea
+                          rows={3}
+                          maxLength={1000}
+                          value={settings.features.leveling.message || ""}
+                          onChange={(e) => updateFeature("leveling", "message", e.target.value)}
+                          placeholder="{mention} reached level {level}!"
+                        />
+                      </SettingsField>
+                    </div>
                   </section>
 
                   {settingsError && <p className="notice notice--error" role="alert">{settingsError}</p>}
