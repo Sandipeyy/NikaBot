@@ -39,7 +39,8 @@ Use this checklist before treating a website release as complete. Automated CI c
 - [ ] Signed-out users are offered Discord sign-in.
 - [ ] Discord OAuth returns to the dashboard.
 - [ ] The dashboard loads the signed-in profile and manageable servers.
-- [ ] Servers without the bot are clearly unavailable for configuration.
+- [ ] Servers confirmed not to have the bot are unavailable for configuration.
+- [ ] If the bot heartbeat is missing or stale, presence is shown as unconfirmed rather than treating every server as bot-free; selecting a server still checks the live settings service.
 - [ ] Selecting a server loads its supported settings.
 - [ ] Saving a supported setting returns a clear success or error message.
 - [ ] Signing out ends the current website session.

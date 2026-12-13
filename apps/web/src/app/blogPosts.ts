@@ -122,7 +122,7 @@ export const posts: BlogPost[] = [
   {
     slug: "discord-account-hacked-recovery",
     topic: "Guides",
-    title: "My Discord Account Got Hacked: How to Recover It and Lock It Down for Good",
+    title: "Discord Account Hacked? How to Recover It and Lock It Down for Good",
     summary: "Lost access to your Discord account, or noticed messages and changes you did not make? Follow the official recovery steps, secure the email behind your account, and close the doors an attacker may have used.",
     date: "7 Dec 2026", readTime: "8 min read", author: "Sandipeyy",
     sections: [
