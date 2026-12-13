@@ -31,25 +31,13 @@ export const commands: BotCommand[] = [
     "description": "Post an announcement in a server channel.",
     "category": "Community",
     "slash": true,
-    "prefix": true,
+    "prefix": false,
     "aliases": [],
     "access": "Server staff",
     "slashUsage": "/announce [options]",
-    "prefixUsage": "Nika announce [arguments]"
+    "prefixUsage": ""
   },
-  {
-    "name": "idea",
-    "description": "Share an idea with this server.",
-    "category": "Community",
-    "slash": true,
-    "prefix": true,
-    "aliases": [
-      "suggestion"
-    ],
-    "access": "Everyone",
-    "slashUsage": "/idea [options]",
-    "prefixUsage": "Nika idea [arguments]"
-  },
+
   {
     "name": "inviteinfo",
     "description": "Show invite usage for this server.",
@@ -74,17 +62,7 @@ export const commands: BotCommand[] = [
     "slashUsage": "/remind",
     "prefixUsage": "Nika remind <time> <message>"
   },
-  {
-    "name": "reminder_cancel",
-    "description": "Cancel one of your reminders.",
-    "category": "Community",
-    "slash": true,
-    "prefix": true,
-    "aliases": [],
-    "access": "Everyone",
-    "slashUsage": "/reminder_cancel [options]",
-    "prefixUsage": "Nika reminder_cancel [arguments]"
-  },
+
   {
     "name": "reminder_edit",
     "description": "Change one of your reminders.",
@@ -104,8 +82,8 @@ export const commands: BotCommand[] = [
     "prefix": true,
     "aliases": [],
     "access": "Everyone",
-    "slashUsage": "/reminders [options]",
-    "prefixUsage": "Nika reminders [arguments]"
+    "slashUsage": "/reminders [cancel_id]",
+    "prefixUsage": "Nika reminders [cancel_id]"
   },
   {
     "name": "starboard",
@@ -124,7 +102,9 @@ export const commands: BotCommand[] = [
     "category": "Community",
     "slash": true,
     "prefix": true,
-    "aliases": [],
+    "aliases": [
+      "idea"
+    ],
     "access": "Everyone",
     "slashUsage": "/suggestion [options]",
     "prefixUsage": "Nika suggestion [arguments]"
@@ -549,17 +529,7 @@ export const commands: BotCommand[] = [
     "slashUsage": "/clear [options]",
     "prefixUsage": "Nika clear [arguments]"
   },
-  {
-    "name": "defaultsource",
-    "description": "Choose the preferred service for music searches.",
-    "category": "Music",
-    "slash": true,
-    "prefix": true,
-    "aliases": [],
-    "access": "DJ or server staff",
-    "slashUsage": "/defaultsource [options]",
-    "prefixUsage": "Nika defaultsource [arguments]"
-  },
+
   {
     "name": "djrole",
     "description": "Set or clear the server's DJ role.",
@@ -1194,26 +1164,16 @@ export const commands: BotCommand[] = [
   },
   {
     "name": "goodbye",
-    "description": "Configure or disable the server goodbye message.",
+    "description": "Configure goodbye messages for this server.",
     "category": "Server setup",
     "slash": true,
     "prefix": true,
     "aliases": [],
     "access": "Server staff",
-    "slashUsage": "/goodbye [channel] [message]",
+    "slashUsage": "/goodbye channel <channel> · message <template> · image [url] · title [title] · color <hex> · test · disable",
     "prefixUsage": "Nika goodbye [channel]"
   },
-  {
-    "name": "goodbye_test",
-    "description": "Preview this server's goodbye message and image.",
-    "category": "Server setup",
-    "slash": true,
-    "prefix": true,
-    "aliases": [],
-    "access": "Server staff",
-    "slashUsage": "/goodbye_test [options]",
-    "prefixUsage": "Nika goodbye_test [arguments]"
-  },
+
   {
     "name": "goodbyeimage",
     "description": "Set or clear the goodbye image.",
@@ -1293,26 +1253,16 @@ export const commands: BotCommand[] = [
   },
   {
     "name": "welcome",
-    "description": "Configure or disable the server welcome message.",
+    "description": "Configure welcome messages for this server.",
     "category": "Server setup",
     "slash": true,
     "prefix": true,
     "aliases": [],
     "access": "Server staff",
-    "slashUsage": "/welcome [channel] [message]",
+    "slashUsage": "/welcome channel <channel> · message <template> · image [url] · title [title] · color <hex> · test · disable",
     "prefixUsage": "Nika welcome [channel]"
   },
-  {
-    "name": "welcome_test",
-    "description": "Preview this server's welcome message and image.",
-    "category": "Server setup",
-    "slash": true,
-    "prefix": true,
-    "aliases": [],
-    "access": "Server staff",
-    "slashUsage": "/welcome_test [options]",
-    "prefixUsage": "Nika welcome_test [arguments]"
-  },
+
   {
     "name": "welcomeimage",
     "description": "Set or clear the welcome image.",

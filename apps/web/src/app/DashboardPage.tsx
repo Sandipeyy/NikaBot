@@ -3,7 +3,7 @@ import { ArrowUpRight, Check, ChevronRight, LogOut, Save, Server, ShieldCheck } 
 import SiteLayout from "../components/SiteLayout";
 
 type User = { id: string; username: string; globalName: string | null; avatar: string | null };
-type Guild = { id: string; name: string; icon: string | null; owner: boolean; botPresent: boolean };
+type Guild = { id: string; name: string; icon: string | null; owner: boolean; botPresent: boolean | null };
 type MeResponse = { authenticated: boolean; user?: User };
 type Channel = { id: string; name: string; type: "text" };
 type Role = { id: string; name: string; managed: boolean; assignable: boolean };
@@ -320,7 +320,7 @@ export default function DashboardPage() {
                       <button
                         className={active ? "server is-active" : "server"}
                         type="button"
-                        disabled={!guild.botPresent}
+                        disabled={guild.botPresent === false}
                         aria-pressed={active}
                         onClick={() => void selectGuild(guild)}
                       >
@@ -329,7 +329,11 @@ export default function DashboardPage() {
                         </span>
                         <span className="server__text">
                           <strong>{guild.name}</strong>
-                          <small>{guild.botPresent ? (guild.owner ? "Owner" : "Manager") : "NikaBot not detected"}</small>
+                          <small>{guild.botPresent === true
+                            ? (guild.owner ? "Owner" : "Manager")
+                            : guild.botPresent === false
+                              ? "NikaBot not in this server"
+                              : "Bot presence unconfirmed"}</small>
                         </span>
                         {guild.botPresent && (active ? <Check size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />)}
                       </button>
@@ -357,7 +361,9 @@ export default function DashboardPage() {
                   <span className="eyebrow">Server configuration</span>
                   <h1 id="config-title">{selectedGuild?.name || "Selected server"}</h1>
                 </div>
-                <span className="badge badge--success">Bot connected</span>
+                <span className={selectedGuild?.botPresent === true ? "badge badge--success" : "badge badge--neutral"}>
+                  {selectedGuild?.botPresent === true ? "Bot connected" : "Presence unconfirmed"}
+                </span>
               </div>
 
               {settingsLoading ? (

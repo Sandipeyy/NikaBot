@@ -292,7 +292,7 @@ export default {
         return apiResponse({
           guilds: manageable.map((guild) => ({
             id: guild.id, name: guild.name, icon: guild.icon, owner: guild.owner,
-            botPresent: botGuilds.has(guild.id),
+            botPresent: heartbeat ? botGuilds.has(guild.id) : null,
           })),
         }, env);
       } catch {

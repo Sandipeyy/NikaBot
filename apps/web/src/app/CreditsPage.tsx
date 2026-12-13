@@ -35,7 +35,19 @@ export default function CreditsPage() {
         <h2 id="creator-title">Creator &amp; maintainer</h2>
         <article className="card person">
           <div className="person__main">
-            <img className="person__avatar" src="https://github.com/Sandipeyy.png" alt="Sandipeyy's GitHub profile" width={52} height={52} />
+            <img
+              className="person__avatar"
+              src="https://api.lanyard.rest/716445719807918160.png"
+              alt="Sandipeyy's Discord profile"
+              width={52}
+              height={52}
+              loading="lazy"
+              decoding="async"
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = "https://github.com/Sandipeyy.png";
+              }}
+            />
             <div className="person__details">
               <div className="person__title">
                 <h3>Sandipeyy</h3>

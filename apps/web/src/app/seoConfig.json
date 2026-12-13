@@ -53,7 +53,7 @@
     "description": "See which NikaBot server settings are currently available in the website dashboard and which still need an in-server command."
   },
   "/blog/discord-account-hacked-recovery": {
-    "title": "My Discord Account Got Hacked: How to Recover It and Lock It Down for Good",
+    "title": "Discord Account Hacked? How to Recover It and Lock It Down for Good",
     "description": "A step-by-step Discord hacked-account recovery guide: secure your email, use official recovery, remove unknown app access and enable MFA."
   }
 }
