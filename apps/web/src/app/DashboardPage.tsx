@@ -335,7 +335,7 @@ export default function DashboardPage() {
                               ? "NikaBot not in this server"
                               : "Bot presence unconfirmed"}</small>
                         </span>
-                        {guild.botPresent && (active ? <Check size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />)}
+                        {guild.botPresent !== false && (active ? <Check size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />)}
                       </button>
                     </li>
                   );

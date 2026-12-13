@@ -1170,8 +1170,8 @@ export const commands: BotCommand[] = [
     "prefix": true,
     "aliases": [],
     "access": "Server staff",
-    "slashUsage": "/goodbye channel <channel> · message <template> · image [url] · title [title] · color <hex> · test · disable",
-    "prefixUsage": "Nika goodbye [channel]"
+    "slashUsage": "/goodbye channel <channel> · /goodbye message <template> · /goodbye image [url] · /goodbye title [title] · /goodbye color <hex> · /goodbye test · /goodbye disable",
+    "prefixUsage": "Nika goodbye [channel] [message]"
   },
 
   {
@@ -1259,8 +1259,8 @@ export const commands: BotCommand[] = [
     "prefix": true,
     "aliases": [],
     "access": "Server staff",
-    "slashUsage": "/welcome channel <channel> · message <template> · image [url] · title [title] · color <hex> · test · disable",
-    "prefixUsage": "Nika welcome [channel]"
+    "slashUsage": "/welcome channel <channel> · /welcome message <template> · /welcome image [url] · /welcome title [title] · /welcome color <hex> · /welcome test · /welcome disable",
+    "prefixUsage": "Nika welcome [channel] [message]"
   },
 
   {
